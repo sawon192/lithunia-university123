@@ -570,7 +570,7 @@ counsellor. It contains no form of its own.
 
 - Large, high-contrast QR at a fixed 240 px (200 px on small screens) as the scan target, generated
   from the same URL the printed artwork encodes:
-  `https://app.leadsnimble.com/go-abroad-bd/f/admission-inquiry`
+  `https://app.leadsnimble.com/go-abroad-bd/f/admission-inquiry-online`
 - The Go Abroad BD poster beside it as the visual anchor (WebP 141 KB + JPG fallback, served from
   `public/qr/`; the 5 MB PNG is kept as the print master and is not loaded by the page).
 - A visible text fallback link for desktop visitors, who cannot scan their own screen.
@@ -588,9 +588,17 @@ rendering `ApplyForm` on a page again — the validation, store and database lay
 Because submissions are now collected by the enquiry system, `/privacy` carries a short note saying
 where the form lives and that this site no longer stores application forms or uploaded documents.
 
-**Assets:** `public/qr/admission-inquiry-qr.png` (generated, error-correction level H, verified by
-decoding), `public/qr/admission-poster.webp`, `public/qr/admission-poster.jpg`,
-`public/qr/admission-poster.png` (source, not referenced by the page).
+**Assets:** `public/qr/admission-poster.png` (print master) and
+`public/qr/admission-poster-web.png` (what the page loads). Both are verified by
+decoding the QR out of the finished artwork, not just out of the source image —
+the code sits inside the poster, so only a decode of the whole file proves the
+composite survived compression.
+
+> **The URLs are not interchangeable.** `/admission-inquiry` and
+> `/admission-inquiry-online` are two different LeadsNimble forms. The site, the
+> text fallback link and the poster artwork all use `-online`; the earlier
+> printed posters still carry the short one, so both have to keep working until
+> those are re-printed.
 
 > Regenerate the QR with the same URL only. Changing it silently breaks every printed poster.
 

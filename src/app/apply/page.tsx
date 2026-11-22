@@ -9,8 +9,8 @@ import type { Metadata } from "next";
  * artwork). Kept in one place so the printed code and the text fallback can
  * never drift apart.
  */
-const INQUIRY_URL = "https://app.leadsnimble.com/go-abroad-bd/f/admission-inquiry";
-const INQUIRY_LABEL = "app.leadsnimble.com/go-abroad-bd/f/admission-inquiry";
+const INQUIRY_URL = "https://app.leadsnimble.com/go-abroad-bd/f/admission-inquiry-online";
+const INQUIRY_LABEL = "app.leadsnimble.com/go-abroad-bd/f/admission-inquiry-online";
 
 export const metadata: Metadata = {
   title: "Start your application · Lithuania admission 2027",
