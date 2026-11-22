@@ -22,6 +22,7 @@ import {
 } from "@/lib/student-profile";
 import type { AssessmentType, Qualification, QualificationType, StudentAssessment } from "@/lib/student-profile";
 import { omptStatusLabels } from "@/lib/ompt";
+import { buildActionPlan, categoryLabels, planHeadline } from "@/lib/action-plan";
 
 /* ── Seed rows ───────────────────────────────────────────────────────── */
 
@@ -121,6 +122,30 @@ export function EligibilityTool() {
   const top = rows ? bestMatches(rows) : [];
   const documents = rows ? defaultDocuments(top) : [];
   const omptRequired = rows?.filter((row) => row.omptStatus === "required" || row.omptStatus === "programme") ?? [];
+  const plan = useMemo(() => (rows ? buildActionPlan(rows) : null), [rows]);
+  const [narrative, setNarrative] = useState<string | null>(null);
+  const [narrativeState, setNarrativeState] = useState<"idle" | "loading" | "unavailable" | "rejected">("idle");
+
+  const requestNarrative = async () => {
+    if (!rows) return;
+    setNarrativeState("loading");
+    try {
+      const response = await fetch("/api/narrative", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profile),
+      });
+      const data = (await response.json()) as { ok?: boolean; narrative?: string; reason?: string };
+      if (data.ok && data.narrative) {
+        setNarrative(data.narrative);
+        setNarrativeState("idle");
+      } else {
+        setNarrativeState(data.reason === "rejected" ? "rejected" : "unavailable");
+      }
+    } catch {
+      setNarrativeState("unavailable");
+    }
+  };
 
   return <div className="eligibility-tool">
     <div className="el-form">
@@ -315,6 +340,39 @@ export function EligibilityTool() {
         <div><span>Unverified</span><strong>{counts.unverified}</strong></div>
         <div><span>OMPT institutions</span><strong>{omptRequired.length}</strong></div>
       </div>
+
+      {plan && <section className="el-section el-plan">
+        <h3><span>★</span> What to do first</h3>
+        <p className="el-plan-headline">{planHeadline(plan, conditional.length + unverified.length)}</p>
+
+        {plan.steps.length > 0 && <ol className="el-plan-steps">
+          {plan.steps.slice(0, 5).map((step) => <li key={step.category} className={step.unlocks > 0 ? "el-plan-step is-unlock" : "el-plan-step"}>
+            <div className="el-plan-step-head">
+              <strong>{categoryLabels[step.category]}</strong>
+              {step.unlocks > 0 && <span className="el-plan-unlock">last requirement for {step.unlocks}</span>}
+              <span className="el-plan-count">{step.institutions.length} {step.institutions.length === 1 ? "institution" : "institutions"}</span>
+            </div>
+            <p className="el-plan-instruction">{step.instruction}</p>
+            <p className="el-plan-detail">{step.details.slice(0, 2).join(" · ")}</p>
+          </li>)}
+        </ol>}
+
+        {plan.caveats.details.length > 0 && <details className="el-plan-caveats">
+          <summary>{plan.caveats.details.length} condition{plan.caveats.details.length === 1 ? "" : "s"} you cannot change ({plan.caveats.institutions.length} institution{plan.caveats.institutions.length === 1 ? "" : "s"})</summary>
+          <ul className="el-mini-list">{plan.caveats.details.map((item) => <li key={item}>{item}</li>)}</ul>
+        </details>}
+
+        <div className="el-narrative">
+          {narrative ? <div className="el-narrative-body">
+            {narrative.split(/\n{1,}/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            <p className="el-narrative-note">Written by AI from the verified assessment above. It explains the result — it never changes a verdict.</p>
+          </div> : <button type="button" className="el-narrative-button" onClick={requestNarrative} disabled={narrativeState === "loading"}>
+            {narrativeState === "loading" ? "Writing your briefing…" : "Get a counsellor-style briefing"}
+          </button>}
+          {narrativeState === "unavailable" && <p className="el-narrative-note">The briefing is unavailable right now — everything you need is in the plan above.</p>}
+          {narrativeState === "rejected" && <p className="el-narrative-note">The briefing was withheld because it did not match the verified assessment. The plan above is the authoritative answer.</p>}
+        </div>
+      </section>}
 
       <section className="el-section"><h3><span>A</span> Eligible institutions <em>({eligible.length})</em></h3>
         {eligible.length === 0 ? <p className="el-empty">No institution meets every published requirement with the current profile — see sections B and D for realistic routes.</p> :

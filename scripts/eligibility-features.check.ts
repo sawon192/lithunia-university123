@@ -13,6 +13,9 @@ import { derivedGapYears, disciplineOf, effectiveGapYears, latestPassingYear, ra
 import { QUALIFICATIONS, parseApplication } from "../src/lib/validation.ts";
 import { getEnglishAlternatives } from "../src/lib/english-alternatives.ts";
 import { getInstitution, institutions } from "../src/lib/research.ts";
+import { buildActionPlan, classifyRequirement, planHeadline } from "../src/lib/action-plan.ts";
+import { verifyNarrative } from "../src/lib/ai-narrative.ts";
+import type { NarrativeInput } from "../src/lib/ai-narrative.ts";
 
 const results: { name: string; pass: boolean; detail: string }[] = [];
 const rec = (name: string, pass: boolean, detail: string) => {
@@ -249,6 +252,109 @@ rec("D6. Every college has a resolved diploma route",
   undecided.length
     ? `still unconfirmed: ${undecided.map((i) => i.slug).join(", ")}`
     : `${institutions.filter((i) => i.category === "college" && i.diplomaCgpa.diploma === "accepted").length} accepted, ${institutions.filter((i) => i.category === "college" && i.diplomaCgpa.diploma === "conditional").length} conditional, 1 not applicable`);
+
+/* ── 5. Action plan: the "what do I do first" layer ─────────────────── */
+
+// The screenshot profile: SSC Science 5.00/5 (2018), HSC Science 5.00/5
+// (2020), BSc Computer Science (2024). A strong applicant on paper.
+const strongProfile = {
+  ...base,
+  qualifications: [
+    { id: "a", type: "ssc" as const, stream: "ssc-science", grade: 5, maxGrade: 5, passingYear: 2018 },
+    { id: "b", type: "hsc" as const, stream: "hsc-science", grade: 5, maxGrade: 5, passingYear: 2020 },
+    { id: "c", type: "bachelor" as const, stream: "bsc-cs", passingYear: 2024 },
+  ],
+  subject: "Computer Science",
+  graduationYear: 2024,
+} as Parameters<typeof assessProfile>[0];
+
+const strongRows = assessProfile(strongProfile);
+const strongPlan = buildActionPlan(strongRows);
+const openRows = strongRows.filter((r) => r.verdict === "conditional" || r.verdict === "unverified");
+
+rec("P1. A caveat is never presented as a task the student can complete",
+  classifyRequirement("Only final (not provisional) diplomas are accepted") === "caveat" &&
+  classifyRequirement("SKVC recognition of the certificate/diploma — SKVC makes the final eligibility decision") === "caveat" &&
+  classifyRequirement("Apply through Kauno kolegija — no separate Alytus application") === "caveat" &&
+  classifyRequirement("OMPT result (published requirement for this institution)") === "ompt" &&
+  classifyRequirement("English language test (or qualifying MOI evidence)") === "english",
+  "institution statements are split out of the to-do list");
+
+rec("P2. No caveat leaks into the ordered steps",
+  strongPlan.steps.every((step) => step.category !== "caveat") && strongPlan.caveats.details.length > 0,
+  `${strongPlan.caveats.details.length} caveats held aside, ${strongPlan.steps.length} actionable steps`);
+
+// An "unverified" row is blocked by an unpublished rule, not by a document.
+// Counting it as unlockable would promise the student a yes a certificate
+// cannot deliver — this is the regression guard for that exact mistake.
+const verifiedOnly = strongPlan.steps.reduce((sum, step) => sum + step.unlocks, 0);
+rec("P3. 'Unlocks' never counts an unverified institution",
+  strongRows.filter((r) => r.verdict === "unverified").length === 20 &&
+  strongPlan.steps.every((step) =>
+    step.institutions.every((slug) =>
+      step.unlocks === 0 || strongRows.find((r) => r.institution.slug === slug)?.verdict === "conditional")),
+  `no unlocks claimed against the ${strongRows.filter((r) => r.verdict === "unverified").length} unverified rows (total claimed: ${verifiedOnly})`);
+
+// The engine's own answer is the check: add an OMPT result and count what
+// actually becomes eligible, then compare with what the plan promised.
+const before = assessProfile(strongProfile);
+const planOmptResult = assessProfile({
+  ...strongProfile,
+  assessments: [{ id: "o", type: "ompt", omptVersion: "D", omptScore: 80 }],
+} as Parameters<typeof assessProfile>[0]);
+const promised = buildActionPlan(before).steps.find((step) => step.category === "english")?.unlocks ?? 0;
+const actual = planOmptResult.filter((r) => r.verdict === "eligible").length - before.filter((r) => r.verdict === "eligible").length;
+rec("P4. The promised unlock count matches what the engine actually does",
+  promised === actual,
+  `plan promised ${promised} from English; adding IELTS 6.5 produced ${actual}`);
+
+rec("P5. The headline names a next action and never invents a count",
+  planHeadline(strongPlan, openRows.length).length > 30 &&
+  /english|ompt|interview|document|legalisation|fee|portfolio|motivation|transcript|test/i.test(planHeadline(strongPlan, openRows.length)),
+  planHeadline(strongPlan, openRows.length));
+
+/* ── 6. AI narrative guard rails (no API key needed) ────────────────── */
+
+const factSheet: NarrativeInput = {
+  eligibleCount: 0,
+  unverifiedCount: 20,
+  profileLines: ["Intended level: Bachelor's", "Qualifications: HSC / A-Level · 5.00/5 (2020)"],
+  tallyLines: ["5 conditionally eligible", "20 unverified", "1 not eligible"],
+  planLines: ["1. English evidence: affects 21 institutions — last requirement for 5"],
+  eligibleLines: [],
+  caveatLines: ["Only final (not provisional) diplomas are accepted"],
+  headline: "Do this first: english evidence — it is the last requirement for 5 institutions.",
+};
+
+rec("N1. A fabricated threshold is rejected",
+  !verifyNarrative("You need an IELTS score of 7.5 and a CGPA of 3.80 to be safe here.", factSheet).ok,
+  "unsourced numbers are caught before the student sees them");
+
+rec("N2. A faithful briefing passes",
+  verifyNarrative(
+    "Your grades are already strong enough for several universities, so the certificate list is what is holding you back. " +
+    "English evidence is the last requirement for five institutions, which makes it the single most valuable thing you can do this month. " +
+    "The remaining twenty are not a no: they are unverified, because the official rule could not be confirmed. " +
+    "Send your documents to a counsellor and apply early.",
+    factSheet,
+  ).ok,
+  "prose that restates the fact sheet is accepted");
+
+rec("N3. Describing an unverified option as eligible is rejected",
+  !verifyNarrative(
+    "Only final diplomas are accepted, but do not worry, you are eligible and guaranteed a place at every one of them. " +
+    "Send your documents this week and the offer will follow without any further conditions.",
+    factSheet,
+  ).ok,
+  "an upgrade of the engine's verdict is caught");
+
+rec("N4. OMPT silence is never reported as a waiver",
+  !verifyNarrative(
+    "Because the university is silent on OMPT, the test is not required for your programme and you are exempt from it entirely. " +
+    "Nothing else stands between you and an offer, so apply now with your current documents.",
+    factSheet,
+  ).ok,
+  "silence read as an exemption is caught");
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

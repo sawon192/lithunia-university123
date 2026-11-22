@@ -174,6 +174,8 @@ API:
 | `POST /api/admin/applications/[id]/notes` | staff session | Add internal note |
 | `GET /api/admin/export` | staff session | CSV export of filtered records |
 | `GET /api/health` | public | Deployment capability probe |
+| `GET /api/narrative` | public | Whether the AI briefing is configured |
+| `POST /api/narrative` | public, rate-limited (8/min/IP) | Counsellor-style briefing for a profile — explains the verdicts, never sets them |
 
 ---
 
@@ -456,7 +458,7 @@ silently fills an OMPT obligation.
 `src/lib/eligibility.ts` (engine), `src/components/eligibility-tool.tsx` (form + report),
 `src/components/ompt-panel.tsx` (profile panel), `src/components/university-directory.tsx`
 (with/without filter + chips), `src/app/globals.css` (`.ompt-*`, `.el-row*`, `.el-gap-*`, `.el-tally`),
-`scripts/eligibility-features.check.ts` (44 acceptance checks).
+`scripts/eligibility-features.check.ts` (53 acceptance checks), `src/lib/action-plan.ts` (the ordered plan).
 
 ---
 
@@ -513,6 +515,54 @@ has no form of its own.
 
 ---
 
+### The action plan and the AI briefing
+
+The engine answers "is this institution a yes?" correctly but unhelpfully: with a
+strong applicant it still returns 20 unverified and 5 conditional rows, and the
+report's "Missing requirement" column mixed three different things into one list —
+things to **do**, paperwork to **prepare**, and statements about the institution's
+own rules. That last group can never be completed, so an institution whose only
+remaining line was a caveat could never reach "eligible" no matter what the student did.
+
+`src/lib/action-plan.ts` separates them and ranks what to do first:
+
+- `classifyRequirement()` sorts every requirement into a category, falling back to
+  **caveat** for anything that does not read like an instruction ("Only final
+  (not provisional) diplomas are accepted", "SKVC makes the final eligibility
+  decision", "Apply through Kauno kolegija").
+- `buildActionPlan()` orders the rest by leverage. `unlocks` counts an institution
+  only when a step's category is the **last** thing standing between it and
+  "eligible" **and** the row is `conditional` — an `unverified` row is blocked by an
+  unpublished rule, so no document resolves it. P3 and P4 assert this against the
+  engine's own output.
+- Caveats are shown, collapsed, as "conditions you cannot change". They are never
+  presented as tasks and never promoted into a verdict.
+
+**The AI layer explains; it never decides.** `src/lib/ai-narrative.ts` and
+`POST /api/narrative`. The browser posts the student profile only; the server
+re-runs the engine, builds a fact sheet from its output, and asks OpenAI for a
+180–260 word briefing. `verifyNarrative()` then rejects the result unless it
+agrees with the engine:
+
+| Guard | Rejects |
+|---|---|
+| Sourced numbers | any figure not present in the fact sheet (a fabricated IELTS/CGPA threshold) |
+| Verdict integrity | "you are eligible / guaranteed" when the engine found no verified yes |
+| Unverified integrity | describing unverified options as "all confirmed" or "safe" |
+| OMPT silence | "not required", "waived", "exempt" wherever the fact sheet is silent |
+| Length | anything too short to be a briefing |
+
+Failures are silent by design: no key, a timeout, a non-200, or a rejected
+narrative all fall back to the deterministic plan, and the report says so. An AI
+outage never takes the eligibility check down, and a fluent paragraph never
+overrides a sourced verdict.
+
+`GET /api/narrative` reports `{ configured }` so the UI only offers the briefing
+when a key exists. Configuration: `OPENAI_API_KEY` (required to enable),
+`OPENAI_MODEL` (default `gpt-4o-mini`), `OPENAI_BASE_URL` (for a proxy or
+regional endpoint).
+
+---
 ## 7. Admission enquiry (`/apply`)
 
 `/apply` is deliberately **one thing**: a QR panel that puts a student in front of a real
@@ -608,7 +658,7 @@ npm run start       # serve the production build
 npm run lint        # eslint
 npm run typecheck   # tsc --noEmit
 npm run check:db    # run migrations against embedded Postgres
-npm run test:eligibility  # 44 checks over the OMPT table, open profiles, streams and the auto gap
+npm run test:eligibility  # 53 checks over the OMPT table, open profiles, streams, the action plan and the AI guard rails
 npm run verify      # typecheck + lint + build
 ```
 
@@ -639,7 +689,7 @@ in local mode, plus real PostgreSQL DDL for the migrations.
 | 20 | CSV export, filtered, formula-injection safe | Pass |
 | 21 | Shared shortlist create / public read / 401 without token | Pass |
 | 22 | Migrations run clean; consent constraint + audit trigger fire | Pass |
-| 23 | Production build, all 23 routes | Pass |
+| 23 | Production build, all 24 routes | Pass |
 | 24 | Mobile layout | Reviewed at 650/760/820 px breakpoints in CSS; manual device pass recommended |
 
 ### English Test Alternatives — acceptance tests
@@ -664,7 +714,7 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 ### Queued eligibility features — acceptance checks
 
 `npm run test:eligibility` (bundles `scripts/eligibility-features.check.ts` with the project's own
-esbuild, then runs it in Node). **44/44 pass.**
+esbuild, then runs it in Node). **53/53 pass.**
 
 | # | Test | Result |
 |---|---|---|
@@ -679,6 +729,8 @@ esbuild, then runs it in Node). **44/44 pass.**
 | E1–E4 | EnglishScore appears only where an institution publishes it; VMU's 400 floor is judged both directions; Vilnius University is never treated as accepting it | Pass |
 | S1–S5 | Every stream option resolves to a label and a discipline; codes are unique per type; engineering and IT stay apart; a written-in stream survives; a student's own group never becomes an institution rule | Pass |
 | T1–T2 | Every qualification label the form offers is accepted by server validation; the diploma-in-engineering and degree names the user asked for are all present | Pass |
+| P1–P5 | Caveats are split out of the to-do list; no caveat becomes a step; "unlocks" never counts an unverified institution; the promised count matches what the engine actually does; the headline names a real next action | Pass |
+| N1–N4 | A fabricated threshold is rejected; a faithful briefing passes; an unverified institution sold as eligible is rejected; OMPT silence read as a waiver is rejected | Pass |
 
 DOM-level checks (needs a headless Chromium, as with E1–E11): the with/without filter, its live
 counts, the card chips, the profile OMPT panel, adding/removing qualification and assessment rows,
