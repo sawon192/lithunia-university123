@@ -503,6 +503,14 @@ rec("K8. The summary line reports verified exemptions and does not read as a bla
   /verified exempt/.test(omptSummary("vilnius-university")),
   omptSummary("vilnius-university"));
 
+rec("K12. No internal field name leaks into student-facing OMPT copy",
+  // Two turns in a row shipped a note that named a TypeScript field
+  // ("see exemptProgrammes", "see listIncomplete"). Guard the whole dataset.
+  Object.values(omptBySlug).every(
+    (o) => !/(exemptProgrammes|listIncomplete|minimumPercent|verifiedOn)/.test(o.note),
+  ),
+  "no field names in any institution's OMPT note");
+
 rec("K10. A shared word alone never grants an exemption (regression)",
   // "Software Engineering" and "Light Engineering (BA)" share only the word
   // "engineering"; matching on any shared word would have exempted an applicant

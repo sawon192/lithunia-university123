@@ -73,7 +73,7 @@ export const omptBySlug: Record<string, OmptProfile> = {
     minimumPercent: 55,
     versions: ["A", "C", "D", "E"],
     verifiedOn: ON,
-    note: "OMPT is required for Bangladesh, Nepal and Pakistan applicants on the programmes VU lists, and the version and pass mark differ per programme — OMPT-A/C/E at 55%, OMPT-D or G at 60%, up to OMPT-D/E at 70%. Results are due by 1 May 2027. VU's published list is not exhaustive (see listIncomplete), so always check the individual programme page as well.",
+    note: "OMPT is required for Bangladesh, Nepal and Pakistan applicants on the programmes VU lists, and the version and pass mark differ per programme — OMPT-A/C/E at 55%, OMPT-D or G at 60%, up to OMPT-D/E at 70%. Results are due by 1 May 2027. VU's published list is not exhaustive, so always check the individual programme page as well.",
     listIncomplete:
       "VU publishes an official list of OMPT programmes (vu.lt/uploads/OMPT_programmes_12_1_a2e1f152a3.pdf), but it omits MA Software Engineering, whose own page requires OMPT-E at 70% for non-EU/EFTA applicants. A programme's absence from the list therefore does not by itself prove it is exempt.",
     exemptProgrammes: [
