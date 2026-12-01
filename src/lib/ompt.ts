@@ -95,7 +95,7 @@ export const omptBySlug: Record<string, OmptProfile> = {
     minimumPercent: 55,
     versions: ["A", "D"],
     verifiedOn: ON,
-    note: "Bangladesh applicants need OMPT on the relevant programmes. Published 2027 chart: BA Business Administration OMPT-D ≥55%; BA Economics and Finance OMPT-D ≥65%; BA International Politics and Development Studies OMPT-A ≥65%; MA Applied English Linguistics OMPT-A ≥55%; MA Applied Informatics OMPT-D ≥70%. Test deadline 15 April 2027. Five programmes are marked NOT REQUIRED on the same chart — see exemptProgrammes.",
+    note: "Bangladesh applicants need OMPT on the relevant programmes. Published 2027 chart: BA Business Administration OMPT-D ≥55%; BA Economics and Finance OMPT-D ≥65%; BA International Politics and Development Studies OMPT-A ≥65%; MA Applied English Linguistics OMPT-A ≥55%; MA Applied Informatics OMPT-D ≥70%. Test deadline 15 April 2027. Five programmes are marked NOT REQUIRED on the same chart — listed with this requirement below.",
     exemptProgrammes: [
       "Music Production (BA)",
       "Performing Arts (BA)",
