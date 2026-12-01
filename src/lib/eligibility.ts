@@ -753,9 +753,11 @@ export function assessProfile(input: StudentProfile): Assessment[] {
     const exemptProgramme = exemptProgrammeFor(ompt, profile.subject);
     if (exemptProgramme) {
       omptCheck = "pass";
-      omptDetail = `${exemptProgramme} is published as OMPT NOT REQUIRED. ${ompt.note}`;
+      omptDetail = `${exemptProgramme} carries no OMPT condition. ${ompt.note}`;
       notes.push(
-        `No OMPT needed for ${exemptProgramme}: the institution's own OMPT chart marks this programme "NOT REQUIRED", so no test is published for it. Every other programme on the same chart does require one.`,
+        ompt.listIncomplete
+          ? `No OMPT needed for ${exemptProgramme}: this programme's own page sets out its requirements and states no OMPT condition. That is not a general VU exemption — its list of OMPT programmes is incomplete, so other programmes must each be checked on their own page.`
+          : `No OMPT needed for ${exemptProgramme}: the institution's own OMPT chart marks this programme "NOT REQUIRED", so no test is published for it. Every other programme on the same chart does require one.`,
       );
     } else if (requiresOmpt(ompt)) {
       if (omptResults.length === 0) {

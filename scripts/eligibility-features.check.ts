@@ -443,15 +443,86 @@ rec("J6. An unknown or ambiguous programme is not force-matched to an exemption"
   exemptProgrammeFor(vmuOmpt, "Business Administration") === undefined,
   "only listed programmes match");
 
-rec("J7. The exemption is specific to VMU and does not appear elsewhere",
+rec("J7. Exemptions are per-institution and do not leak across the dataset",
+  // VMU and VU each have their own verified exemptions; nothing else may have
+  // picked one up by accident.
   institutions
-    .filter((i) => i.slug !== "vytautas-magnus-university")
-    .every((i) => getOmpt(i.slug).exemptProgrammes === undefined),
-  "no other institution inherits an exemption");
+    .filter((i) => !["vytautas-magnus-university", "vilnius-university"].includes(i.slug))
+    .every((i) => getOmpt(i.slug).exemptProgrammes === undefined) &&
+  getOmpt("vytautas-magnus-university").exemptProgrammes!.every((p) => !/Medicine/i.test(p)),
+  "only VMU and VU carry exemptions, and they are not shared");
 
 rec("J8. The summary line warns that programmes differ, rather than reading as a blanket test",
   /exempt/.test(omptSummary("vytautas-magnus-university")),
   omptSummary("vytautas-magnus-university"));
+
+/* ── 9. VU: verified exemptions when the official list is incomplete ── */
+
+const vuOmpt = getOmpt("vilnius-university");
+
+rec("K1. VU's verified no-OMPT programmes are recorded",
+  Array.isArray(vuOmpt.exemptProgrammes) && vuOmpt.exemptProgrammes.length >= 10 &&
+  vuOmpt.exemptProgrammes.some((p) => /^Medicine/i.test(p)) &&
+  vuOmpt.exemptProgrammes.some((p) => /Nursing/i.test(p)),
+  String(vuOmpt.exemptProgrammes?.length) + " verified programmes");
+
+rec("K2. The incompleteness of VU's official list is recorded, with the counter-example",
+  typeof vuOmpt.listIncomplete === "string" &&
+  /Software Engineering/i.test(vuOmpt.listIncomplete) &&
+  /does not by itself prove/i.test(vuOmpt.listIncomplete),
+  "MA Software Engineering named as absent from the list but requiring OMPT-E");
+
+rec("K3. Software Engineering MA keeps its requirement despite being off the list",
+  assessProfile({ ...strongProfile, subject: "Software Engineering" })
+    .find((r) => r.institution.slug === "vilnius-university")!.omptCheck === "pending",
+  "Software Engineering -> requirement kept");
+
+const vuMedicineRow = assessProfile({ ...strongProfile, subject: "Medicine" })
+  .find((r) => r.institution.slug === "vilnius-university")!;
+rec("K4. A verified programme clears the OMPT check for a Bangladeshi applicant",
+  vuMedicineRow.omptCheck === "pass" && /no ompt condition/i.test(vuMedicineRow.omptDetail),
+  "Medicine -> ompt " + vuMedicineRow.omptCheck);
+
+rec("K5. The level suffix in a published name does not block matching",
+  exemptProgrammeFor(vuOmpt, "Dentistry") !== undefined &&
+  exemptProgrammeFor(vuOmpt, "Nursing") !== undefined,
+  "Dentistry / Nursing match their (BA) rows");
+
+rec("K6. VU still requires OMPT generally — exemptions are per programme, not the institution",
+  vuOmpt.status === "programme" && requiresOmpt(vuOmpt),
+  "status stays 'programme'");
+
+rec("K7. An unverified VU programme is never granted the exemption",
+  exemptProgrammeFor(vuOmpt, "Business Data Analytics") === undefined &&
+  exemptProgrammeFor(vuOmpt, "Quantitative Economics") === undefined &&
+  assessProfile({ ...strongProfile, subject: "Quantitative Economics" })
+    .find((r) => r.institution.slug === "vilnius-university")!.omptCheck === "pending",
+  "listed OMPT programmes keep the requirement");
+
+rec("K8. The summary line reports verified exemptions and does not read as a blanket rule",
+  /verified exempt/.test(omptSummary("vilnius-university")),
+  omptSummary("vilnius-university"));
+
+rec("K10. A shared word alone never grants an exemption (regression)",
+  // "Software Engineering" and "Light Engineering (BA)" share only the word
+  // "engineering"; matching on any shared word would have exempted an applicant
+  // from the OMPT-E 70% requirement that MA Software Engineering really imposes.
+  exemptProgrammeFor(vuOmpt, "Software Engineering") === undefined &&
+  exemptProgrammeFor(vuOmpt, "Engineering") === undefined,
+  "shared-word match rejected; full programme name required");
+
+rec("K11. Word-form differences still match a genuinely verified programme",
+  exemptProgrammeFor(vuOmpt, "Laser Technologies") !== undefined,
+  "plural/singular tolerated so real names still match");
+
+rec("K9. An incomplete list is never treated the same as a published NOT REQUIRED chart",
+  vmOmptIncompleteDiffers(),
+  "VU carries listIncomplete; VMU does not");
+
+function vmOmptIncompleteDiffers(): boolean {
+  const vmu = getOmpt("vytautas-magnus-university");
+  return vuOmpt.listIncomplete !== undefined && vmu.listIncomplete === undefined;
+}
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

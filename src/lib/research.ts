@@ -24,6 +24,11 @@ export const sources = {
   vuLanguage: { label: "VU language requirements", url: "https://www.vu.lt/en/language-skills" },
   vuBachelors: { label: "VU Bachelor's catalogue", url: "https://www.vu.lt/en/studies/bachelor-studies" },
   vuMasters: { label: "VU Master's catalogue", url: "https://www.vu.lt/en/studies/master-studies" },
+  vuOMPTList: { label: "VU official list of OMPT programmes", url: "https://vu.lt/uploads/OMPT_programmes_12_1_a2e1f152a3.pdf" },
+  vuSoftwareEngineering: { label: "VU MA Software Engineering (OMPT-E 70%)", url: "https://www.vu.lt/en/studies/master-studies/software-engineering-1" },
+  vuMedicine: { label: "VU Medicine", url: "https://www.vu.lt/en/studies/bachelor-studies/medicine-1" },
+  vuInformatics: { label: "VU MA Informatics", url: "https://www.vu.lt/en/studies/master-studies/informatics" },
+  vuLaw: { label: "VU International and European Law", url: "https://www.vu.lt/en/studies/master-studies/international-and-european-law-business-law" },
   vuQuant: { label: "VU Quantitative Economics", url: "https://www.vu.lt/en/studies/bachelor-studies/quantitative-economics" },
   vuLithuanian: { label: "VU Lithuanian Studies", url: "https://apply.vu.lt/courses/course/206-lithuanian-studies" },
   vuLanguageAI: { label: "VU Language & AI Management", url: "https://www.vu.lt/en/studies/bachelor-studies/language-and-artificial-intelligence-management" },
@@ -382,7 +387,10 @@ export const universities: University[] = [
       ],
       ompt: [
         fact("For applicants from Bangladesh, Nepal and Pakistan, OMPT is required on the programmes that list it; it is not a single universal version. The valid certificate must accompany the relevant application.", ["vuQuant", "vuLithuanian"]),
-        fact("Examples: Quantitative Economics OMPT-A ≥55%; Lithuanian Studies and Language & AI Management OMPT-C ≥55%; MA International Communication OMPT-E ≥55%; MA Geology OMPT-D ≥60%. Check the exact chosen programme for its version, score and exemptions.", ["vuQuant", "vuLithuanian", "vuLanguageAI", "vuCommunication", "vuGeology"]),
+        fact("Examples: Quantitative Economics OMPT-A ≥55%; Lithuanian Studies and Language & AI Management OMPT-C ≥55%; MA International Communication OMPT-E ≥55%; MA Geology OMPT-D ≥60%. Results are due by 1 May 2027 and at most two attempts are allowed per year.", ["vuQuant", "vuLithuanian", "vuLanguageAI", "vuCommunication", "vuGeology"]),
+        fact("VU also publishes an official list of the programmes that require OMPT, with the version, pass mark and attempt limit for each. Start from that list, but do not treat it as the final word — see the next point.", ["vuOMPTList"]),
+        fact("That official list is incomplete. MA Software Engineering is absent from it, yet its own programme page states that non-EU/EFTA applicants must pass OMPT-E at 70% and that the committee only invites an applicant to interview after receiving that result. A programme missing from the list is therefore not proof of an exemption — the individual programme page decides.", ["vuOMPTList", "vuSoftwareEngineering"]),
+        fact("Programmes verified individually as having NO OMPT condition, on their own pages: BA Medicine, BA Dentistry, BA Nursing, BA Bioinformatics, BA Light Engineering; MA Informatics, Financial and Actuarial Mathematics, Laser Physics and Optical Technologies, Laser Technology, International and European Law, International Cybersecurity and Cyberintelligence, and the Arqus European Studies joint programme. Each publishes its requirements in full without an OMPT clause.", ["vuMedicine", "vuInformatics", "vuLaw"]),
       ],
     },
     featuredProgrammes: [
@@ -392,7 +400,7 @@ export const universities: University[] = [
       { name: "International Communication", level: "Master", duration: "See official page", language: "English", intake: "Autumn", tuition: "€4,690 / year", source: "vuCommunication" },
     ],
     eligibility: "Yes, subject to VU's specific HSC/SSC or Honours-degree thresholds, document recognition, language evidence and the selected programme's OMPT rule.",
-    bestFor: ["Quantitative Economics · strong maths profile", "Language & AI Management · language and technology", "International Communication · eligible Honours graduates"],
+    bestFor: ["Medicine / Dentistry · no OMPT, own entrance exam", "BA Nursing, Bioinformatics, Light Engineering · no OMPT", "MA Informatics / Law · no OMPT, verified per page", "Quantitative Economics · strong maths profile"],
     importantNotes: [fact("Bangladeshi applicants should not assume they can apply on predicted HSC results: the general provisional-graduation exception explicitly excludes Bangladesh, Nepal and Pakistan.", ["vuDocuments"]), fact("Bring original educational documents and certified translations if requested; programme interviews and additional criteria may apply.", ["vuApply", "vuDocuments"])],
     diplomaCgpa: {
       diploma: "unconfirmed",
@@ -403,7 +411,7 @@ export const universities: University[] = [
         pending("a Bangladesh Diploma-in-Engineering (or other vocational college diploma) equivalence is not stated on the consulted VU pages; confirm with the International Admissions Office before applying without HSC.", ["vuDocuments"]),
       ],
     },
-    officialLinks: ["vuAdmissions", "vuApply", "vuDocuments", "vuLanguage", "vuBachelors", "vuMasters"],
+    officialLinks: ["vuAdmissions", "vuApply", "vuDocuments", "vuLanguage", "vuOMPTList", "vuBachelors", "vuMasters"],
   },
   {
     slug: "vilnius-tech", name: "VILNIUS TECH", abbreviation: "VILNIUS TECH", city: "Vilnius", accent: "#4b7892", initial: "VT", area: "Engineering · Technology · Design", status: "partial",

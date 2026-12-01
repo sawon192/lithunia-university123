@@ -45,6 +45,14 @@ export type OmptProfile = {
    * empty or absent list means nothing here is exempt.
    */
   exemptProgrammes?: string[];
+  /**
+   * Set when the institution publishes a list of OMPT-required programmes but
+   * that list is demonstrably INCOMPLETE — i.e. a programme absent from it still
+   * states an OMPT requirement on its own page. Where this is set, absence from
+   * the list is NOT evidence of exemption: only programmes verified individually
+   * may appear in `exemptProgrammes`, and the UI must say so.
+   */
+  listIncomplete?: string;
   /** ISO date the requirement was last checked. */
   verifiedOn: string;
   note: string;
@@ -65,7 +73,26 @@ export const omptBySlug: Record<string, OmptProfile> = {
     minimumPercent: 55,
     versions: ["A", "C", "D", "E"],
     verifiedOn: ON,
-    note: "OMPT is required for Bangladesh applicants on the programmes that list it, and the version differs per programme. Published floors: OMPT-A ≥55% (Quantitative Economics), OMPT-C ≥55% (Lithuanian Studies; Language & AI Management), OMPT-E ≥55% (MA International Communication), OMPT-D ≥60% (MA Geology). Check the exact programme row.",
+    note: "OMPT is required for Bangladesh, Nepal and Pakistan applicants on the programmes VU lists, and the version and pass mark differ per programme — OMPT-A/C/E at 55%, OMPT-D or G at 60%, up to OMPT-D/E at 70%. Results are due by 1 May 2027. VU's published list is not exhaustive (see listIncomplete), so always check the individual programme page as well.",
+    listIncomplete:
+      "VU publishes an official list of OMPT programmes (vu.lt/uploads/OMPT_programmes_12_1_a2e1f152a3.pdf), but it omits MA Software Engineering, whose own page requires OMPT-E at 70% for non-EU/EFTA applicants. A programme's absence from the list therefore does not by itself prove it is exempt.",
+    exemptProgrammes: [
+      // Bachelor's — verified on each programme page, which lists its other
+      // requirements without any OMPT condition.
+      "Medicine (BA, integrated)",
+      "Dentistry (BA, integrated)",
+      "Nursing (BA)",
+      "Bioinformatics (BA)",
+      "Light Engineering (BA)",
+      // Master's — same verification.
+      "Informatics (MA)",
+      "Financial and Actuarial Mathematics (MA)",
+      "Laser Physics and Optical Technologies (MA)",
+      "Laser Technology (MA)",
+      "International and European Law (MA)",
+      "International Cybersecurity and Cyberintelligence (MA)",
+      "European Studies - Arqus joint programme (MA)",
+    ],
   },
   "vilnius-tech": {
     status: "required",
@@ -193,15 +220,43 @@ export function exemptProgrammeFor(profile: OmptProfile, subject: string): strin
   const needle = subject.toLowerCase().trim();
   if (!needle) return undefined;
 
-  // Words too generic to identify a programme on their own.
-  const stop = new Set(["bachelor", "bachelors", "master", "masters", "ba", "ma", "study", "studies", "programme", "program", "course", "arts", "art"]);
+  // Words too generic to identify a programme on their own, plus the level
+  // markers that appear in published names but never in what a student types.
+  const stop = new Set([
+    "bachelor", "bachelors", "master", "masters", "ba", "ma", "bsc", "msc",
+    "study", "studies", "programme", "program", "course", "arts", "art",
+    "integrated", "joint", "the", "and", "of", "in", "for",
+  ]);
+  const words = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, " ")          // drop "(BA, integrated)", "(MA)" …
+      .split(/[^a-z]+/)
+      .filter((word) => word.length > 2 && !stop.has(word));
+
+  const subjectWords = words(needle);
+  if (subjectWords.length === 0) return undefined;
+
+  // A word matches when the same after light stemming, so a student typing
+  // "Laser Technologies" still matches the published "Laser Technology". Only
+  // suffixes are removed — never a wholesale prefix comparison, which would let
+  // "engineering" match inside longer unrelated words.
+  const stem = (word: string) =>
+    word.replace(/ies$/, "y").replace(/(ses|xes|zes|ches|shes)$/, "s").replace(/([^s])s$/, "$1");
+  const sameWord = (a: string, b: string) => stem(a) === stem(b);
 
   for (const entry of exempt) {
-    const lower = entry.toLowerCase();
-    if (lower.includes(needle)) return entry;
-    // Require a distinctive word from the subject to appear in the exempt name.
-    const words = needle.split(/[\s/·,—-]+/).filter((word) => word.length > 3 && !stop.has(word));
-    if (words.some((word) => lower.includes(word))) return entry;
+    const entryWords = words(entry);
+    if (entryWords.length === 0) continue;
+    // Every significant word of the published programme name must appear in the
+    // subject. Matching on ANY shared word was too loose: it let "Software
+    // Engineering" match "Light Engineering (BA)" on the word "engineering" and
+    // would have exempted an applicant from an OMPT requirement the university
+    // really imposes. Under-matching is the safe failure here — the caller then
+    // keeps the requirement and tells the student to check the programme page.
+    if (entryWords.every((word) => subjectWords.some((typed) => sameWord(word, typed)))) {
+      return entry;
+    }
   }
   return undefined;
 }
@@ -262,7 +317,7 @@ export function omptSummary(slug: string): string {
     // Some programmes need no test at all here, so the summary must not read as
     // a blanket requirement — that is the difference between "check the row" and
     // "you must sit this to apply".
-    const exempt = profile.exemptProgrammes?.length ? ` · ${profile.exemptProgrammes.length} exempt` : "";
+    const exempt = profile.exemptProgrammes?.length ? ` · ${profile.exemptProgrammes.length} verified exempt` : "";
     return `OMPT by programme${score}${exempt}`;
   }
   if (profile.status === "not-applicable") return "No degree intake";

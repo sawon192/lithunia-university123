@@ -1029,6 +1029,8 @@ h2{font-size:clamp(36px,4.1vw,55px);line-height:1.12}
 .ompt-panel-exempt p{margin:0 0 9px;font-size:11px;line-height:1.6;color:#4f6659}
 .ompt-panel-exempt ul{margin:0;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
 .ompt-panel-exempt li{font-size:10.5px;line-height:1.4;color:#2f4a3b;background:#fff;border:1px solid #cfe2d5;border-radius:999px;padding:4px 10px}
+.ompt-panel-caution{margin:9px 0 0 !important;padding:9px 11px;background:#fdfbf6;border:1px solid #e3d9c3;border-left:3px solid #bc8940;border-radius:7px;font-size:10.5px !important;line-height:1.6;color:#6b6146}
+.ompt-panel-caution strong{color:#8a6a2f}
 @media(max-width:850px){.ompt-panel-grid{grid-template-columns:1fr 1fr}.ompt-panel{padding:18px}}
 @media(max-width:520px){.ompt-panel-grid{grid-template-columns:1fr}}
 
