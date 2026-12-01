@@ -672,10 +672,12 @@ export const universities: University[] = [
       programmes: [
         fact("The official 2027/28 fee table names 23 Bachelor's and more than 25 Master's courses across languages, politics, business, biology, computing, education and arts. Use the official DreamApply catalogue plus the fee table for the complete active list; language, duration and intake are programme-specific. Autumn is the announced 2027/28 degree intake.", ["vmuProgrammes", "vmuFees", "vmuApply"]),
         fact("Examples include BA Business Administration and Informatics Systems; MA Applied English Linguistics and Applied Informatics. Accounting and Finance has a Ukrainian/Russian first year before English in year two, so it should not be described as fully English-taught.", ["vmuFees", "vmuApply"]),
+        fact("BA Music Production, BA Performing Arts, MA Social Anthropology, MA Performing Arts and MA Choreomundus are the five programmes that carry no OMPT requirement at all.", ["vmuOMPT"]),
       ],
       ompt: [
         fact("For applicants educated in Bangladesh, VMU requires OMPT for the relevant Bachelor's and Master's programmes. Its 2027 programme chart is decisive: BA Business Administration OMPT-D ≥55%; BA Economics and Finance OMPT-D ≥65%; BA International Politics and Development Studies OMPT-A ≥65%; MA Applied English Linguistics OMPT-A ≥55%; MA Applied Informatics OMPT-D ≥70%.", ["vmuApply", "vmuOMPT"]),
-        fact("The chart permits at most two attempts per year and gives 15 April 2027 as the test deadline (results with the application by 1 May). It expressly marks BA Music Production and Performing Arts, and MA Choreomundus, Social Anthropology and Performing Arts as 'NOT REQUIRED'; confirm any unusual case against the chart.", ["vmuOMPT"]),
+        fact("Five programmes are published as OMPT NOT REQUIRED on the 2027 chart, so a Bangladeshi applicant can apply to them without sitting the test: BA Music Production, BA Performing Arts, MA Choreomundus (Erasmus Mundus), MA Social Anthropology and MA Performing Arts. Every other programme on the chart — 23 Bachelor's and 27 Master's in total — does require one.", ["vmuOMPT"]),
+        fact("The chart permits at most two attempts per year and gives 15 April 2027 as the test deadline (results with the application by 1 May). For an exempt programme there is no OMPT deadline to meet, but the standard 1 May 2027 application deadline still applies.", ["vmuOMPT"]),
       ],
     },
     featuredProgrammes: [
@@ -684,8 +686,8 @@ export const universities: University[] = [
       { name: "Applied English Linguistics", level: "Master", duration: "See official page", language: "Check programme", intake: "Autumn", tuition: "€5,000 / year · 2027/28", source: "vmuFees" },
       { name: "Applied Informatics", level: "Master", duration: "See official page", language: "Check programme", intake: "Autumn", tuition: "€6,000 / year · 2027/28", source: "vmuFees" },
     ],
-    eligibility: "Yes. VMU names SSC/HSC as the Bachelor document route and Bangladeshi education as an OMPT trigger; admission remains subject to recognition and programme-specific assessment.",
-    bestFor: ["Business Administration · OMPT-D 55% route", "Informatics Systems · stronger maths background", "Applied English Linguistics · eligible graduates, OMPT-A 55%"],
+    eligibility: "Yes. VMU names SSC/HSC as the Bachelor document route and Bangladeshi education as an OMPT trigger, but five programmes are published as OMPT NOT REQUIRED. Admission remains subject to recognition and programme-specific assessment.",
+    bestFor: ["Music Production / Performing Arts · no OMPT required", "Business Administration · OMPT-D 55% route", "Informatics Systems · stronger maths background", "Applied English Linguistics · eligible graduates, OMPT-A 55%"],
     importantNotes: [fact("The PDF contains exemptions even though VMU's general page describes a broad Bangladesh OMPT rule. Resolve any apparent contradiction using the exact programme row and admissions office before purchasing a test.", ["vmuApply", "vmuOMPT"]), fact("Dated early OMPT testing matters: VMU says results may take up to eight business days and recommends scheduling a test at least three days ahead.", ["vmuOMPT"])],
     diplomaCgpa: {
       diploma: "unconfirmed",

@@ -8,7 +8,7 @@
  * Exits non-zero on any failure.
  */
 import { assessProfile, entryRules } from "../src/lib/eligibility.ts";
-import { checkOmptResult, getOmpt, omptBySlug, requiresOmpt } from "../src/lib/ompt.ts";
+import { checkOmptResult, exemptProgrammeFor, getOmpt, omptBySlug, omptSummary, requiresOmpt } from "../src/lib/ompt.ts";
 import { derivedGapYears, disciplineOf, effectiveGapYears, latestPassingYear, ratioCandidate, streamDiscipline, streamLabel, streamOptions } from "../src/lib/student-profile.ts";
 import { QUALIFICATIONS, parseApplication } from "../src/lib/validation.ts";
 import { getEnglishAlternatives } from "../src/lib/english-alternatives.ts";
@@ -399,6 +399,59 @@ rec("H7. EHU's Bangladesh document route matches its own published country list"
   ehu.diplomaCgpa.facts.some((f) => /HSC plus its transcript and SSC/i.test(f.text)) &&
   ehu.diplomaCgpa.diploma === "unconfirmed",
   "HSC + SSC route recorded; diploma route left unconfirmed, not assumed");
+
+/* ── 8. VMU: the published OMPT exemptions ──────────────────────────── */
+
+const vmuOmpt = getOmpt("vytautas-magnus-university");
+
+rec("J1. VMU's five NOT REQUIRED programmes are recorded as published exemptions",
+  Array.isArray(vmuOmpt.exemptProgrammes) && vmuOmpt.exemptProgrammes.length === 5 &&
+  vmuOmpt.exemptProgrammes.some((p) => /music production/i.test(p)) &&
+  vmuOmpt.exemptProgrammes.some((p) => /social anthropology/i.test(p)),
+  String(vmuOmpt.exemptProgrammes?.length) + " exempt programmes recorded");
+
+rec("J2. A published exemption is not confused with silence",
+  vmuOmpt.status === "programme" && requiresOmpt(vmuOmpt) &&
+  vmuOmpt.exemptProgrammes !== undefined,
+  "VMU still requires OMPT generally — the exemptions are programme rows, not a silent institution");
+
+const vmuExemptRow = assessProfile({ ...strongProfile, subject: "Performing Arts" })
+  .find((r) => r.institution.slug === "vytautas-magnus-university")!;
+rec("J3. Choosing an exempt programme clears the OMPT check for a Bangladeshi applicant",
+  vmuExemptRow.omptCheck === "pass" && /not required/i.test(vmuExemptRow.omptDetail),
+  "Performing Arts -> ompt " + vmuExemptRow.omptCheck);
+
+const vmuRequiredRow = assessProfile({ ...strongProfile, subject: "Business Administration" })
+  .find((r) => r.institution.slug === "vytautas-magnus-university")!;
+rec("J4. The exemption never leaks to a programme that does require a test",
+  // The note legitimately mentions the exempt programmes, so match on the
+  // exemption clause the engine writes ("X is published as OMPT NOT REQUIRED"),
+  // not on the bare words appearing anywhere in the detail.
+  vmuRequiredRow.omptCheck === "pending" &&
+  !/^.+ is published as OMPT NOT REQUIRED/.test(vmuRequiredRow.omptDetail),
+  "Business Administration -> ompt " + vmuRequiredRow.omptCheck);
+
+const vmuNoSubject = assessProfile({ ...strongProfile, subject: "" })
+  .find((r) => r.institution.slug === "vytautas-magnus-university")!;
+rec("J5. An unstated subject gets the requirement, never a silent exemption",
+  vmuNoSubject.omptCheck === "pending",
+  "no subject given -> ompt " + vmuNoSubject.omptCheck);
+
+rec("J6. An unknown or ambiguous programme is not force-matched to an exemption",
+  exemptProgrammeFor(vmuOmpt, "Underwater Basket Weaving") === undefined &&
+  exemptProgrammeFor(vmuOmpt, "") === undefined &&
+  exemptProgrammeFor(vmuOmpt, "Business Administration") === undefined,
+  "only listed programmes match");
+
+rec("J7. The exemption is specific to VMU and does not appear elsewhere",
+  institutions
+    .filter((i) => i.slug !== "vytautas-magnus-university")
+    .every((i) => getOmpt(i.slug).exemptProgrammes === undefined),
+  "no other institution inherits an exemption");
+
+rec("J8. The summary line warns that programmes differ, rather than reading as a blanket test",
+  /exempt/.test(omptSummary("vytautas-magnus-university")),
+  omptSummary("vytautas-magnus-university"));
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

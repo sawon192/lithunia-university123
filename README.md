@@ -427,6 +427,7 @@ read from it — so a count in the UI can never disagree with a verdict in a rep
   minimumPercent?: 75,                 // only when the institution publishes a score
   versions?: ["A", "D"],               // only when it names the versions
   alternative?: "…",                   // a published assessment that is NOT OMPT
+  exemptProgrammes?: ["…"],            // programmes the institution marks NOT REQUIRED
   verifiedOn: "2026-11-17",
   note: "…",                           // the sourced rule, in full
 }
@@ -437,13 +438,19 @@ read from it — so a count in the UI can never disagree with a verdict in a rep
 | Filter | Institutions | Which ones |
 |---|---|---|
 | **With OMPT** | **5** | VU (by programme, from 55%), VILNIUS TECH (≥60% / ≥50%), VMU (by programme, from 55%), KTU (A/D, 75%), MRU (A/D, 75%) |
-| **Without OMPT** | **21** | 5 universities + 16 colleges |
+| **Without OMPT** | **22** | 6 universities + 16 colleges |
 
 Two rules were applied rather than assumed:
 
-- **Silence is not an exemption.** 20 institutions publish no OMPT rule at all (KSU and LIK among them); they are recorded as
+- **Silence is not an exemption.** 21 institutions publish no OMPT rule at all (KSU, LIK and EHU among them); they are recorded as
   `unconfirmed`, counted under *Without OMPT* (no published obligation) and never rendered as
-  "OMPT not required". The profile panel says so in writing. LIK is the newest of the 20.
+  "OMPT not required". The profile panel says so in writing. EHU is the newest of the 21 — and the one where third-party sites most confidently assert an exemption EHU never published.
+- **An exemption must be named programme by programme.** VMU's 2027 OMPT chart marks five
+  programmes `NOT REQUIRED` — BA Music Production, BA Performing Arts, MA Choreomundus,
+  MA Social Anthropology and MA Performing Arts. That is the institution stating an exemption, which
+  is different from staying silent, so it is recorded in `exemptProgrammes` and the eligibility engine
+  clears the OMPT check **only** when the student's stated subject matches one of those rows. Every
+  other VMU programme keeps the requirement, and an unstated subject never gets the exemption.
 - **A published alternative is never called an exemption.** LSU and ISM run their own maths
   assessment, LCC adds a Skills and Knowledge Test, VDA/VCD use a portfolio, VBC/SMK an interview,
   KVK a competitive-score weighting. Those are recorded in `alternative` and the engine keeps any
@@ -488,7 +495,7 @@ silently fills an OMPT obligation.
 `src/lib/eligibility.ts` (engine), `src/components/eligibility-tool.tsx` (form + report),
 `src/components/ompt-panel.tsx` (profile panel), `src/components/university-directory.tsx`
 (with/without filter + chips), `src/app/globals.css` (`.ompt-*`, `.el-row*`, `.el-gap-*`, `.el-tally`),
-`scripts/eligibility-features.check.ts` (60 acceptance checks), `src/lib/action-plan.ts` (the ordered plan).
+`scripts/eligibility-features.check.ts` (68 acceptance checks), `src/lib/action-plan.ts` (the ordered plan).
 
 ---
 
@@ -775,7 +782,7 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 ### Queued eligibility features — acceptance checks
 
 `npm run test:eligibility` (bundles `scripts/eligibility-features.check.ts` with the project's own
-esbuild, then runs it in Node). **60/60 pass.**
+esbuild, then runs it in Node). **68/68 pass.**
 
 | # | Test | Result |
 |---|---|---|
@@ -792,6 +799,7 @@ esbuild, then runs it in Node). **60/60 pass.**
 | T1–T2 | Every qualification label the form offers is accepted by server validation; the diploma-in-engineering and degree names the user asked for are all present | Pass |
 | P1–P5 | Caveats are split out of the to-do list; no caveat becomes a step; "unlocks" never counts an unverified institution; the promised count matches what the engine actually does; the headline names a real next action | Pass |
 | N1–N4 | A fabricated threshold is rejected; a faithful briefing passes; an unverified institution sold as eligible is rejected; OMPT silence read as a waiver is rejected | Pass |
+| J1–J8 | VMU's five NOT REQUIRED programmes are recorded as exemptions; an exemption is distinct from silence; choosing an exempt programme clears the check; the exemption never leaks to a required programme; an unstated subject keeps the requirement; an unlisted programme is never force-matched; no other institution inherits it; the summary line says programmes differ | Pass |
 | H1–H7 | EHU carries a sourced profile; its absent application fee is stated as absent; its OMPT silence stays unconfirmed; the A2 Bachelor's floor survives with B2 at Master's; a low floor is still not a waiver; its MOI and internal test are recorded; its Bangladesh document route matches its own country list | Pass |
 
 DOM-level checks (needs a headless Chromium, as with E1–E11): the with/without filter, its live

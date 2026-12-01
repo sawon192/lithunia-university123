@@ -12,7 +12,7 @@
  */
 import { institutions } from "./research";
 import type { DiplomaRoute, FactStatus, Institution } from "./research";
-import { checkOmptResult, getOmpt, requiresOmpt } from "./ompt";
+import { checkOmptResult, exemptProgrammeFor, getOmpt, requiresOmpt } from "./ompt";
 import type { OmptProfile, OmptStatus } from "./ompt";
 import {
   assessmentSummary,
@@ -746,7 +746,18 @@ export function assessProfile(input: StudentProfile): Assessment[] {
     // OMPT — read from the single shared table (src/lib/ompt.ts), and checked
     // against any OMPT result the student has actually recorded.
     omptDetail = ompt.note;
-    if (requiresOmpt(ompt)) {
+    // A programme the institution itself publishes as "NOT REQUIRED" is the one
+    // legitimate way past an OMPT obligation. Matched against the student's
+    // stated subject only; an unmatched or unstated subject falls through to the
+    // normal requirement, so this can never widen an exemption by accident.
+    const exemptProgramme = exemptProgrammeFor(ompt, profile.subject);
+    if (exemptProgramme) {
+      omptCheck = "pass";
+      omptDetail = `${exemptProgramme} is published as OMPT NOT REQUIRED. ${ompt.note}`;
+      notes.push(
+        `No OMPT needed for ${exemptProgramme}: the institution's own OMPT chart marks this programme "NOT REQUIRED", so no test is published for it. Every other programme on the same chart does require one.`,
+      );
+    } else if (requiresOmpt(ompt)) {
       if (omptResults.length === 0) {
         omptCheck = "pending";
         missing.push(

@@ -40,11 +40,29 @@ export function OmptPanel({ slug }: { slug: string }) {
 
       <p className="ompt-panel-note">{ompt.note}</p>
 
+      {ompt.exemptProgrammes && ompt.exemptProgrammes.length > 0 && (
+        <div className="ompt-panel-exempt">
+          <h4>No OMPT needed for these programmes</h4>
+          <p>
+            The institution publishes these as <strong>&ldquo;NOT REQUIRED&rdquo;</strong> on its own OMPT
+            chart — a stated exemption, not silence. All other programmes on the same chart do require a
+            test.
+          </p>
+          <ul>
+            {ompt.exemptProgrammes.map((programme) => (
+              <li key={programme}>{programme}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="ompt-panel-foot">
         <ShieldCheck size={15} />
         <span>
           {requiresOmpt(ompt)
-            ? "OMPT is a published obligation here. Book early — results take several working days, and some institutions cap attempts or set an early test deadline."
+            ? ompt.exemptProgrammes && ompt.exemptProgrammes.length > 0
+              ? "OMPT is a published obligation on most programmes here, but not on the ones listed above. Confirm the exact programme row before buying a test — the chart is programme by programme."
+              : "OMPT is a published obligation here. Book early — results take several working days, and some institutions cap attempts or set an early test deadline."
             : ompt.status === "not-applicable"
               ? "This institution has no Bachelor's or Master's intake of its own."
               : "No OMPT obligation is published on the consulted pages. That silence is recorded as unconfirmed, never as a formal exemption — ask admissions in writing before relying on it."}

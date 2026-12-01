@@ -37,6 +37,14 @@ export type OmptProfile = {
   versions?: OmptVersion[];
   /** A published assessment that is explicitly not an OMPT certificate. */
   alternative?: string;
+  /**
+   * Programmes the institution explicitly publishes as "NOT REQUIRED" for OMPT.
+   * This is the ONLY route by which an institution can escape an OMPT
+   * obligation: the institution must say so programme by programme. Silence is
+   * still never an exemption — it stays `unconfirmed` (see `silence()`), and an
+   * empty or absent list means nothing here is exempt.
+   */
+  exemptProgrammes?: string[];
   /** ISO date the requirement was last checked. */
   verifiedOn: string;
   note: string;
@@ -87,7 +95,14 @@ export const omptBySlug: Record<string, OmptProfile> = {
     minimumPercent: 55,
     versions: ["A", "D"],
     verifiedOn: ON,
-    note: "Bangladesh applicants need OMPT on the relevant programmes. Published 2027 chart: BA Business Administration OMPT-D ≥55%; BA Economics and Finance OMPT-D ≥65%; BA International Politics and Development Studies OMPT-A ≥65%; MA Applied English Linguistics OMPT-A ≥55%; MA Applied Informatics OMPT-D ≥70%. Test deadline 15 April 2027.",
+    note: "Bangladesh applicants need OMPT on the relevant programmes. Published 2027 chart: BA Business Administration OMPT-D ≥55%; BA Economics and Finance OMPT-D ≥65%; BA International Politics and Development Studies OMPT-A ≥65%; MA Applied English Linguistics OMPT-A ≥55%; MA Applied Informatics OMPT-D ≥70%. Test deadline 15 April 2027. Five programmes are marked NOT REQUIRED on the same chart — see exemptProgrammes.",
+    exemptProgrammes: [
+      "Music Production (BA)",
+      "Performing Arts (BA)",
+      "Choreomundus - Erasmus Mundus Master in Dance and Movement (MA)",
+      "Social Anthropology (MA)",
+      "Performing Arts (MA)",
+    ],
   },
   "lcc-international-university": {
     status: "unconfirmed",
@@ -160,6 +175,37 @@ export function requiresOmpt(profile: OmptProfile): boolean {
   return profile.status === "required" || profile.status === "programme";
 }
 
+/**
+ * Finds the programme a student's stated subject falls under, when that
+ * programme is one the institution publishes as OMPT-exempt.
+ *
+ * Deliberately conservative in two ways. It only ever matches against
+ * `exemptProgrammes` — it can never invent an exemption for a programme the
+ * institution did not list — and it requires a word-level match on the subject
+ * after generic words like "bachelor" and "arts" are dropped, so "Performing
+ * Arts" matches but "Business Administration" does not accidentally match on
+ * the word "arts" being absent. An unclear answer returns undefined, which the
+ * caller must treat as "ask admissions", never as a pass.
+ */
+export function exemptProgrammeFor(profile: OmptProfile, subject: string): string | undefined {
+  const exempt = profile.exemptProgrammes;
+  if (!exempt || exempt.length === 0) return undefined;
+  const needle = subject.toLowerCase().trim();
+  if (!needle) return undefined;
+
+  // Words too generic to identify a programme on their own.
+  const stop = new Set(["bachelor", "bachelors", "master", "masters", "ba", "ma", "study", "studies", "programme", "program", "course", "arts", "art"]);
+
+  for (const entry of exempt) {
+    const lower = entry.toLowerCase();
+    if (lower.includes(needle)) return entry;
+    // Require a distinctive word from the subject to appear in the exempt name.
+    const words = needle.split(/[\s/·,—-]+/).filter((word) => word.length > 3 && !stop.has(word));
+    if (words.some((word) => lower.includes(word))) return entry;
+  }
+  return undefined;
+}
+
 export const omptStatusLabels: Record<OmptStatus, string> = {
   required: "OMPT required",
   programme: "OMPT by programme",
@@ -213,7 +259,11 @@ export function omptSummary(slug: string): string {
   }
   if (profile.status === "programme") {
     const score = profile.minimumPercent !== undefined ? ` · from ${profile.minimumPercent}%` : "";
-    return `OMPT by programme${score}`;
+    // Some programmes need no test at all here, so the summary must not read as
+    // a blanket requirement — that is the difference between "check the row" and
+    // "you must sit this to apply".
+    const exempt = profile.exemptProgrammes?.length ? ` · ${profile.exemptProgrammes.length} exempt` : "";
+    return `OMPT by programme${score}${exempt}`;
   }
   if (profile.status === "not-applicable") return "No degree intake";
   return "OMPT not mentioned";
