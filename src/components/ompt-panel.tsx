@@ -40,11 +40,44 @@ export function OmptPanel({ slug }: { slug: string }) {
 
       <p className="ompt-panel-note">{ompt.note}</p>
 
+      {ompt.exemptProgrammes && ompt.exemptProgrammes.length > 0 && (
+        <div className="ompt-panel-exempt">
+          <h4>No OMPT needed for these programmes</h4>
+          {ompt.listIncomplete ? (
+            <>
+              <p>
+                Each of these was checked on <strong>its own programme page</strong>, which sets out the
+                programme&rsquo;s requirements and states no OMPT condition. This institution&rsquo;s
+                programmes otherwise differ a lot, so these are the individually verified ones.
+              </p>
+              <p className="ompt-panel-caution">
+                <strong>Do not read a missing programme as exempt.</strong> {ompt.listIncomplete}
+              </p>
+            </>
+          ) : (
+            <p>
+              The institution publishes these as <strong>&ldquo;NOT REQUIRED&rdquo;</strong> on its own OMPT
+              chart — a stated exemption, not silence. All other programmes on the same chart do require a
+              test.
+            </p>
+          )}
+          <ul>
+            {ompt.exemptProgrammes.map((programme) => (
+              <li key={programme}>{programme}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="ompt-panel-foot">
         <ShieldCheck size={15} />
         <span>
           {requiresOmpt(ompt)
-            ? "OMPT is a published obligation here. Book early — results take several working days, and some institutions cap attempts or set an early test deadline."
+            ? ompt.listIncomplete
+              ? "Most programmes here publish an OMPT requirement and the version differs by programme. Only the programmes listed above were verified individually as exempt — check your own programme page before buying a test."
+              : ompt.exemptProgrammes && ompt.exemptProgrammes.length > 0
+                ? "OMPT is a published obligation on most programmes here, but not on the ones listed above. Confirm the exact programme row before buying a test — the chart is programme by programme."
+                : "OMPT is a published obligation here. Book early — results take several working days, and some institutions cap attempts or set an early test deadline."
             : ompt.status === "not-applicable"
               ? "This institution has no Bachelor's or Master's intake of its own."
               : "No OMPT obligation is published on the consulted pages. That silence is recorded as unconfirmed, never as a formal exemption — ask admissions in writing before relying on it."}

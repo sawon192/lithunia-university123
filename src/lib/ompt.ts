@@ -37,6 +37,22 @@ export type OmptProfile = {
   versions?: OmptVersion[];
   /** A published assessment that is explicitly not an OMPT certificate. */
   alternative?: string;
+  /**
+   * Programmes the institution explicitly publishes as "NOT REQUIRED" for OMPT.
+   * This is the ONLY route by which an institution can escape an OMPT
+   * obligation: the institution must say so programme by programme. Silence is
+   * still never an exemption — it stays `unconfirmed` (see `silence()`), and an
+   * empty or absent list means nothing here is exempt.
+   */
+  exemptProgrammes?: string[];
+  /**
+   * Set when the institution publishes a list of OMPT-required programmes but
+   * that list is demonstrably INCOMPLETE — i.e. a programme absent from it still
+   * states an OMPT requirement on its own page. Where this is set, absence from
+   * the list is NOT evidence of exemption: only programmes verified individually
+   * may appear in `exemptProgrammes`, and the UI must say so.
+   */
+  listIncomplete?: string;
   /** ISO date the requirement was last checked. */
   verifiedOn: string;
   note: string;
@@ -57,7 +73,26 @@ export const omptBySlug: Record<string, OmptProfile> = {
     minimumPercent: 55,
     versions: ["A", "C", "D", "E"],
     verifiedOn: ON,
-    note: "OMPT is required for Bangladesh applicants on the programmes that list it, and the version differs per programme. Published floors: OMPT-A ≥55% (Quantitative Economics), OMPT-C ≥55% (Lithuanian Studies; Language & AI Management), OMPT-E ≥55% (MA International Communication), OMPT-D ≥60% (MA Geology). Check the exact programme row.",
+    note: "OMPT is required for Bangladesh, Nepal and Pakistan applicants on the programmes VU lists, and the version and pass mark differ per programme — OMPT-A/C/E at 55%, OMPT-D or G at 60%, up to OMPT-D/E at 70%. Results are due by 1 May 2027. VU's published list is not exhaustive, so always check the individual programme page as well.",
+    listIncomplete:
+      "VU publishes an official list of OMPT programmes (vu.lt/uploads/OMPT_programmes_12_1_a2e1f152a3.pdf), but it omits MA Software Engineering, whose own page requires OMPT-E at 70% for non-EU/EFTA applicants. A programme's absence from the list therefore does not by itself prove it is exempt.",
+    exemptProgrammes: [
+      // Bachelor's — verified on each programme page, which lists its other
+      // requirements without any OMPT condition.
+      "Medicine (BA, integrated)",
+      "Dentistry (BA, integrated)",
+      "Nursing (BA)",
+      "Bioinformatics (BA)",
+      "Light Engineering (BA)",
+      // Master's — same verification.
+      "Informatics (MA)",
+      "Financial and Actuarial Mathematics (MA)",
+      "Laser Physics and Optical Technologies (MA)",
+      "Laser Technology (MA)",
+      "International and European Law (MA)",
+      "International Cybersecurity and Cyberintelligence (MA)",
+      "European Studies - Arqus joint programme (MA)",
+    ],
   },
   "vilnius-tech": {
     status: "required",
@@ -87,7 +122,14 @@ export const omptBySlug: Record<string, OmptProfile> = {
     minimumPercent: 55,
     versions: ["A", "D"],
     verifiedOn: ON,
-    note: "Bangladesh applicants need OMPT on the relevant programmes. Published 2027 chart: BA Business Administration OMPT-D ≥55%; BA Economics and Finance OMPT-D ≥65%; BA International Politics and Development Studies OMPT-A ≥65%; MA Applied English Linguistics OMPT-A ≥55%; MA Applied Informatics OMPT-D ≥70%. Test deadline 15 April 2027.",
+    note: "Bangladesh applicants need OMPT on the relevant programmes. Published 2027 chart: BA Business Administration OMPT-D ≥55%; BA Economics and Finance OMPT-D ≥65%; BA International Politics and Development Studies OMPT-A ≥65%; MA Applied English Linguistics OMPT-A ≥55%; MA Applied Informatics OMPT-D ≥70%. Test deadline 15 April 2027. Five programmes are marked NOT REQUIRED on the same chart — listed with this requirement below.",
+    exemptProgrammes: [
+      "Music Production (BA)",
+      "Performing Arts (BA)",
+      "Choreomundus - Erasmus Mundus Master in Dance and Movement (MA)",
+      "Social Anthropology (MA)",
+      "Performing Arts (MA)",
+    ],
   },
   "lcc-international-university": {
     status: "unconfirmed",
@@ -115,8 +157,19 @@ export const omptBySlug: Record<string, OmptProfile> = {
     verifiedOn: ON,
     note: "MRU's Bangladesh country table requires an OMPT result with the application. The published requirement is OMPT-A or OMPT-D at 75% minimum, taken by 1 April, with at most two attempts.",
   },
+  "european-humanities-university": silence(
+    "EHU admissions overview, Bachelor's and Master's admission pages, both 2026/27 institutional admission-rules PDFs, and the country document list for Bangladesh",
+  ),
+  "kazimieras-simonavicius-university": {
+    ...silence("KSU's 2027/28 programme pages and its apply.ksu.lt admission portal"),
+    alternative: "Proof of a final-year school examination in Mathematics, or a science/IT/commerce substitute subject",
+  },
 
   /* ── Colleges ─────────────────────────────────────────────────────── */
+  "lithuanian-engineering-college": {
+    ...silence("LIK's Degree Studies page and its 2026 admission procedure"),
+    alternative: "The college's own mathematics test (70% pass mark) plus a motivational interview in English",
+  },
   "kauno-kolegija": {
     ...silence("Kauno kolegija's admission procedure and programme pages"),
     alternative: "Key competence test (score ≥3) and, on many programmes, a motivation interview",
@@ -147,6 +200,65 @@ export function getOmpt(slug: string): OmptProfile {
 /** True where the institution publishes an OMPT obligation for some or all applicants. */
 export function requiresOmpt(profile: OmptProfile): boolean {
   return profile.status === "required" || profile.status === "programme";
+}
+
+/**
+ * Finds the programme a student's stated subject falls under, when that
+ * programme is one the institution publishes as OMPT-exempt.
+ *
+ * Deliberately conservative in two ways. It only ever matches against
+ * `exemptProgrammes` — it can never invent an exemption for a programme the
+ * institution did not list — and it requires a word-level match on the subject
+ * after generic words like "bachelor" and "arts" are dropped, so "Performing
+ * Arts" matches but "Business Administration" does not accidentally match on
+ * the word "arts" being absent. An unclear answer returns undefined, which the
+ * caller must treat as "ask admissions", never as a pass.
+ */
+export function exemptProgrammeFor(profile: OmptProfile, subject: string): string | undefined {
+  const exempt = profile.exemptProgrammes;
+  if (!exempt || exempt.length === 0) return undefined;
+  const needle = subject.toLowerCase().trim();
+  if (!needle) return undefined;
+
+  // Words too generic to identify a programme on their own, plus the level
+  // markers that appear in published names but never in what a student types.
+  const stop = new Set([
+    "bachelor", "bachelors", "master", "masters", "ba", "ma", "bsc", "msc",
+    "study", "studies", "programme", "program", "course", "arts", "art",
+    "integrated", "joint", "the", "and", "of", "in", "for",
+  ]);
+  const words = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, " ")          // drop "(BA, integrated)", "(MA)" …
+      .split(/[^a-z]+/)
+      .filter((word) => word.length > 2 && !stop.has(word));
+
+  const subjectWords = words(needle);
+  if (subjectWords.length === 0) return undefined;
+
+  // A word matches when the same after light stemming, so a student typing
+  // "Laser Technologies" still matches the published "Laser Technology". Only
+  // suffixes are removed — never a wholesale prefix comparison, which would let
+  // "engineering" match inside longer unrelated words.
+  const stem = (word: string) =>
+    word.replace(/ies$/, "y").replace(/(ses|xes|zes|ches|shes)$/, "s").replace(/([^s])s$/, "$1");
+  const sameWord = (a: string, b: string) => stem(a) === stem(b);
+
+  for (const entry of exempt) {
+    const entryWords = words(entry);
+    if (entryWords.length === 0) continue;
+    // Every significant word of the published programme name must appear in the
+    // subject. Matching on ANY shared word was too loose: it let "Software
+    // Engineering" match "Light Engineering (BA)" on the word "engineering" and
+    // would have exempted an applicant from an OMPT requirement the university
+    // really imposes. Under-matching is the safe failure here — the caller then
+    // keeps the requirement and tells the student to check the programme page.
+    if (entryWords.every((word) => subjectWords.some((typed) => sameWord(word, typed)))) {
+      return entry;
+    }
+  }
+  return undefined;
 }
 
 export const omptStatusLabels: Record<OmptStatus, string> = {
@@ -202,7 +314,11 @@ export function omptSummary(slug: string): string {
   }
   if (profile.status === "programme") {
     const score = profile.minimumPercent !== undefined ? ` · from ${profile.minimumPercent}%` : "";
-    return `OMPT by programme${score}`;
+    // Some programmes need no test at all here, so the summary must not read as
+    // a blanket requirement — that is the difference between "check the row" and
+    // "you must sit this to apply".
+    const exempt = profile.exemptProgrammes?.length ? ` · ${profile.exemptProgrammes.length} verified exempt` : "";
+    return `OMPT by programme${score}${exempt}`;
   }
   if (profile.status === "not-applicable") return "No degree intake";
   return "OMPT not mentioned";

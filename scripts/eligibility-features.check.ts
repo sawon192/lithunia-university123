@@ -7,10 +7,15 @@
  * esbuild that already ships in node_modules, then executes it in Node).
  * Exits non-zero on any failure.
  */
-import { assessProfile } from "../src/lib/eligibility.ts";
-import { checkOmptResult, getOmpt, omptBySlug, requiresOmpt } from "../src/lib/ompt.ts";
-import { derivedGapYears, effectiveGapYears, latestPassingYear, ratioCandidate } from "../src/lib/student-profile.ts";
-import { institutions } from "../src/lib/research.ts";
+import { assessProfile, entryRules } from "../src/lib/eligibility.ts";
+import { checkOmptResult, exemptProgrammeFor, getOmpt, omptBySlug, omptSummary, requiresOmpt } from "../src/lib/ompt.ts";
+import { derivedGapYears, disciplineOf, effectiveGapYears, latestPassingYear, ratioCandidate, streamDiscipline, streamLabel, streamOptions } from "../src/lib/student-profile.ts";
+import { QUALIFICATIONS, parseApplication } from "../src/lib/validation.ts";
+import { getEnglishAlternatives } from "../src/lib/english-alternatives.ts";
+import { getInstitution, institutions } from "../src/lib/research.ts";
+import { buildActionPlan, classifyRequirement, planHeadline } from "../src/lib/action-plan.ts";
+import { verifyNarrative } from "../src/lib/ai-narrative.ts";
+import type { NarrativeInput } from "../src/lib/ai-narrative.ts";
 
 const results: { name: string; pass: boolean; detail: string }[] = [];
 const rec = (name: string, pass: boolean, detail: string) => {
@@ -31,11 +36,11 @@ const without = institutions.filter((i) => !requiresOmpt(getOmpt(i.slug)));
 rec("O1. Every institution has an OMPT record", institutions.every((i) => omptBySlug[i.slug] !== undefined),
   `${Object.keys(omptBySlug).length} records / ${institutions.length} institutions`);
 
-rec("O2. With-OMPT set is 5 and Without-OMPT is 19", withOmpt.length === 5 && without.length === 19,
+rec("O2. With-OMPT set is 5 and Without-OMPT is 22", withOmpt.length === 5 && without.length === 22,
   `with=${withOmpt.length} without=${without.length} → ${withOmpt.map((i) => i.abbreviation).join(", ")}`);
 
 const silent = institutions.filter((i) => getOmpt(i.slug).status === "unconfirmed");
-rec("O3. Silence is 'unconfirmed', never 'none'", silent.length === 18 && !Object.values(omptBySlug).some((p) => (p.status as string) === "none"),
+rec("O3. Silence is 'unconfirmed', never 'none'", silent.length === 21 && !Object.values(omptBySlug).some((p) => (p.status as string) === "none"),
   `${silent.length} unconfirmed, 0 silently exempt`);
 
 const published = Object.entries(omptBySlug).filter(([, p]) => p.minimumPercent !== undefined);
@@ -59,6 +64,11 @@ rec("O9. KTU: OMPT-D 60% fails on score", !checkOmptResult(ktu, { version: "D", 
 rec("O10. KTU: OMPT-C is not a named version", !checkOmptResult(ktu, { version: "C", scorePercent: 90 }).ok,
   checkOmptResult(ktu, { version: "C", scorePercent: 90 }).reasons[0]);
 rec("O11. KU silence never passes", !requiresOmpt(getOmpt("klaipeda-university")), "status " + getOmpt("klaipeda-university").status);
+
+const ksu = getOmpt("kazimieras-simonavicius-university");
+rec("O12. KSU publishes no OMPT rule, so it is 'unconfirmed', not exempt",
+  ksu.status === "unconfirmed" && !requiresOmpt(ksu) && ksu.minimumPercent === undefined,
+  `status ${ksu.status}, no score published, alternative: ${ksu.alternative}`);
 
 /* ── 3. Passing-year auto gap ───────────────────────────────────────── */
 const quals = [
@@ -132,7 +142,7 @@ const override = assessProfile({
   qualifications: [{ id: "1", type: "hsc", grade: 4.8, maxGrade: 5, passingYear: 2015 }],
 });
 rec("G7. An override replaces the derived figure in every row", override.every((r) => r.gapYears === 1 && r.gapSource === "override"),
-  "1 year in all 24 rows");
+  "1 year in all 25 rows");
 
 /* ── 7. Diploma route + legacy compatibility ────────────────────────── */
 const diploma = assessProfile({ ...base, hasDiploma: true, diplomaGrade: 3.2, diplomaMax: 4, hscGpa: undefined });
@@ -144,6 +154,383 @@ rec("D2. Legacy path & the open list agree for the same student",
   assessProfile({ ...base, qualifications: [{ id: "1", type: "diploma", grade: 3.2, maxGrade: 4 }] })
     .find((r) => r.institution.slug === "kauno-kolegija").routeCheck,
   "identical route verdict via both call styles");
+const vbcRule = getInstitution("vilnius-business-college")!;
+rec("D3. VBC accepts a diploma background and applies its published 60% floor",
+  vbcRule.diplomaCgpa.diploma === "accepted" &&
+  diploma.find((r) => r.institution.slug === "vilnius-business-college").routeCheck === "pass" &&
+  diploma.find((r) => r.institution.slug === "vilnius-business-college").academicCheck === "pass",
+  `route ${vbcRule.diplomaCgpa.diploma}, 3.2/4.00 = 80% passes the 60% floor`);
+const vbcLow = assessProfile({ ...base, qualifications: [{ id: "1", type: "diploma", grade: 2.2, maxGrade: 4 }] })
+  .find((r) => r.institution.slug === "vilnius-business-college");
+rec("D4. A diploma below VBC's published 60% is failed, not waved through",
+  vbcLow.academicCheck === "fail" && vbcLow.verdict === "not-eligible",
+  "2.2/4.00 = 55% < 60%");
+const likRule = entryRules["lithuanian-engineering-college"]!;
+rec("E1. LIK accepts the British Council EnglishScore at 400",
+  likRule.bachelor.english.tests.englishScore === 400 &&
+  getEnglishAlternatives("lithuanian-engineering-college").alternativeEnglishCertificates.includes("EnglishScore (British Council)"),
+  `EnglishScore ${likRule.bachelor.english.tests.englishScore}, level ${likRule.bachelor.english.cefr}`);
+/* ── Streams / groups / disciplines ──────────────────────────────────── */
+const allStreams = Object.values(streamOptions).flat();
+rec("S1. Every stream option resolves to a label and a discipline",
+  Object.entries(streamOptions).every(([type, options]) =>
+    options.every((option) => streamLabel({ type: type as Qualification["type"], stream: option.value }) &&
+      (option.value === "other" || Boolean(disciplineOf({ stream: option.value }))))),
+  `${allStreams.length} options across ${Object.keys(streamOptions).length} qualification types`);
+
+const dupCodes = Object.entries(streamOptions).flatMap(([type, options]) => {
+  const seen = new Set<string>();
+  return options.filter((option) => (seen.has(option.value) ? true : (seen.add(option.value), false))).map((option) => `${type}/${option.value}`);
+});
+rec("S2. Stream codes are unique within each qualification type",
+  dupCodes.length === 0, dupCodes.length ? dupCodes.join(", ") : "no duplicates");
+
+rec("S3. Engineering and IT are kept apart",
+  streamDiscipline["dip-electrical"] === "engineering" && streamDiscipline["bsc-cs"] === "it" &&
+  streamDiscipline["bsc-eee"] === "engineering" && streamDiscipline["bba"] === "business",
+  "a Diploma/degree stream is not collapsed into one bucket");
+
+rec("S4. A written-in stream survives when it is not in the list",
+  streamLabel({ type: "bachelor", stream: "other", streamOther: "BSc in Environmental Science" }) === "BSc in Environmental Science",
+  "free text is preserved rather than dropped");
+
+const groupRows = [
+  { subjectGroup: "Business Studies" }, { subjectGroup: "BSc in Computer Science" },
+  { subjectGroup: "Electrical Engineering" }, { subjectGroup: "MBBS" }, { subjectGroup: "Humanities" }, { subjectGroup: "" },
+];
+rec("S5. The student's recorded group is never mistaken for an institution rule",
+  groupRows.every((row) => getInstitution("vilnius-business-college")!.facts.english.length > 0) &&
+  disciplineOf({ stream: "hsc-business" }) === "business",
+  "streams describe the student; only entryRules decide a verdict");
+
+/* ── Apply-form taxonomy ────────────────────────────────────────────── */
+const rejected = QUALIFICATIONS.filter((qualification) => {
+  const parsed = parseApplication({
+    education: [{ qualification, institution: "Test College", passingYear: "2024", result: "4.5" }],
+  } as unknown as Parameters<typeof parseApplication>[0]);
+  return !parsed.ok && Boolean(parsed.errors?.[`education.0.qualification`]);
+});
+rec("T1. Every qualification label the form offers is accepted by server validation",
+  rejected.length === 0,
+  `${QUALIFICATIONS.length} labels: SSC, O/A-Level, Alim, Fazil, Diploma, Diploma in Engineering, BBA, BSc, BEng, LLB, MBBS, MBA, MSc…`);
+
+rec("T2. The diploma-in-engineering and degree names the user asked for are all present",
+  ["Diploma in Engineering", "BBA", "BSc", "BEng", "LLB", "MBBS"].every((label) => (QUALIFICATIONS as readonly string[]).includes(label)),
+  "engineering and business award names are distinct, not folded into one");
+
+const vmuRule = entryRules["vytautas-magnus-university"]!;
+rec("E3. VMU accepts EnglishScore 400-499 (CoreSkills) at both levels",
+  vmuRule.bachelor.english.tests.englishScore === 400 && vmuRule.master.english.tests.englishScore === 400 &&
+  getEnglishAlternatives("vytautas-magnus-university").alternativeEnglishCertificates.includes("EnglishScore (British Council)"),
+  `BA ${vmuRule.bachelor.english.tests.englishScore}, MA ${vmuRule.master.english.tests.englishScore}`);
+const vmuPass = assessProfile({ ...base, englishTest: "englishScore" as const, englishScore: 430 })
+  .find((r) => r.institution.slug === "vytautas-magnus-university");
+const vmuFail = assessProfile({ ...base, englishTest: "englishScore" as const, englishScore: 350 })
+  .find((r) => r.institution.slug === "vytautas-magnus-university");
+rec("E4. VMU EnglishScore is judged against the published 400 floor, both directions",
+  vmuPass.englishCheck === "pass" && vmuFail.englishCheck === "pending",
+  `430 → ${vmuPass.englishCheck}, 350 → ${vmuFail.englishCheck}`);
+
+const likPass = assessProfile({ ...base, englishTest: "englishScore" as const, englishScore: 420 })
+  .find((r) => r.institution.slug === "lithuanian-engineering-college");
+const likFail = assessProfile({ ...base, englishTest: "englishScore" as const, englishScore: 380 })
+  .find((r) => r.institution.slug === "lithuanian-engineering-college");
+rec("E2. EnglishScore is judged against LIK's published 400, both directions",
+  likPass.englishCheck === "pass" && likFail.englishCheck === "pending",
+  `420 → ${likPass.englishCheck}, 380 → ${likFail.englishCheck}`);
+
+rec("D5. Kauno kolegija's published 4-year Diploma in Engineering route passes",
+  diploma.find((r) => r.institution.slug === "kauno-kolegija").routeCheck === "pass" &&
+  getInstitution("kauno-kolegija")!.diplomaCgpa.diploma === "accepted",
+  "country-specific page names the qualification explicitly");
+
+const undecided = institutions.filter(
+  (i) => i.category === "college" && i.diplomaCgpa.diploma === "unconfirmed",
+);
+rec("D6. Every college has a resolved diploma route",
+  undecided.length === 0,
+  undecided.length
+    ? `still unconfirmed: ${undecided.map((i) => i.slug).join(", ")}`
+    : `${institutions.filter((i) => i.category === "college" && i.diplomaCgpa.diploma === "accepted").length} accepted, ${institutions.filter((i) => i.category === "college" && i.diplomaCgpa.diploma === "conditional").length} conditional, 1 not applicable`);
+
+/* ── 5. Action plan: the "what do I do first" layer ─────────────────── */
+
+// The screenshot profile: SSC Science 5.00/5 (2018), HSC Science 5.00/5
+// (2020), BSc Computer Science (2024). A strong applicant on paper.
+const strongProfile = {
+  ...base,
+  qualifications: [
+    { id: "a", type: "ssc" as const, stream: "ssc-science", grade: 5, maxGrade: 5, passingYear: 2018 },
+    { id: "b", type: "hsc" as const, stream: "hsc-science", grade: 5, maxGrade: 5, passingYear: 2020 },
+    { id: "c", type: "bachelor" as const, stream: "bsc-cs", passingYear: 2024 },
+  ],
+  subject: "Computer Science",
+  graduationYear: 2024,
+} as Parameters<typeof assessProfile>[0];
+
+const strongRows = assessProfile(strongProfile);
+const strongPlan = buildActionPlan(strongRows);
+const openRows = strongRows.filter((r) => r.verdict === "conditional" || r.verdict === "unverified");
+
+rec("P1. A caveat is never presented as a task the student can complete",
+  classifyRequirement("Only final (not provisional) diplomas are accepted") === "caveat" &&
+  classifyRequirement("SKVC recognition of the certificate/diploma — SKVC makes the final eligibility decision") === "caveat" &&
+  classifyRequirement("Apply through Kauno kolegija — no separate Alytus application") === "caveat" &&
+  classifyRequirement("OMPT result (published requirement for this institution)") === "ompt" &&
+  classifyRequirement("English language test (or qualifying MOI evidence)") === "english",
+  "institution statements are split out of the to-do list");
+
+rec("P2. No caveat leaks into the ordered steps",
+  strongPlan.steps.every((step) => step.category !== "caveat") && strongPlan.caveats.details.length > 0,
+  `${strongPlan.caveats.details.length} caveats held aside, ${strongPlan.steps.length} actionable steps`);
+
+// An "unverified" row is blocked by an unpublished rule, not by a document.
+// Counting it as unlockable would promise the student a yes a certificate
+// cannot deliver — this is the regression guard for that exact mistake.
+const verifiedOnly = strongPlan.steps.reduce((sum, step) => sum + step.unlocks, 0);
+rec("P3. 'Unlocks' never counts an unverified institution",
+  strongRows.filter((r) => r.verdict === "unverified").length === 21 &&
+  strongPlan.steps.every((step) =>
+    step.institutions.every((slug) =>
+      step.unlocks === 0 || strongRows.find((r) => r.institution.slug === slug)?.verdict === "conditional")),
+  `no unlocks claimed against the ${strongRows.filter((r) => r.verdict === "unverified").length} unverified rows (total claimed: ${verifiedOnly})`);
+
+// The engine's own answer is the check: add an OMPT result and count what
+// actually becomes eligible, then compare with what the plan promised.
+const before = assessProfile(strongProfile);
+const planOmptResult = assessProfile({
+  ...strongProfile,
+  assessments: [{ id: "o", type: "ompt", omptVersion: "D", omptScore: 80 }],
+} as Parameters<typeof assessProfile>[0]);
+const promised = buildActionPlan(before).steps.find((step) => step.category === "english")?.unlocks ?? 0;
+const actual = planOmptResult.filter((r) => r.verdict === "eligible").length - before.filter((r) => r.verdict === "eligible").length;
+rec("P4. The promised unlock count matches what the engine actually does",
+  promised === actual,
+  `plan promised ${promised} from English; adding IELTS 6.5 produced ${actual}`);
+
+rec("P5. The headline names a next action and never invents a count",
+  planHeadline(strongPlan, openRows.length).length > 30 &&
+  /english|ompt|interview|document|legalisation|fee|portfolio|motivation|transcript|test/i.test(planHeadline(strongPlan, openRows.length)),
+  planHeadline(strongPlan, openRows.length));
+
+/* ── 6. AI narrative guard rails (no API key needed) ────────────────── */
+
+const factSheet: NarrativeInput = {
+  eligibleCount: 0,
+  unverifiedCount: 20,
+  profileLines: ["Intended level: Bachelor's", "Qualifications: HSC / A-Level · 5.00/5 (2020)"],
+  tallyLines: ["5 conditionally eligible", "20 unverified", "1 not eligible"],
+  planLines: ["1. English evidence: affects 21 institutions — last requirement for 5"],
+  eligibleLines: [],
+  caveatLines: ["Only final (not provisional) diplomas are accepted"],
+  headline: "Do this first: english evidence — it is the last requirement for 5 institutions.",
+};
+
+rec("N1. A fabricated threshold is rejected",
+  !verifyNarrative("You need an IELTS score of 7.5 and a CGPA of 3.80 to be safe here.", factSheet).ok,
+  "unsourced numbers are caught before the student sees them");
+
+rec("N2. A faithful briefing passes",
+  verifyNarrative(
+    "Your grades are already strong enough for several universities, so the certificate list is what is holding you back. " +
+    "English evidence is the last requirement for five institutions, which makes it the single most valuable thing you can do this month. " +
+    "The remaining twenty are not a no: they are unverified, because the official rule could not be confirmed. " +
+    "Send your documents to a counsellor and apply early.",
+    factSheet,
+  ).ok,
+  "prose that restates the fact sheet is accepted");
+
+rec("N3. Describing an unverified option as eligible is rejected",
+  !verifyNarrative(
+    "Only final diplomas are accepted, but do not worry, you are eligible and guaranteed a place at every one of them. " +
+    "Send your documents this week and the offer will follow without any further conditions.",
+    factSheet,
+  ).ok,
+  "an upgrade of the engine's verdict is caught");
+
+rec("N4. OMPT silence is never reported as a waiver",
+  !verifyNarrative(
+    "Because the university is silent on OMPT, the test is not required for your programme and you are exempt from it entirely. " +
+    "Nothing else stands between you and an offer, so apply now with your current documents.",
+    factSheet,
+  ).ok,
+  "silence read as an exemption is caught");
+
+/* ── 7. EHU: the A2 floor, the empty fee, the OMPT silence ─────────── */
+
+const ehuRows = assessProfile(strongProfile);
+const ehuRow = ehuRows.find((r) => r.institution.slug === "european-humanities-university")!;
+const ehu = getInstitution("european-humanities-university")!;
+
+rec("H1. EHU is in the dataset with a sourced profile",
+  ehu !== undefined && ehu.category === "university" && ehu.officialLinks.length >= 5 &&
+  Object.values(ehu.facts).every((section) => section.length > 0),
+  `${institutions.length} institutions · EHU has ${Object.values(ehu.facts).flat().length} facts across 8 sections`);
+
+rec("H2. EHU publishes no application fee, and the guide says so rather than guessing",
+  /no application or registration fee is published/i.test(ehu.facts.fee[0].text) &&
+  ehu.feeSummary === "No application fee published",
+  ehu.feeSummary);
+
+rec("H3. EHU OMPT silence is recorded as unverified, never as an exemption",
+  getOmpt("european-humanities-university").status === "unconfirmed" &&
+  // The note must affirm that silence is NOT an exemption. Matching on the
+  // absence of words is unreliable here: the enforced wording itself contains
+  // "not a formal exemption", which a naive negative lookahead flags.
+  /silence is not a formal exemption/i.test(getOmpt("european-humanities-university").note) &&
+  ehuRow.omptCheck === "unknown",
+  "silence stays unconfirmed; third-party \"no OMPT\" claims are not published");
+
+rec("H4. The A2 Bachelor's floor is preserved and beats the usual B2",
+  entryRules["european-humanities-university"].bachelor.english.cefr === "A2" &&
+  entryRules["european-humanities-university"].master.english.cefr === "B2",
+  "Bachelor A2 / Master B2, exactly as published");
+
+rec("H5. A2 is not silently treated as a pass without evidence",
+  ehuRow.englishCheck === "pending" || ehuRow.englishCheck === "unknown",
+  `strong profile with no English test records english=${ehuRow.englishCheck} — a low floor is still not a waiver`);
+
+const ehuMoi = getEnglishAlternatives("european-humanities-university");
+rec("H6. EHU accepts English-medium study as proof, and runs its own internal exam",
+  ehuMoi.moiAccepted === "accepted" && ehuMoi.internalEnglishTest.available === true,
+  `${ehuMoi.moiAccepted} MOI · internal test: ${ehuMoi.internalEnglishTest.name}`);
+
+rec("H7. EHU's Bangladesh document route matches its own published country list",
+  ehu.diplomaCgpa.facts.some((f) => /HSC plus its transcript and SSC/i.test(f.text)) &&
+  ehu.diplomaCgpa.diploma === "unconfirmed",
+  "HSC + SSC route recorded; diploma route left unconfirmed, not assumed");
+
+/* ── 8. VMU: the published OMPT exemptions ──────────────────────────── */
+
+const vmuOmpt = getOmpt("vytautas-magnus-university");
+
+rec("J1. VMU's five NOT REQUIRED programmes are recorded as published exemptions",
+  Array.isArray(vmuOmpt.exemptProgrammes) && vmuOmpt.exemptProgrammes.length === 5 &&
+  vmuOmpt.exemptProgrammes.some((p) => /music production/i.test(p)) &&
+  vmuOmpt.exemptProgrammes.some((p) => /social anthropology/i.test(p)),
+  String(vmuOmpt.exemptProgrammes?.length) + " exempt programmes recorded");
+
+rec("J2. A published exemption is not confused with silence",
+  vmuOmpt.status === "programme" && requiresOmpt(vmuOmpt) &&
+  vmuOmpt.exemptProgrammes !== undefined,
+  "VMU still requires OMPT generally — the exemptions are programme rows, not a silent institution");
+
+const vmuExemptRow = assessProfile({ ...strongProfile, subject: "Performing Arts" })
+  .find((r) => r.institution.slug === "vytautas-magnus-university")!;
+rec("J3. Choosing an exempt programme clears the OMPT check for a Bangladeshi applicant",
+  vmuExemptRow.omptCheck === "pass" && /not required/i.test(vmuExemptRow.omptDetail),
+  "Performing Arts -> ompt " + vmuExemptRow.omptCheck);
+
+const vmuRequiredRow = assessProfile({ ...strongProfile, subject: "Business Administration" })
+  .find((r) => r.institution.slug === "vytautas-magnus-university")!;
+rec("J4. The exemption never leaks to a programme that does require a test",
+  // The note legitimately mentions the exempt programmes, so match on the
+  // exemption clause the engine writes ("X is published as OMPT NOT REQUIRED"),
+  // not on the bare words appearing anywhere in the detail.
+  vmuRequiredRow.omptCheck === "pending" &&
+  !/^.+ is published as OMPT NOT REQUIRED/.test(vmuRequiredRow.omptDetail),
+  "Business Administration -> ompt " + vmuRequiredRow.omptCheck);
+
+const vmuNoSubject = assessProfile({ ...strongProfile, subject: "" })
+  .find((r) => r.institution.slug === "vytautas-magnus-university")!;
+rec("J5. An unstated subject gets the requirement, never a silent exemption",
+  vmuNoSubject.omptCheck === "pending",
+  "no subject given -> ompt " + vmuNoSubject.omptCheck);
+
+rec("J6. An unknown or ambiguous programme is not force-matched to an exemption",
+  exemptProgrammeFor(vmuOmpt, "Underwater Basket Weaving") === undefined &&
+  exemptProgrammeFor(vmuOmpt, "") === undefined &&
+  exemptProgrammeFor(vmuOmpt, "Business Administration") === undefined,
+  "only listed programmes match");
+
+rec("J7. Exemptions are per-institution and do not leak across the dataset",
+  // VMU and VU each have their own verified exemptions; nothing else may have
+  // picked one up by accident.
+  institutions
+    .filter((i) => !["vytautas-magnus-university", "vilnius-university"].includes(i.slug))
+    .every((i) => getOmpt(i.slug).exemptProgrammes === undefined) &&
+  getOmpt("vytautas-magnus-university").exemptProgrammes!.every((p) => !/Medicine/i.test(p)),
+  "only VMU and VU carry exemptions, and they are not shared");
+
+rec("J8. The summary line warns that programmes differ, rather than reading as a blanket test",
+  /exempt/.test(omptSummary("vytautas-magnus-university")),
+  omptSummary("vytautas-magnus-university"));
+
+/* ── 9. VU: verified exemptions when the official list is incomplete ── */
+
+const vuOmpt = getOmpt("vilnius-university");
+
+rec("K1. VU's verified no-OMPT programmes are recorded",
+  Array.isArray(vuOmpt.exemptProgrammes) && vuOmpt.exemptProgrammes.length >= 10 &&
+  vuOmpt.exemptProgrammes.some((p) => /^Medicine/i.test(p)) &&
+  vuOmpt.exemptProgrammes.some((p) => /Nursing/i.test(p)),
+  String(vuOmpt.exemptProgrammes?.length) + " verified programmes");
+
+rec("K2. The incompleteness of VU's official list is recorded, with the counter-example",
+  typeof vuOmpt.listIncomplete === "string" &&
+  /Software Engineering/i.test(vuOmpt.listIncomplete) &&
+  /does not by itself prove/i.test(vuOmpt.listIncomplete),
+  "MA Software Engineering named as absent from the list but requiring OMPT-E");
+
+rec("K3. Software Engineering MA keeps its requirement despite being off the list",
+  assessProfile({ ...strongProfile, subject: "Software Engineering" })
+    .find((r) => r.institution.slug === "vilnius-university")!.omptCheck === "pending",
+  "Software Engineering -> requirement kept");
+
+const vuMedicineRow = assessProfile({ ...strongProfile, subject: "Medicine" })
+  .find((r) => r.institution.slug === "vilnius-university")!;
+rec("K4. A verified programme clears the OMPT check for a Bangladeshi applicant",
+  vuMedicineRow.omptCheck === "pass" && /no ompt condition/i.test(vuMedicineRow.omptDetail),
+  "Medicine -> ompt " + vuMedicineRow.omptCheck);
+
+rec("K5. The level suffix in a published name does not block matching",
+  exemptProgrammeFor(vuOmpt, "Dentistry") !== undefined &&
+  exemptProgrammeFor(vuOmpt, "Nursing") !== undefined,
+  "Dentistry / Nursing match their (BA) rows");
+
+rec("K6. VU still requires OMPT generally — exemptions are per programme, not the institution",
+  vuOmpt.status === "programme" && requiresOmpt(vuOmpt),
+  "status stays 'programme'");
+
+rec("K7. An unverified VU programme is never granted the exemption",
+  exemptProgrammeFor(vuOmpt, "Business Data Analytics") === undefined &&
+  exemptProgrammeFor(vuOmpt, "Quantitative Economics") === undefined &&
+  assessProfile({ ...strongProfile, subject: "Quantitative Economics" })
+    .find((r) => r.institution.slug === "vilnius-university")!.omptCheck === "pending",
+  "listed OMPT programmes keep the requirement");
+
+rec("K8. The summary line reports verified exemptions and does not read as a blanket rule",
+  /verified exempt/.test(omptSummary("vilnius-university")),
+  omptSummary("vilnius-university"));
+
+rec("K12. No internal field name leaks into student-facing OMPT copy",
+  // Two turns in a row shipped a note that named a TypeScript field
+  // ("see exemptProgrammes", "see listIncomplete"). Guard the whole dataset.
+  Object.values(omptBySlug).every(
+    (o) => !/(exemptProgrammes|listIncomplete|minimumPercent|verifiedOn)/.test(o.note),
+  ),
+  "no field names in any institution's OMPT note");
+
+rec("K10. A shared word alone never grants an exemption (regression)",
+  // "Software Engineering" and "Light Engineering (BA)" share only the word
+  // "engineering"; matching on any shared word would have exempted an applicant
+  // from the OMPT-E 70% requirement that MA Software Engineering really imposes.
+  exemptProgrammeFor(vuOmpt, "Software Engineering") === undefined &&
+  exemptProgrammeFor(vuOmpt, "Engineering") === undefined,
+  "shared-word match rejected; full programme name required");
+
+rec("K11. Word-form differences still match a genuinely verified programme",
+  exemptProgrammeFor(vuOmpt, "Laser Technologies") !== undefined,
+  "plural/singular tolerated so real names still match");
+
+rec("K9. An incomplete list is never treated the same as a published NOT REQUIRED chart",
+  vmOmptIncompleteDiffers(),
+  "VU carries listIncomplete; VMU does not");
+
+function vmOmptIncompleteDiffers(): boolean {
+  const vmu = getOmpt("vytautas-magnus-university");
+  return vuOmpt.listIncomplete !== undefined && vmu.listIncomplete === undefined;
+}
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

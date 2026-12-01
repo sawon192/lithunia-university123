@@ -3,7 +3,16 @@ import { englishAlternativesBySlug } from "./english-alternatives";
 import { omptSummary } from "./ompt";
 import type { EnglishAlternatives } from "./english-alternatives";
 
-export const VERIFIED_ON = "5 November 2026";
+/**
+ * "Last researched" shown across the site.
+ *
+ * Kept as the editorial baseline for the guide as a whole, but three
+ * institutions have since been re-checked against their own sources, so the
+ * newest date in the dataset is the honest headline. Both are exported: pages
+ * that make a per-institution claim should use the institution's own
+ * `verifiedOn`, and the site-wide label uses `LAST_RESEARCHED_ON`.
+ */
+export const VERIFIED_ON = "17 November 2026";
 
 /** Folder the editorial guide was based on. Used for the "poster" audit notes only. */
 export const POSTER_BASED = true;
@@ -15,6 +24,11 @@ export const sources = {
   vuLanguage: { label: "VU language requirements", url: "https://www.vu.lt/en/language-skills" },
   vuBachelors: { label: "VU Bachelor's catalogue", url: "https://www.vu.lt/en/studies/bachelor-studies" },
   vuMasters: { label: "VU Master's catalogue", url: "https://www.vu.lt/en/studies/master-studies" },
+  vuOMPTList: { label: "VU official list of OMPT programmes", url: "https://vu.lt/uploads/OMPT_programmes_12_1_a2e1f152a3.pdf" },
+  vuSoftwareEngineering: { label: "VU MA Software Engineering (OMPT-E 70%)", url: "https://www.vu.lt/en/studies/master-studies/software-engineering-1" },
+  vuMedicine: { label: "VU Medicine", url: "https://www.vu.lt/en/studies/bachelor-studies/medicine-1" },
+  vuInformatics: { label: "VU MA Informatics", url: "https://www.vu.lt/en/studies/master-studies/informatics" },
+  vuLaw: { label: "VU International and European Law", url: "https://www.vu.lt/en/studies/master-studies/international-and-european-law-business-law" },
   vuQuant: { label: "VU Quantitative Economics", url: "https://www.vu.lt/en/studies/bachelor-studies/quantitative-economics" },
   vuLithuanian: { label: "VU Lithuanian Studies", url: "https://apply.vu.lt/courses/course/206-lithuanian-studies" },
   vuLanguageAI: { label: "VU Language & AI Management", url: "https://www.vu.lt/en/studies/bachelor-studies/language-and-artificial-intelligence-management" },
@@ -56,6 +70,7 @@ export const sources = {
   vmuFees: { label: "VMU tuition 2027/28", url: "https://www.vdu.lt/en/studies/degree-studies/tuition-fees/" },
   vmuOMPT: { label: "VMU OMPT programme chart 2027", url: "https://www.vdu.lt/wp-content/uploads/2026/10/OMPT-Test_2027.pdf" },
   vmuProgrammes: { label: "VMU official programme catalogue", url: "https://vytautasmagnus.dreamapply.com/courses/search" },
+  vmuFaq: { label: "VMU admission FAQ — accepted English certificates", url: "https://www.vdu.lt/en/studies/degree-studies/faq/" },
   lccProgrammes: { label: "LCC current BA programmes", url: "https://lcc.lt/apply-now/" },
   lccAdmission: { label: "LCC BA admission requirements", url: "https://lcc.lt/ba-international-business-administration" },
   lccTuition: { label: "LCC tuition and financial aid", url: "https://lcc.lt/tuition-and-fees" },
@@ -104,6 +119,21 @@ export const sources = {
   mruLawTech: { label: "MRU MA Law, Technology and Business", url: "https://www.mruni.eu/en/study_program/law-technology-and-business/" },
   mruBizEcon: { label: "MRU MA Business Economics and Sustainable Development", url: "https://www.mruni.eu/en/study_program/business-economics-and-sustainable-development/" },
   mruFunding: { label: "MRU funding and scholarships", url: "https://www.mruni.eu/en/funding-and-scholarships/" },
+  // Kazimieras Simonavičius University (KSU)
+  ksuHome: { label: "KSU official site", url: "https://ksu.lt/en/" },
+  ksuAdmission2027: { label: "KSU Admission 2027", url: "https://ksu.lt/en/admission-2027/" },
+  ksuApply: { label: "KSU international application portal (apply.ksu.lt)", url: "https://apply.ksu.lt/en_GB/" },
+  ksuCatalogue: { label: "KSU 2027/28 programme catalogue", url: "https://apply.ksu.lt/en_GB/courses/search" },
+  ksuBA: { label: "KSU BA Business Management", url: "https://apply.ksu.lt/en_GB/courses/course/34-ba-business-management" },
+  ksuAviation: { label: "KSU BA Aviation Management", url: "https://apply.ksu.lt/en_GB/courses/course/32-ba-aviation-management" },
+  ksuComm: { label: "KSU BA Communication and Digital Media", url: "https://apply.ksu.lt/en_GB/courses/course/45-ba-communication-and-digital-media" },
+  ksuFashion: { label: "KSU BA Fashion Business and Communication", url: "https://apply.ksu.lt/en_GB/courses/course/18-ba-fashion-business-and-communication" },
+  ksuFilm: { label: "KSU BA Film Business Management", url: "https://apply.ksu.lt/en_GB/courses/course/44-ba-film-business-management" },
+  ksuMAOrg: { label: "KSU MA Organizational Innovation and Management", url: "https://apply.ksu.lt/en_GB/courses/course/36-ma-organizational-innovation-and-management" },
+  ksuMAStrat: { label: "KSU MA Strategic Communication Studies", url: "https://apply.ksu.lt/en_GB/courses/course/23-ma-strategic-communication-studies" },
+  ksuMAAviation: { label: "KSU MA Aviation Management", url: "https://apply.ksu.lt/en_GB/courses/course/43-ma-aviation-management" },
+  ksuMAFashion: { label: "KSU MA Fashion Management", url: "https://apply.ksu.lt/en_GB/courses/course/46-ma-fashion-management" },
+  ksuMBA: { label: "KSU Master of Business Administration (MBA)", url: "https://apply.ksu.lt/en_GB/courses/course/56-ma-master-business-administration-mba" },
   // Colleges
   kkApply: { label: "Kauno kolegija application", url: "https://kaunokolegija.lt/english/application/" },
   kkRules: { label: "KK admission procedure PDF", url: "https://kaunokolegija.lt/english/wp-content/uploads/sites/13/2025/12/PROCEDURE-FOR-THE-ADMISSION-OF-PERSONS-EDUCATED-ABROAD-TO-ENGLISH-TAUGHT-STUDY-PROGRAMMES-IN-2026.pdf" },
@@ -133,6 +163,19 @@ export const sources = {
   vbcPortal: { label: "VBC programme catalogue", url: "https://apply.kolegija.lt/courses/browse" },
   vbcEbusiness: { label: "VBC International E-Business", url: "https://www.kolegija.lt/en/studiju-programos/digital-business/" },
   vbcWellness: { label: "VBC Wellness and Sports Business", url: "https://www.kolegija.lt/en/studiju-programos/wellness-and-sports-business/" },
+  vbcAdmission2026: { label: "VBC Admission — minimum requirements", url: "https://www.kolegija.lt/en/for-applicants/admission/" },
+  vbcFaq: { label: "VBC FAQ — SKVC and English route", url: "https://www.kolegija.lt/en/f-a-q/" },
+  skvcCountry: { label: "SKVC country-specific recognition requirements", url: "https://www.skvc.lt/default/en/60/apply/country_specific" },
+  likDegreeStudies: { label: "LIK Degree Studies — entry score and English requirements", url: "https://www.lik.tech/en/how-to-apply/degree-studies" },
+  likAdmission2026: { label: "LIK 2026 admission procedure for international students (PDF)", url: "https://www.lik.tech/uploads/bcd56dc2-7ed6-4bdb-b570-17f01841ab75/2026_PROCEDURE_FOR_ADMISSION_OF_INTERNATIONAL_STUDENTS_TO_NON-STATE-_FUNDED_STUDIES_2026.pdf" },
+  likApply: { label: "LIK admissions portal", url: "https://priemimas.lik.tech/index.php?lang=EN" },
+  likProgrammes: { label: "LIK study programmes (Engineering)", url: "https://www.lik.tech/en" },
+  svakoRules: { label: "Šiaulių valstybinė kolegija 2026 admission rules (PDF)", url: "https://svako.lt/uploads/svk-admission-rules-20260219.pdf" },
+  kvkRecognition: { label: "KVK academic recognition of foreign qualifications", url: "https://www.kvk.lt/en/admission/admission/academic-recognition/" },
+  vcdBangladesh: { label: "VCD admission requirements for applicants from Bangladesh", url: "https://www.vcd.lt/en/admission/bangladesh" },
+  utenRules2026: { label: "Utenos kolegija admission procedure for international students (PDF)", url: "https://www.utenos-kolegija.lt/upload/file_manager/Kolegija/Dokumentai/2021/ADMISSION%20PROCEDURE%20OF%20INTERNATIONAL%20STUDENTS.pdf" },
+  vbcCourseBusinessDev: { label: "VBC Business Development and Entrepreneurship (entry requirements)", url: "https://apply.kolegija.lt/courses/course/13-business-development-and-entrepreneurship" },
+  vbcCourseAepp: { label: "VBC Academic English Preparatory Programme", url: "https://apply.kolegija.lt/courses/course/18-academic-english-preparatory-programme--online" },
   vcdGraphic: { label: "VCD Graphic Design", url: "https://www.vcd.lt/en/study-programmes/graphic-design" },
   vcdAdmission: { label: "VCD admission", url: "https://www.vcd.lt/en/admission" },
   vcdAgents: { label: "VCD partner information", url: "https://www.vcd.lt/en/agents" },
@@ -160,6 +203,17 @@ export const sources = {
   svakoErasmus: { label: "Šiauliai State College mobility guide", url: "https://svako.lt/en/exchange-studies/erasmus-plus/guide-for-incoming-mobility" },
   ilkAdmission: { label: "Loyola College admission", url: "https://www.ilk.lt/en/information-about-admission/" },
   ilkDates: { label: "Loyola College admission dates", url: "https://www.ilk.lt/en/admission-dates/" },
+  ehuAdmissions: { label: "EHU admissions overview", url: "https://en.ehuniversity.lt/admissions/" },
+  ehuCalendar: { label: "EHU admission calendar", url: "https://en.ehuniversity.lt/admissions/admission-calendar/" },
+  ehuBA: { label: "EHU Bachelor's admission", url: "https://en.ehuniversity.lt/admissions/bachelors-admission/" },
+  ehuMA: { label: "EHU Master's admission", url: "https://en.ehuniversity.lt/admissions/masters-admission/" },
+  ehuFees: { label: "EHU tuition fees", url: "https://en.ehuniversity.lt/admissions/finance-conditions/tuition-fees/" },
+  ehuFinance: { label: "EHU financial conditions", url: "https://en.ehuniversity.lt/admissions/finance-conditions/" },
+  ehuApply: { label: "EHU online application portal", url: "https://studijos.liemsis.lt/psc/KIOSK/EMPLOYEE/SA/c/SCC_NUR_TESTER.SCC_NUR_TESTER.GBL" },
+  ehuDocuments: { label: "EHU required documents by country (Bangladesh list)", url: "https://docs.google.com/document/d/1Q4U01yVHJ3llFO5l78X81KUxT1gPYpNkL89RpyjRdd8/export?format=html" },
+  ehuBAPdf: { label: "EHU institutional admission rules, first cycle 2026/27 (PDF)", url: "https://en.ehuniversity.lt/wp-content/uploads/2026/06/1-41_en_pravila-priema-va_2026-2027.pdf" },
+  ehuMAPdf: { label: "EHU institutional admission rules, second cycle 2026/27 (PDF)", url: "https://en.ehuniversity.lt/wp-content/uploads/2026/06/1-41_pravila-priema-ma_2026_2027_eng.pdf" },
+  ehuGrants: { label: "EHU grants and portfolio competition", url: "https://en.ehuniversity.lt/academics/grants-and-portfolio/" },
   ilkFees: { label: "Loyola College study costs", url: "https://www.ilk.lt/en/yearly-study-costs/" },
   ilkHospitality: { label: "Loyola College Hospitality Management", url: "https://www.ilk.lt/en/hospitality-management/" },
   ilkApply: { label: "Loyola College how to apply", url: "https://www.ilk.lt/en/admission-procedure/" },
@@ -333,7 +387,10 @@ export const universities: University[] = [
       ],
       ompt: [
         fact("For applicants from Bangladesh, Nepal and Pakistan, OMPT is required on the programmes that list it; it is not a single universal version. The valid certificate must accompany the relevant application.", ["vuQuant", "vuLithuanian"]),
-        fact("Examples: Quantitative Economics OMPT-A ≥55%; Lithuanian Studies and Language & AI Management OMPT-C ≥55%; MA International Communication OMPT-E ≥55%; MA Geology OMPT-D ≥60%. Check the exact chosen programme for its version, score and exemptions.", ["vuQuant", "vuLithuanian", "vuLanguageAI", "vuCommunication", "vuGeology"]),
+        fact("Examples: Quantitative Economics OMPT-A ≥55%; Lithuanian Studies and Language & AI Management OMPT-C ≥55%; MA International Communication OMPT-E ≥55%; MA Geology OMPT-D ≥60%. Results are due by 1 May 2027 and at most two attempts are allowed per year.", ["vuQuant", "vuLithuanian", "vuLanguageAI", "vuCommunication", "vuGeology"]),
+        fact("VU also publishes an official list of the programmes that require OMPT, with the version, pass mark and attempt limit for each. Start from that list, but do not treat it as the final word — see the next point.", ["vuOMPTList"]),
+        fact("That official list is incomplete. MA Software Engineering is absent from it, yet its own programme page states that non-EU/EFTA applicants must pass OMPT-E at 70% and that the committee only invites an applicant to interview after receiving that result. A programme missing from the list is therefore not proof of an exemption — the individual programme page decides.", ["vuOMPTList", "vuSoftwareEngineering"]),
+        fact("Programmes verified individually as having NO OMPT condition, on their own pages: BA Medicine, BA Dentistry, BA Nursing, BA Bioinformatics, BA Light Engineering; MA Informatics, Financial and Actuarial Mathematics, Laser Physics and Optical Technologies, Laser Technology, International and European Law, International Cybersecurity and Cyberintelligence, and the Arqus European Studies joint programme. Each publishes its requirements in full without an OMPT clause.", ["vuMedicine", "vuInformatics", "vuLaw"]),
       ],
     },
     featuredProgrammes: [
@@ -343,7 +400,7 @@ export const universities: University[] = [
       { name: "International Communication", level: "Master", duration: "See official page", language: "English", intake: "Autumn", tuition: "€4,690 / year", source: "vuCommunication" },
     ],
     eligibility: "Yes, subject to VU's specific HSC/SSC or Honours-degree thresholds, document recognition, language evidence and the selected programme's OMPT rule.",
-    bestFor: ["Quantitative Economics · strong maths profile", "Language & AI Management · language and technology", "International Communication · eligible Honours graduates"],
+    bestFor: ["Medicine / Dentistry · no OMPT, own entrance exam", "BA Nursing, Bioinformatics, Light Engineering · no OMPT", "MA Informatics / Law · no OMPT, verified per page", "Quantitative Economics · strong maths profile"],
     importantNotes: [fact("Bangladeshi applicants should not assume they can apply on predicted HSC results: the general provisional-graduation exception explicitly excludes Bangladesh, Nepal and Pakistan.", ["vuDocuments"]), fact("Bring original educational documents and certified translations if requested; programme interviews and additional criteria may apply.", ["vuApply", "vuDocuments"])],
     diplomaCgpa: {
       diploma: "unconfirmed",
@@ -354,7 +411,7 @@ export const universities: University[] = [
         pending("a Bangladesh Diploma-in-Engineering (or other vocational college diploma) equivalence is not stated on the consulted VU pages; confirm with the International Admissions Office before applying without HSC.", ["vuDocuments"]),
       ],
     },
-    officialLinks: ["vuAdmissions", "vuApply", "vuDocuments", "vuLanguage", "vuBachelors", "vuMasters"],
+    officialLinks: ["vuAdmissions", "vuApply", "vuDocuments", "vuLanguage", "vuOMPTList", "vuBachelors", "vuMasters"],
   },
   {
     slug: "vilnius-tech", name: "VILNIUS TECH", abbreviation: "VILNIUS TECH", city: "Vilnius", accent: "#4b7892", initial: "VT", area: "Engineering · Technology · Design", status: "partial",
@@ -611,8 +668,9 @@ export const universities: University[] = [
         fact("Qualifications undergo academic recognition and individual programmes can impose extra requirements or an interview. A Bachelor's applicant whose secondary studies finished five or more years ago is among those required to take OMPT; the page does not describe this as an outright study-gap ban.", ["vmuApply"]),
       ],
       english: [
-        fact("Recent valid B2 evidence is required when previous studies were not in English: the published list includes IELTS 5.5–6.5, TOEFL iBT 87–109, PTE Academic 59 and Duolingo 100–125. The relevant programme may set its point within a listed range.", ["vmuApply"]),
-        fact("Previous studies fully taught in English can be documented by an official school/university certificate (MOI). VMU does not organise an English admissions test.", ["vmuApply"]),
+        fact("Recent valid B2 evidence is required when previous studies were not in English. The FAQ publishes the full accepted list: TOEFL 87–109 iBT (534–633 PBT), IELTS 5.5–6.5, Cambridge English First (FCE) 161–180, BEC Vantage 161–180, Michigan ECCE 650+, PTE General Level 3, PTE Academic 59, TOEIC Listening and Reading 785, TOEIC Speaking and Writing 310, Duolingo 100–125, EnglishScore 400–499 (CoreSkills), and Cambridge IGCSE English First or Second Language at grade B. The relevant programme sets its point within a listed range.", ["vmuFaq", "vmuApply"]),
+        fact("The British Council EnglishScore certificate is accepted at 400–499 (CoreSkills) for B2 — the same band VMU applies to Duolingo and IELTS, not a separate or conditional route.", ["vmuFaq"]),
+        fact("Previous studies fully taught in English can be documented by an official school/university certificate (MOI). VMU states it offers no preparatory programme and no English admissions test, so a valid B2 certificate or an MOI is required with the application.", ["vmuFaq", "vmuApply"]),
       ],
       tuition: [
         fact("VMU's 2027/28 non-EU annual tuition table includes BA Business Administration €3,400, BA Informatics Systems €4,400, BA Sports Studies €6,000, MA Applied English Linguistics €5,000 and MA Applied Informatics €6,000. Use the full tuition table for every other programme.", ["vmuFees"]),
@@ -622,10 +680,12 @@ export const universities: University[] = [
       programmes: [
         fact("The official 2027/28 fee table names 23 Bachelor's and more than 25 Master's courses across languages, politics, business, biology, computing, education and arts. Use the official DreamApply catalogue plus the fee table for the complete active list; language, duration and intake are programme-specific. Autumn is the announced 2027/28 degree intake.", ["vmuProgrammes", "vmuFees", "vmuApply"]),
         fact("Examples include BA Business Administration and Informatics Systems; MA Applied English Linguistics and Applied Informatics. Accounting and Finance has a Ukrainian/Russian first year before English in year two, so it should not be described as fully English-taught.", ["vmuFees", "vmuApply"]),
+        fact("BA Music Production, BA Performing Arts, MA Social Anthropology, MA Performing Arts and MA Choreomundus are the five programmes that carry no OMPT requirement at all.", ["vmuOMPT"]),
       ],
       ompt: [
         fact("For applicants educated in Bangladesh, VMU requires OMPT for the relevant Bachelor's and Master's programmes. Its 2027 programme chart is decisive: BA Business Administration OMPT-D ≥55%; BA Economics and Finance OMPT-D ≥65%; BA International Politics and Development Studies OMPT-A ≥65%; MA Applied English Linguistics OMPT-A ≥55%; MA Applied Informatics OMPT-D ≥70%.", ["vmuApply", "vmuOMPT"]),
-        fact("The chart permits at most two attempts per year and gives 15 April 2027 as the test deadline (results with the application by 1 May). It expressly marks BA Music Production and Performing Arts, and MA Choreomundus, Social Anthropology and Performing Arts as 'NOT REQUIRED'; confirm any unusual case against the chart.", ["vmuOMPT"]),
+        fact("Five programmes are published as OMPT NOT REQUIRED on the 2027 chart, so a Bangladeshi applicant can apply to them without sitting the test: BA Music Production, BA Performing Arts, MA Choreomundus (Erasmus Mundus), MA Social Anthropology and MA Performing Arts. Every other programme on the chart — 23 Bachelor's and 27 Master's in total — does require one.", ["vmuOMPT"]),
+        fact("The chart permits at most two attempts per year and gives 15 April 2027 as the test deadline (results with the application by 1 May). For an exempt programme there is no OMPT deadline to meet, but the standard 1 May 2027 application deadline still applies.", ["vmuOMPT"]),
       ],
     },
     featuredProgrammes: [
@@ -634,8 +694,8 @@ export const universities: University[] = [
       { name: "Applied English Linguistics", level: "Master", duration: "See official page", language: "Check programme", intake: "Autumn", tuition: "€5,000 / year · 2027/28", source: "vmuFees" },
       { name: "Applied Informatics", level: "Master", duration: "See official page", language: "Check programme", intake: "Autumn", tuition: "€6,000 / year · 2027/28", source: "vmuFees" },
     ],
-    eligibility: "Yes. VMU names SSC/HSC as the Bachelor document route and Bangladeshi education as an OMPT trigger; admission remains subject to recognition and programme-specific assessment.",
-    bestFor: ["Business Administration · OMPT-D 55% route", "Informatics Systems · stronger maths background", "Applied English Linguistics · eligible graduates, OMPT-A 55%"],
+    eligibility: "Yes. VMU names SSC/HSC as the Bachelor document route and Bangladeshi education as an OMPT trigger, but five programmes are published as OMPT NOT REQUIRED. Admission remains subject to recognition and programme-specific assessment.",
+    bestFor: ["Music Production / Performing Arts · no OMPT required", "Business Administration · OMPT-D 55% route", "Informatics Systems · stronger maths background", "Applied English Linguistics · eligible graduates, OMPT-A 55%"],
     importantNotes: [fact("The PDF contains exemptions even though VMU's general page describes a broad Bangladesh OMPT rule. Resolve any apparent contradiction using the exact programme row and admissions office before purchasing a test.", ["vmuApply", "vmuOMPT"]), fact("Dated early OMPT testing matters: VMU says results may take up to eight business days and recommends scheduling a test at least three days ahead.", ["vmuOMPT"])],
     diplomaCgpa: {
       diploma: "unconfirmed",
@@ -1132,6 +1192,386 @@ export const universities: University[] = [
       ],
     },
     officialLinks: ["mruAdmission", "mruCountry", "mruApply", "mruPsych", "mruOMPT"],
+  },
+  {
+    slug: "kazimieras-simonavicius-university",
+    name: "Kazimieras Simonavičius University",
+    abbreviation: "KSU",
+    city: "Vilnius",
+    accent: "#3c5f7a",
+    initial: "KS",
+    area: "Business · Aviation · Communication · Creative industries",
+    status: "dates",
+    verifiedOn: "17 November 2026",
+    description:
+      "A private university in Vilnius (formerly the Vilnius Academy of Business Law) with a business, aviation and creative-industries focus. KSU has already published its full September 2027 cycle on its own DreamApply portal, including per-programme tuition, deadlines and entry requirements.",
+    feeSummary: "€250",
+    deadlineSummary: "1 March 2027",
+    facts: {
+      fee: [
+        fact(
+          "€250 non-refundable application registration fee for international applicants, paid once the admissions team has reviewed the submitted application and invited the applicant to the next stage. A reduced €100 fee applies to Lithuanian applicants. Payment is accepted only through Flywire, using the link on the invoice the University issues; the applicant bears the international transfer charge.",
+          ["ksuApply", "ksuAdmission2027"]
+        ),
+        fact(
+          "The fee is non-refundable in every case, including an unsatisfactory interview, a failed academic assessment, unacceptable documents, or withdrawal — and paying it does not guarantee admission. KSU publishes this in bold on its application portal.",
+          ["ksuApply"]
+        ),
+        fact(
+          "Two further administrative charges are published: a €250 re-registration fee to change programme before an Acceptance Letter is issued, and a €500 study-place change fee after it is issued (plus any tuition difference). Duplicate DreamApply accounts can attract a €25 surcharge per duplicate application.",
+          ["ksuApply"]
+        ),
+        earlier(
+          "One block of the Admission 2027 page also states a standard fee of €200 alongside the €250 figure. The application portal and every programme page show €250, so budget €250 and confirm the amount on the invoice before paying.",
+          ["ksuAdmission2027", "ksuBA"]
+        ),
+      ],
+      opening: [
+        fact(
+          "KSU has opened the Fall semester 2027/28 cycle: applications for BA Business Management, BA Aviation Management and BA Communication and Digital Media opened on 5 November 2026; BA Fashion Business and Communication and BA Film Business Management open on 1 December 2026; MA Fashion Management opened on 15 October 2026.",
+          ["ksuBA", "ksuAviation", "ksuComm", "ksuFashion", "ksuFilm", "ksuMAFashion"]
+        ),
+        fact(
+          "A spring semester 2027 round runs in parallel for some programmes: the MBA closed on 31 December 2026 for a March 2027 start, and MA Organizational Innovation and Management closed its spring round on 1 November 2026 for a 1 March 2027 start.",
+          ["ksuMBA", "ksuMAOrg"]
+        ),
+        fact(
+          "Only one degree programme may be chosen per application. KSU states that an applicant may hold only one DreamApply account, and that programme availability can differ by citizenship and intake — if a programme is not shown after selecting citizenship, a quota or restriction is in force.",
+          ["ksuApply"]
+        ),
+      ],
+      deadline: [
+        fact(
+          "1 March 2027, 23:59:59 Eastern European Time is the published application deadline for the September 2027 (Fall 2027/28) intake on every open bachelor's and most master's programmes.",
+          ["ksuBA", "ksuAviation", "ksuComm", "ksuFashion", "ksuFilm", "ksuMAOrg"]
+        ),
+        fact(
+          "Studies for the Fall 2027/28 intake commence on 1 October 2027.",
+          ["ksuBA", "ksuAviation"]
+        ),
+        pending(
+          "a Bangladesh-specific deadline or earlier document cut-off. KSU applies the single 1 March 2027 date to all non-EU applicants on the programme pages consulted, but the country-specific requirements page is served behind a security check that blocked retrieval, so no separate Bangladesh date could be read.",
+          ["ksuAdmission2027"]
+        ),
+      ],
+      academic: [
+        fact(
+          "Bachelor's entry: completed secondary education. Applicants must also show proof of completed final-year school examinations in Mathematics and one other subject of choice; Mathematics may be replaced by a science or IT subject, and commerce-profile candidates may substitute any commerce-related subject. BA Communication and Digital Media and BA Fashion Business and Communication instead require two subjects of choice.",
+          ["ksuBA", "ksuAviation", "ksuComm", "ksuFashion"]
+        ),
+        fact(
+          "Entry qualification documents are accepted in English only. On-campus students must bring and submit the originals on arrival in Lithuania; online-format students submit originals only at the final stage if they come to Lithuania.",
+          ["ksuBA", "ksuMAOrg"]
+        ),
+        fact(
+          "Master's entry: an undergraduate diploma, with the accepted Bachelor's fields named per programme (Management, Business and other Social Sciences for the MBA, Organizational Innovation and Management, Fashion Management and Aviation Management; Communication and other Social Sciences for Strategic Communication Studies).",
+          ["ksuMBA", "ksuMAOrg", "ksuMAStrat", "ksuMAFashion", "ksuMAAviation"]
+        ),
+        fact(
+          "Academic gap: KSU assesses the period since the applicant's previous formal education. A gap of one to five years is generally acceptable at Bachelor's and Master's level; a longer gap is treated as an academic risk factor and the application may not be accepted for further processing.",
+          ["ksuApply"]
+        ),
+        pending(
+          "a Bangladesh-specific minimum HSC GPA or grade average. KSU's programme pages state no numerical grade minimum for foreign qualifications — entry is decided by document assessment plus the recorded interview — and the country-specific requirements page could not be retrieved, so no Bangladesh threshold is recorded here.",
+          ["ksuBA"]
+        ),
+      ],
+      english: [
+        fact(
+          "Bachelor's level: an English language certificate or test result may be submitted but is explicitly not mandatory. KSU states that the applicant's English — pronunciation, clarity of speech and ability to communicate in an academic environment — is assessed in the recorded introductory or University interview in every case.",
+          ["ksuBA", "ksuComm", "ksuFashion", "ksuAviation"]
+        ),
+        fact(
+          "Master's level: evidence is either an English language grade of 8 or higher in the Bachelor's diploma supplement, or an internationally recognised certificate or test confirming B2 or above (KSU names IELTS and TOEFL as examples). No additional certificate is required if the diploma grade requirement is met, and KSU states the interview assessment takes priority over submitted grades, certificates and test results.",
+          ["ksuMAOrg", "ksuMAAviation", "ksuMAFashion", "ksuMAStrat"]
+        ),
+        pending(
+          "a named IELTS/TOEFL/PTE/Duolingo score band. KSU publishes no numeric minimum for any test — only 'B2 or higher' at Master's level — so no score can be quoted to a student.",
+          ["ksuMAOrg"]
+        ),
+      ],
+      tuition: [
+        fact(
+          "Published 2027/28 tuition: BA Business Management, BA Communication and Digital Media, BA Fashion Business and Communication and BA Film Business Management are €2,450 per semester (€4,900 per academic year) on campus; BA Aviation Management is €6,000 per year; BA Business Management in the online-plus-final-semester format is €1,500 per semester.",
+          ["ksuBA", "ksuComm", "ksuFashion", "ksuFilm", "ksuAviation"]
+        ),
+        fact(
+          "Published 2027/28 Master's tuition: MA Aviation Management €4,000 per semester; MBA €3,450 per semester; MA Organizational Innovation and Management €9,300 per programme (1.5 years); MA Strategic Communication Studies €9,300 per programme; MA Fashion Management €7,800 per programme; the online-plus-final-semester master's variants are €2,100 per semester.",
+          ["ksuMAAviation", "ksuMBA", "ksuMAOrg", "ksuMAStrat", "ksuMAFashion"]
+        ),
+        fact(
+          "Payment schedule for applicants from abroad: the first mandatory payment must cover three semesters (1.5 years of study) on the €2,450-per-semester bachelor's programmes, and the full programme fee for the whole 1.5-year period on the master's programmes, before KSU can accept the applicant and support a temporary residence permit application.",
+          ["ksuBA", "ksuMAOrg", "ksuMAFashion"]
+        ),
+        pending(
+          "scholarships, discounts or tuition reductions for international students in the 2027/28 cycle. No scholarship scheme appears on the programme pages or the application portal consulted.",
+          ["ksuApply"]
+        ),
+      ],
+      programmes: [
+        fact(
+          "KSU's 2027/28 catalogue lists 6 bachelor's programmes: Aviation Management (3.5 years, 210 ECTS), Business Management (3.5 years, 210 ECTS), Business Management in the online-plus-final-semester format (3.5 years, distance learning), Communication and Digital Media (3.5 years), Fashion Business and Communication (3.5 years) and Film Business Management (3 years, 180 ECTS).",
+          ["ksuCatalogue", "ksuBA", "ksuAviation", "ksuComm", "ksuFashion", "ksuFilm"]
+        ),
+        fact(
+          "The same catalogue lists 7 master's programmes: Aviation Management (1.5 years, 90 ECTS), Fashion Management (1.5 years), Master of Business Administration (1 year, 60 ECTS), Organizational Innovation and Management (1.5 years) and its online variant, Strategic Communication Studies (1.5 years) and its online variant.",
+          ["ksuCatalogue", "ksuMAAviation", "ksuMAFashion", "ksuMBA", "ksuMAOrg", "ksuMAStrat"]
+        ),
+        fact(
+          "BA Film Business Management is flagged on its own programme page as 'Programme is being accredited', so its status for the 2027/28 intake should be confirmed before a student relies on it.",
+          ["ksuFilm"]
+        ),
+      ],
+      ompt: [
+        pending(
+          "OMPT: no OMPT requirement, version, passing score or exemption is published on any KSU programme page or on the application portal. The only mathematics element published is proof of a Mathematics (or science/IT/commerce substitute) exam in the final school year. Silence is not a formal exemption — confirm with KSU admissions before assuming no test is needed.",
+          ["ksuBA", "ksuAviation", "ksuApply"]
+        ),
+      ],
+    },
+    featuredProgrammes: [
+      { name: "Business Management", level: "Bachelor", duration: "3.5 years", language: "English", intake: "October 2027", tuition: "€4,900 / year · 2 × €2,450 semester", source: "ksuBA" },
+      { name: "Aviation Management", level: "Bachelor", duration: "3.5 years", language: "English", intake: "October 2027", tuition: "€6,000 / year", source: "ksuAviation" },
+      { name: "Communication and Digital Media", level: "Bachelor", duration: "3.5 years", language: "English", intake: "October 2027", tuition: "€4,900 / year · 2 × €2,450 semester", source: "ksuComm" },
+      { name: "Fashion Business and Communication", level: "Bachelor", duration: "3.5 years", language: "English", intake: "October 2027", tuition: "€4,900 / year · 2 × €2,450 semester", source: "ksuFashion" },
+      { name: "Organizational Innovation and Management", level: "Master", duration: "1.5 years", language: "English", intake: "October 2027", tuition: "€6,200 / year · €9,300 per 1.5-year programme", source: "ksuMAOrg" },
+      { name: "Aviation Management", level: "Master", duration: "1.5 years", language: "English", intake: "October 2027", tuition: "€8,000 / year · 2 × €4,000 semester", source: "ksuMAAviation" },
+    ],
+    eligibility:
+      "Probably, subject to document assessment. KSU publishes no numerical HSC GPA minimum for foreign qualifications: a completed secondary education with final-year exam proof in Mathematics (or a science/IT/commerce substitute) plus one other subject is what is published, and the decision is made by document review plus a recorded interview. English is assessed in that interview, so an IELTS certificate is not compulsory at Bachelor's level.",
+    bestFor: [
+      "Aviation Management · applicants targeting airlines, airports and ground handling",
+      "Business Management · applicants wanting a semester-based fee and a recorded-interview entry route",
+      "Communication and Digital Media · media, brand and social-media careers",
+    ],
+    importantNotes: [
+      fact(
+        "Budget the first payment at 1.5 years, not one semester: on-campus bachelor's applicants from abroad must pay three semesters (€7,350 on the €2,450/semester programmes) before KSU accepts them and issues the documents for a temporary residence permit.",
+        ["ksuBA"]
+      ),
+      fact(
+        "A motivation letter addressing four points — choice of field, financial planning, academic and professional experience since the last qualification, and future plans — is mandatory, and a recorded interview through the admission system is a required stage. If the introductory interview is judged unsatisfactory, an additional University interview is required.",
+        ["ksuBA", "ksuApply"]
+      ),
+      fact(
+        "A study gap longer than five years is treated as an academic risk factor that can stop the application from being processed further. A student who finished HSC more than five years ago should expect the gap to be examined rather than assumed acceptable.",
+        ["ksuApply"]
+      ),
+      fact(
+        "The application fee is non-refundable even if the interview or document assessment fails, so the documents should be checked before payment. Programme changes afterwards cost €250 (before the Acceptance Letter) or €500 (after it), plus any tuition difference.",
+        ["ksuApply"]
+      ),
+    ],
+    diplomaCgpa: {
+      diploma: "unconfirmed",
+      diplomaSummary: "No published diploma route",
+      cgpaSummary: "No published grade minimum",
+      facts: [
+        fact("Bachelor's entry is a completed secondary education with proof of final-year examinations in Mathematics and one other subject (Mathematics replaceable by a science, IT or — for commerce profiles — commerce subject). No numeric grade minimum is published for foreign qualifications.", ["ksuBA", "ksuAviation"]),
+        pending("how a Bangladesh Diploma-in-Engineering is treated at entry, and whether it can replace the secondary-education requirement. No statement appears on the programme pages or the application portal consulted.", ["ksuApply"]),
+      ],
+    },
+    officialLinks: ["ksuAdmission2027", "ksuApply", "ksuCatalogue", "ksuBA", "ksuAviation"],
+  },
+  {
+    slug: "european-humanities-university",
+    name: "European Humanities University",
+    abbreviation: "EHU",
+    city: "Vilnius",
+    accent: "#4a6b5a",
+    initial: "EH",
+    area: "Humanities · Social sciences · Design · Informatics",
+    status: "dates",
+    verifiedOn: "17 November 2026",
+    description:
+      "A private, internationally funded humanities university in central Vilnius, teaching in English, Russian and Belarusian. Two distinguishing facts for a Bangladeshi applicant: the Bachelor's English requirement is published at A2 rather than B2, and no application fee is published at all.",
+    feeSummary: "No application fee published",
+    deadlineSummary: "23 August 2027",
+    facts: {
+      fee: [
+        fact(
+          "No application or registration fee is published anywhere in EHU's admission pages, admission calendar, financial-conditions page or its institutional admission rules PDFs. The only payment the university describes is tuition, made after a study contract is signed. Unlike almost every other institution in this guide there is no charge to apply.",
+          ["ehuAdmissions", "ehuBA", "ehuMA", "ehuFinance", "ehuBAPdf", "ehuMAPdf"]
+        ),
+        fact(
+          "Tuition is billed per semester. First-semester payment falls due before classes begin; the 2026 intake had until 5 October 2026. EHU publishes that a deferral of up to one month, or an instalment plan with an initial payment of 50% of the semester fee, may be granted on written request after enrolment.",
+          ["ehuFinance"]
+        ),
+        pending(
+          "any 2027/28 application fee. The 2026/27 rules and the current admissions pages publish none; if EHU introduces one for the next cycle it would appear on the financial-conditions page first.",
+          ["ehuFinance"]
+        ),
+      ],
+      opening: [
+        fact(
+          "Applications for the main 2026/27 intake are submitted through EHU's online portal, which the admissions page opens from 23 November 2026. A separate winter round runs from 23 November 2026 to 19 January 2027 for two English-taught programmes only — BA Informatics and MA International Business and Trade Law (LL.M).",
+          ["ehuAdmissions", "ehuCalendar", "ehuApply"]
+        ),
+        fact(
+          "EHU runs admission in two cycles with their own calendars: the main autumn cycle and the winter (spring-semester) cycle. The winter calendar fixes document acceptance at 19 January 2027, online interviews on 21-22 January 2027, the Admissions Committee recommendation on 26 January 2027 and contract signing on 28-29 January 2027.",
+          ["ehuCalendar"]
+        ),
+      ],
+      deadline: [
+        fact(
+          "23 August 2027 is the published submission date for the online application on the main intake, stated on EHU's admissions landing page. Per-programme stages can differ, and EHU advises checking the Bachelor's and Master's sections rather than relying on the single date.",
+          ["ehuAdmissions"]
+        ),
+        fact(
+          "19 January 2027 is the separate winter-round deadline, and it applies only to BA Informatics and MA International Business and Trade Law (LL.M). A Bangladeshi applicant targeting those two programmes should treat January, not August, as the real deadline.",
+          ["ehuCalendar"]
+        ),
+        pending(
+          "a Bangladesh-specific deadline or an earlier document cut-off. EHU publishes one calendar for all applicants and its country document list sets requirements but no dates, so no separate Bangladesh date could be read.",
+          ["ehuDocuments"]
+        ),
+      ],
+      academic: [
+        fact(
+          "Bangladesh secondary education route, published on EHU's own country list: Higher Secondary Certificate plus its Academic Transcript, and Secondary School Certificate plus its Academic Transcript — four documents in total. The HSC is the named entry award.",
+          ["ehuDocuments"]
+        ),
+        fact(
+          "Bangladesh higher education route for Master's entry: the Bachelor diploma, the Bachelor diploma supplement or academic transcript, and a confirmation of the study period and the degree conferred, sent directly by the university to admission@ehu.lt. The direct-sent confirmation is a requirement, not a courtesy copy.",
+          ["ehuDocuments"]
+        ),
+        fact(
+          "Education obtained outside Lithuania must go through EHU's own academic recognition procedure; the university states that without a positive recognition decision further participation in the admission competition is impossible. For foreign applicants EHU performs this assessment itself, free of charge, after the applicant ticks the consent box in the application form. It may take up to one month and is completed no later than three days before the interview.",
+          ["ehuMA", "ehuMAPdf", "ehuBAPdf"]
+        ),
+        fact(
+          "Master's applicants are ranked on a competitive score: (FR × 0.6) + (AG × 0.4), where FR is the final diploma research/project grade and AG the average grade on the diploma transcript. The published passing score is at least 8 out of 10, or 80% of the maximum possible score in the applicant's own education system. EHU converts onto its own 10-point scale; no Bangladesh CGPA-to-percentage conversion is applied by this guide.",
+          ["ehuMA"]
+        ),
+        fact(
+          "BA Business Economics and BA Informatics admit without an entrance exam, on a competitive score of KB = (0.25 × Mathematics) + (0.25 × English) + (0.25 × GPA) + (0.25 × interview). An applicant relying only on school-certificate grades instead of national exam results has a reduction coefficient applied: 0.9 for Business Economics, 0.8 for Informatics.",
+          ["ehuBA"]
+        ),
+        fact(
+          "Where the applicant's country requires state examinations for higher-education entry, EHU requires the certificates. An applicant without them sits EHU's internal Readiness for Higher Education exam — 100 questions across astronomy, biology, geography, history, art history, literature, social studies, physics and chemistry, two hours, online.",
+          ["ehuBA", "ehuBAPdf"]
+        ),
+        pending(
+          "how a Bangladesh Diploma-in-Engineering is treated at entry, and whether it can replace the HSC. EHU's country list names only HSC and SSC for Bangladesh and its admission rules describe secondary and higher education without addressing a four-year vocational diploma.",
+          ["ehuDocuments", "ehuBAPdf"]
+        ),
+      ],
+      english: [
+        fact(
+          "Bachelor's applicants must confirm English at A2 or higher — far below the B2 most institutions in this guide require. EHU accepts a national exam result, an international certificate (TOEFL, IELTS, Cambridge English), a diploma or transcript from a linguistic university, translation faculty or linguistic college, or its own internal Advanced Speech Test (URT).",
+          ["ehuBA"]
+        ),
+        fact(
+          "An applicant who cannot confirm A2 may still start and must reach A2 before the third semester, through a 12-ECTS English course the university provides. EHU explicitly excludes BA Public Policy and Political Communication and BA Business Economics from this grace period — for those two, confirming English is a mandatory admission requirement.",
+          ["ehuBA"]
+        ),
+        fact(
+          "Master's applicants must confirm English at B2 or higher, by international certificate, by a diploma showing previous study in English, by a linguistic diploma or transcript, or by EHU's internal Master's English exam (written test 100 minutes plus a 7-10 minute oral interview, both online). EHU Bachelor's graduates with a final English grade of 8 or higher may use that grade instead.",
+          ["ehuMA"]
+        ),
+        fact(
+          "The internal Bachelor's exam is the Advanced Speech Test (URT): a 60-minute written test plus a 7-10 minute oral interview with an examiner, taken online, and applicants may attempt it twice — once during Open Days and once in the main exam session.",
+          ["ehuBA"]
+        ),
+      ],
+      tuition: [
+        fact(
+          "Bachelor's full-time, per semester for the 2026 intake, payable by non-Belarusian citizens: Business Economics €1,800; Informatics €1,850; Law €1,950; Media and Communication €1,950; Visual Design €1,950; Game Creation €2,050; European Heritage and Creative Tourism €1,820; Theater Art and Acting €2,180.",
+          ["ehuFees"]
+        ),
+        fact(
+          "Bachelor's part-time (low-residence) is materially cheaper per semester: Law €1,560; Media and Communication €1,560; Visual Design €1,560; Informatics €1,300; European Heritage and Creative Tourism €1,450.",
+          ["ehuFees"]
+        ),
+        fact(
+          "Master's, per semester for non-Belarusian citizens: MBA €3,750; International Business and Trade Law LL.M. €2,120; International Law and Security Studies €2,120; Public Policy and Political Communication €2,120; Gender Studies €2,120; Cultural Heritage Development €2,120; Conceptual Design and Contemporary Art €2,240.",
+          ["ehuFees"]
+        ),
+        fact(
+          "A portfolio-competition grant system can waive 100% or 50% of tuition, assessed every semester, and is open to students of all programmes and formats except those at branch campuses. Students may enter only after signing the contract and paying the first semester, and a first-semester payment is never lost if a grant is later won — it is refunded or held against future semesters.",
+          ["ehuGrants", "ehuBA", "ehuMA"]
+        ),
+        earlier(
+          "The published tuition table is labelled for 2026 enrolment. It is the current published rate but is not a 2027/28 schedule; EHU has not yet posted next year's figures.",
+          ["ehuFees"]
+        ),
+      ],
+      programmes: [
+        fact(
+          "EHU states that for 2027/28 it opens 9 Bachelor's programmes (full-time and part-time), 6 Master's programmes in a blended format, and 1 PhD in Philosophy. The published 2026 Bachelor's list runs: Business Economics, Law, Media and Communication, Informatics (Russian and English streams), Game Creation, Visual Design (Russian and English streams), European Heritage and Creative Tourism, Theater Art and Acting, and Politics and International Relations.",
+          ["ehuAdmissions", "ehuBA"]
+        ),
+        fact(
+          "English-taught provision is narrower than the overall catalogue. On the 2026 list only Informatics, Visual Design and Game Creation are taught in English at Bachelor level alongside Russian-language streams; most humanities programmes run in Russian. A Bangladeshi applicant who needs an English-taught degree should confirm the language of the exact programme before applying.",
+          ["ehuBA"]
+        ),
+        fact(
+          "Master's programmes: MBA, Conceptual Design and Contemporary Art (English), Public Policy and Political Communication, Cultural Heritage Development, Gender Studies (English), International Business and Trade Law LL.M. (English), International Law and Security Studies (English). Master's study is delivered in a continuous session-based blended format with final assessment on campus.",
+          ["ehuMA", "ehuMAPdf"]
+        ),
+        earlier(
+          "The Politics and International Relations programme page states there are no admissions in 2026 for that programme, with a 1 October 2027 start. It appears in the catalogue but is not open on the 2026 cycle — do not treat it as available without confirming.",
+          ["ehuBA"]
+        ),
+      ],
+      ompt: [
+        pending(
+          "any OMPT requirement, version or passing score. EHU's admission pages, its institutional admission rules PDFs and its country document list for Bangladesh make no mention of OMPT or of any mathematics placement test. This is recorded as unconfirmed, not as an exemption — several third-party sites describe EHU as requiring no OMPT, but no EHU page found says so, so that claim is not published here.",
+          ["ehuBA", "ehuMA", "ehuBAPdf", "ehuMAPdf", "ehuDocuments"]
+        ),
+        fact(
+          "EHU does publish an internal mathematics-adjacent route only in the sense that BA Business Economics and BA Informatics score Mathematics as one quarter of the competitive score. That is a scoring component, not a placement test and not an OMPT equivalent.",
+          ["ehuBA"]
+        ),
+      ],
+    },
+    featuredProgrammes: [
+      { name: "Informatics (English-taught)", level: "Bachelor", duration: "4 years", language: "English", intake: "Autumn", tuition: "€1,850 / semester", source: "ehuFees" },
+      { name: "Visual Design (English-taught)", level: "Bachelor", duration: "4 years", language: "English", intake: "Autumn", tuition: "€1,950 / semester", source: "ehuFees" },
+      { name: "Game Creation", level: "Bachelor", duration: "4 years", language: "English, Russian", intake: "Autumn", tuition: "€2,050 / semester", source: "ehuFees" },
+      { name: "International Business and Trade Law (LL.M.)", level: "Master", duration: "1.5 years", language: "English", intake: "Autumn, Winter", tuition: "€2,120 / semester", source: "ehuFees" },
+    ],
+    eligibility:
+      "Bachelor's entry for a Bangladeshi applicant is HSC plus transcript and SSC plus transcript, with English confirmed at A2 or above and education recognised by EHU's own academic recognition procedure. There is no application fee and no published OMPT obligation. Master's entry needs a recognised Bachelor's degree, B2 English, a competitive score of at least 8/10, and an online interview.",
+    bestFor: [
+      "Applicants whose English is below the B2 most Lithuanian universities demand",
+      "Students wanting no application fee at all",
+      "Humanities, design, media and social-science profiles",
+      "Applicants who want the university to handle qualification recognition itself",
+    ],
+    importantNotes: [
+      fact(
+        "EHU's A2 English floor is genuinely lower than the B2 standard elsewhere, but it is not a free pass: the two programmes most often chosen by international applicants — Public Policy and Political Communication and Business Economics — are explicitly excluded from the remedial route and require confirmation before enrolment.",
+        ["ehuBA"]
+      ),
+      fact(
+        "Most of EHU's humanities teaching is in Russian, not English. An applicant who does not study Russian should confirm the language of instruction for the specific programme rather than assuming the English-taught stream exists for it.",
+        ["ehuBA"]
+      ),
+      fact(
+        "Documents not issued in English, Russian, Lithuanian, Belarusian or Ukrainian need an official translation bound to a certified copy of the original and attested by the translator. Both the original and the translation go into the application.",
+        ["ehuDocuments"]
+      ),
+      fact(
+        "The Bangladesh Master's route requires a confirmation of the study period and degree conferred sent directly from the awarding university to admission@ehu.lt. An applicant cannot supply this document themselves, so the request should be made early.",
+        ["ehuDocuments"]
+      ),
+      earlier(
+        "The document list cited here is the shared Google Document EHU publishes for country requirements. It is maintained by the university but it is not a page on EHU's own domain, and it is undated; treat it as authoritative but re-check it before submitting.",
+        ["ehuDocuments"]
+      ),
+    ],
+    diplomaCgpa: {
+      diploma: "unconfirmed",
+      diplomaSummary: "No published diploma route",
+      cgpaSummary: "Master's: 8/10 or 80% competitive score",
+      facts: [
+        fact("Bangladesh Bachelor's entry is published as HSC plus its transcript and SSC plus its transcript; the HSC is the named entry award. No numeric HSC GPA minimum is published for foreign qualifications.", ["ehuDocuments"]),
+        fact("Master's entry is ranked, not thresholded on a CGPA alone: the competitive score is 0.6 × final diploma project grade plus 0.4 × average transcript grade, and must reach at least 8/10 or 80% of the applicant's own system maximum.", ["ehuMA"]),
+        pending("how a Bangladesh Diploma-in-Engineering is treated, and whether a four-year vocational diploma can stand in for the HSC. EHU's country list names only HSC and SSC, and its admission rules address secondary and higher education without mentioning vocational diplomas.", ["ehuDocuments", "ehuBAPdf"]),
+      ],
+    },
+    officialLinks: ["ehuAdmissions", "ehuCalendar", "ehuBA", "ehuMA", "ehuFees", "ehuDocuments"],
   },
 ];
 
