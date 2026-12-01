@@ -31,8 +31,13 @@ export type TestKey = "ielts" | "toefl" | "pte" | "duolingo" | "englishScore" | 
 export type EnglishRule = {
   /** Published minimum scores per test. Absent tests are not published — never guessed. */
   tests?: Partial<Record<TestKey, number>>;
-  /** CEFR level when the institution publishes only a CEFR band. */
-  cefr?: "B2" | "C1";
+  /**
+   * CEFR level when the institution publishes only a CEFR band.
+   * A2 is included because at least one institution (EHU) publishes an A2
+   * Bachelor's floor rather than the usual B2 — the field must be able to say
+   * what the source says, not the nearest familiar band.
+   */
+  cefr?: "A2" | "B2" | "C1";
   /** True when numeric test bands are an approximate CEFR mapping, not published by the institution. */
   provisionalMapping?: boolean;
   moi: "accepted" | "conditional" | "not-accepted" | "unconfirmed";
@@ -336,6 +341,30 @@ export const entryRules: Record<string, InstitutionRule> = {
     conditions: ["Motivation letter covering choice of field, financial planning, experience since the last qualification and future plans", "Recorded online University interview (an additional interview if the first is unsatisfactory)", "Full 1.5-year tuition paid in advance before acceptance and TRP support"],
     notes: ["Entries are applied for through apply.ksu.lt (DreamApply); only one degree programme per applicant, and only one account is permitted.", "The €250 application registration fee is non-refundable even if the interview or document assessment fails.", "An academic gap of one to five years is generally acceptable; a longer gap may stop the application from being processed further."],
     maxGapYears: 5,
+  },
+  "european-humanities-university": {
+    slug: "european-humanities-university", levels: ["Bachelor", "Master"],
+    bachelor: {
+      grade: { metric: "none", note: "Bangladesh route as published on EHU's own country list: HSC plus its academic transcript and SSC plus its academic transcript. EHU publishes no numeric HSC GPA or CGPA minimum for foreign qualifications — eligibility turns on its own academic recognition decision, the internal readiness exam where the applicant's country requires state examinations, and a competitive score for Business Economics and Informatics.", status: "published" },
+      english: { tests: {}, cefr: "A2", moi: "accepted", note: "A2 or higher, the lowest published Bachelor's floor in this guide. Accepted: a national exam result, an international certificate (TOEFL / IELTS / Cambridge English), a diploma or transcript from a linguistic university, translation faculty or linguistic college, or EHU's internal Advanced Speech Test. No numeric IELTS/TOEFL band is published — EHU converts results onto its own 10-point scale. An applicant below A2 may enrol and must reach A2 by the third semester, except on Public Policy and Political Communication and Business Economics, where English must be confirmed before enrolment.", status: "published" },
+    },
+    master: {
+      grade: { metric: "ratio", min: 0.8, note: "A recognised Bachelor's degree plus a competitive score of at least 8/10, or 80% of the maximum possible score in the applicant's own education system. Score = (final diploma project grade × 0.6) + (average transcript grade × 0.4). This is measured as the applicant's own ratio of their own scale maximum — no Bangladesh CGPA is converted into a percentage.", status: "published" },
+      english: { tests: {}, cefr: "B2", moi: "accepted", note: "B2 or higher: an international certificate (TOEFL / IELTS / Cambridge English), a diploma showing previous study in English, a linguistic diploma or transcript, or EHU's internal Master's English exam. EHU Bachelor's graduates with a final English grade of 8 or higher may use that grade. No numeric IELTS/TOEFL band is published.", status: "published" },
+    },
+    conditions: [
+      "Academic recognition of the previous qualification, completed by EHU itself before the competition proceeds",
+      "Online interview assessing motivation and general cultural and professional competence",
+      "Confirmation of the study period and degree conferred, sent directly by the awarding university to admission@ehu.lt (Master's, Bangladesh route)",
+      "Official translation for any document not issued in English, Russian, Lithuanian, Belarusian or Ukrainian",
+    ],
+    notes: [
+      "No application or registration fee is published — the only payment described is tuition, after a study contract is signed.",
+      "23 August 2027 is the published submission date for the main intake; BA Informatics and MA International Business and Trade Law (LL.M) also run a winter round closing 19 January 2027.",
+      "Most humanities teaching is in Russian. English-taught Bachelor's provision on the 2026 list is limited to Informatics, Visual Design and Game Creation.",
+      "EHU's pages do not mention OMPT at all. Silence is recorded as unverified, never as an exemption.",
+    ],
+    maxGapYears: undefined,
   },
 
   /* Colleges */

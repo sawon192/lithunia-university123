@@ -8,7 +8,7 @@ A source-linked Lithuania university admissions guide **and** a student applicat
 Bangladeshi applicants, built with Next.js 16 (App Router, Turbopack), React 19, TypeScript and
 Tailwind CSS 4.
 
-- **Public site** — 26 researched institution profiles (11 universities + 15 colleges), the
+- **Public site** — 27 researched institution profiles (12 universities + 15 colleges), the
   eight-point admission research table per institution, programme spotlight, shortlist, and a
   multi-step September 2027 application form.
 - **Admin desk** — protected `/admin` area with dashboard counters, student table, filters,
@@ -148,7 +148,7 @@ schemas, and asserts the consent constraint and audit trigger behave correctly.
 
 | Route | Type | Description |
 |---|---|---|
-| `/` | static | Home, directory of 26 institutions |
+| `/` | static | Home, directory of 27 institutions |
 | `/universities/[slug]` | dynamic | Research profile: 8-point table, programmes, Bangladesh lens, sources |
 | `/shortlist` | static | Saved institutions + shareable link generator |
 | `/s/[slug]` | dynamic | Public read-only shared shortlist |
@@ -233,6 +233,36 @@ Explicitly flagged rather than invented: KTU's 2027/28 fee table, its Bangladesh
 list, MRU's 2027–28 tuition, and MRU's Alim / Diploma-in-Engineering exclusions (which MRU states
 positively).
 
+### What was added for EHU
+
+European Humanities University (EHU, `european-humanities-university`) is the 12th
+university and the first institution in the guide whose Bachelor's English floor is
+**A2 rather than B2**. Four things had to be modelled honestly:
+
+- **No application fee exists.** EHU publishes no application or registration fee
+  anywhere — admissions pages, calendar, financial conditions, both institutional
+  rules PDFs. `feeSummary` says "No application fee published" rather than leaving
+  the field blank, which would read as "not researched".
+- **A2 at Bachelor's, B2 at Master's.** The engine's `cefr` type only allowed B2
+  and C1, so it was widened to include A2. Rounding EHU up to B2 would have barred
+  applicants the university admits; silently widening without recording it would
+  have hidden that the lowest published threshold in the guide exists. H4 pins both
+  levels; H5 checks that a low floor still does not act as a waiver.
+- **OMPT is unmentioned, not waived.** Several third-party sites assert EHU
+  "requires no OMPT". No EHU page says that, so the institution uses the shared
+  `silence()` helper — `unconfirmed`, with the standing note that silence is not a
+  formal exemption. H3 guards it.
+- **The Bangladesh route is EHU's own country list**: HSC plus transcript and SSC
+  plus transcript, and at Master's a confirmation of study period and degree sent
+  directly from the awarding university to admission@ehu.lt. That list is a Google
+  Document rather than a page on EHU's domain and is undated — recorded with an
+  `earlier` caveat so the limitation travels with the claim.
+
+Also worth knowing before advising a student: most EHU humanities teaching is in
+**Russian**. English-taught Bachelor provision on the 2026 list is limited to
+Informatics, Visual Design and Game Creation.
+
+---
 ### What was added for KSU
 
 **Kazimieras Simonavičius University (KSU)** — Vilnius, private, slug
@@ -458,7 +488,7 @@ silently fills an OMPT obligation.
 `src/lib/eligibility.ts` (engine), `src/components/eligibility-tool.tsx` (form + report),
 `src/components/ompt-panel.tsx` (profile panel), `src/components/university-directory.tsx`
 (with/without filter + chips), `src/app/globals.css` (`.ompt-*`, `.el-row*`, `.el-gap-*`, `.el-tally`),
-`scripts/eligibility-features.check.ts` (53 acceptance checks), `src/lib/action-plan.ts` (the ordered plan).
+`scripts/eligibility-features.check.ts` (60 acceptance checks), `src/lib/action-plan.ts` (the ordered plan).
 
 ---
 
@@ -689,7 +719,7 @@ npm run start       # serve the production build
 npm run lint        # eslint
 npm run typecheck   # tsc --noEmit
 npm run check:db    # run migrations against embedded Postgres
-npm run test:eligibility  # 53 checks over the OMPT table, open profiles, streams, the action plan and the AI guard rails
+npm run test:eligibility  # 60 checks over the OMPT table, open profiles, streams, the action plan and the AI guard rails
 npm run verify      # typecheck + lint + build
 ```
 
@@ -702,7 +732,7 @@ in local mode, plus real PostgreSQL DDL for the migrations.
 
 | # | Test | Result |
 |---|---|---|
-| 1 | Homepage renders, counters show 26 / 11 / 15 | Pass |
+| 1 | Homepage renders, counters show 27 / 12 / 15 | Pass |
 | 2 | Directory search & filters | Pass (unchanged component) |
 | 3 | KTU profile (dates, fees, OMPT, sources, status panel) | Pass |
 | 4 | MRU profile (Bangladesh table, OMPT, exclusions) | Pass |
@@ -735,7 +765,7 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 | E3 | MOI Accepted alone → 7 institutions | Pass |
 | E4 | Two options selected → union of 11, shared institutions counted once | Pass |
 | E5 | Active-filter indicator + clear-all button appear | Pass — "2 of 3 selected" |
-| E6 | Clear-all restores all 26 institutions | Pass |
+| E6 | Clear-all restores all 27 institutions | Pass |
 | E7 | English filter combines with the city filter | Pass — Vilnius-only subset |
 | E8 | Alternative-certificate result (14) and no IELTS/PTE/TOEFL anywhere in the alternative lists or chips | Pass |
 | E9 | 390 px mobile: single column, no horizontal overflow | Pass |
@@ -745,7 +775,7 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 ### Queued eligibility features — acceptance checks
 
 `npm run test:eligibility` (bundles `scripts/eligibility-features.check.ts` with the project's own
-esbuild, then runs it in Node). **53/53 pass.**
+esbuild, then runs it in Node). **60/60 pass.**
 
 | # | Test | Result |
 |---|---|---|
@@ -762,6 +792,7 @@ esbuild, then runs it in Node). **53/53 pass.**
 | T1–T2 | Every qualification label the form offers is accepted by server validation; the diploma-in-engineering and degree names the user asked for are all present | Pass |
 | P1–P5 | Caveats are split out of the to-do list; no caveat becomes a step; "unlocks" never counts an unverified institution; the promised count matches what the engine actually does; the headline names a real next action | Pass |
 | N1–N4 | A fabricated threshold is rejected; a faithful briefing passes; an unverified institution sold as eligible is rejected; OMPT silence read as a waiver is rejected | Pass |
+| H1–H7 | EHU carries a sourced profile; its absent application fee is stated as absent; its OMPT silence stays unconfirmed; the A2 Bachelor's floor survives with B2 at Master's; a low floor is still not a waiver; its MOI and internal test are recorded; its Bangladesh document route matches its own country list | Pass |
 
 DOM-level checks (needs a headless Chromium, as with E1–E11): the with/without filter, its live
 counts, the card chips, the profile OMPT panel, adding/removing qualification and assessment rows,

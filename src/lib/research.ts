@@ -198,6 +198,17 @@ export const sources = {
   svakoErasmus: { label: "Šiauliai State College mobility guide", url: "https://svako.lt/en/exchange-studies/erasmus-plus/guide-for-incoming-mobility" },
   ilkAdmission: { label: "Loyola College admission", url: "https://www.ilk.lt/en/information-about-admission/" },
   ilkDates: { label: "Loyola College admission dates", url: "https://www.ilk.lt/en/admission-dates/" },
+  ehuAdmissions: { label: "EHU admissions overview", url: "https://en.ehuniversity.lt/admissions/" },
+  ehuCalendar: { label: "EHU admission calendar", url: "https://en.ehuniversity.lt/admissions/admission-calendar/" },
+  ehuBA: { label: "EHU Bachelor's admission", url: "https://en.ehuniversity.lt/admissions/bachelors-admission/" },
+  ehuMA: { label: "EHU Master's admission", url: "https://en.ehuniversity.lt/admissions/masters-admission/" },
+  ehuFees: { label: "EHU tuition fees", url: "https://en.ehuniversity.lt/admissions/finance-conditions/tuition-fees/" },
+  ehuFinance: { label: "EHU financial conditions", url: "https://en.ehuniversity.lt/admissions/finance-conditions/" },
+  ehuApply: { label: "EHU online application portal", url: "https://studijos.liemsis.lt/psc/KIOSK/EMPLOYEE/SA/c/SCC_NUR_TESTER.SCC_NUR_TESTER.GBL" },
+  ehuDocuments: { label: "EHU required documents by country (Bangladesh list)", url: "https://docs.google.com/document/d/1Q4U01yVHJ3llFO5l78X81KUxT1gPYpNkL89RpyjRdd8/export?format=html" },
+  ehuBAPdf: { label: "EHU institutional admission rules, first cycle 2026/27 (PDF)", url: "https://en.ehuniversity.lt/wp-content/uploads/2026/06/1-41_en_pravila-priema-va_2026-2027.pdf" },
+  ehuMAPdf: { label: "EHU institutional admission rules, second cycle 2026/27 (PDF)", url: "https://en.ehuniversity.lt/wp-content/uploads/2026/06/1-41_pravila-priema-ma_2026_2027_eng.pdf" },
+  ehuGrants: { label: "EHU grants and portfolio competition", url: "https://en.ehuniversity.lt/academics/grants-and-portfolio/" },
   ilkFees: { label: "Loyola College study costs", url: "https://www.ilk.lt/en/yearly-study-costs/" },
   ilkHospitality: { label: "Loyola College Hospitality Management", url: "https://www.ilk.lt/en/hospitality-management/" },
   ilkApply: { label: "Loyola College how to apply", url: "https://www.ilk.lt/en/admission-procedure/" },
@@ -1351,6 +1362,206 @@ export const universities: University[] = [
       ],
     },
     officialLinks: ["ksuAdmission2027", "ksuApply", "ksuCatalogue", "ksuBA", "ksuAviation"],
+  },
+  {
+    slug: "european-humanities-university",
+    name: "European Humanities University",
+    abbreviation: "EHU",
+    city: "Vilnius",
+    accent: "#4a6b5a",
+    initial: "EH",
+    area: "Humanities · Social sciences · Design · Informatics",
+    status: "dates",
+    verifiedOn: "17 November 2026",
+    description:
+      "A private, internationally funded humanities university in central Vilnius, teaching in English, Russian and Belarusian. Two distinguishing facts for a Bangladeshi applicant: the Bachelor's English requirement is published at A2 rather than B2, and no application fee is published at all.",
+    feeSummary: "No application fee published",
+    deadlineSummary: "23 August 2027",
+    facts: {
+      fee: [
+        fact(
+          "No application or registration fee is published anywhere in EHU's admission pages, admission calendar, financial-conditions page or its institutional admission rules PDFs. The only payment the university describes is tuition, made after a study contract is signed. Unlike almost every other institution in this guide there is no charge to apply.",
+          ["ehuAdmissions", "ehuBA", "ehuMA", "ehuFinance", "ehuBAPdf", "ehuMAPdf"]
+        ),
+        fact(
+          "Tuition is billed per semester. First-semester payment falls due before classes begin; the 2026 intake had until 5 October 2026. EHU publishes that a deferral of up to one month, or an instalment plan with an initial payment of 50% of the semester fee, may be granted on written request after enrolment.",
+          ["ehuFinance"]
+        ),
+        pending(
+          "any 2027/28 application fee. The 2026/27 rules and the current admissions pages publish none; if EHU introduces one for the next cycle it would appear on the financial-conditions page first.",
+          ["ehuFinance"]
+        ),
+      ],
+      opening: [
+        fact(
+          "Applications for the main 2026/27 intake are submitted through EHU's online portal, which the admissions page opens from 23 November 2026. A separate winter round runs from 23 November 2026 to 19 January 2027 for two English-taught programmes only — BA Informatics and MA International Business and Trade Law (LL.M).",
+          ["ehuAdmissions", "ehuCalendar", "ehuApply"]
+        ),
+        fact(
+          "EHU runs admission in two cycles with their own calendars: the main autumn cycle and the winter (spring-semester) cycle. The winter calendar fixes document acceptance at 19 January 2027, online interviews on 21-22 January 2027, the Admissions Committee recommendation on 26 January 2027 and contract signing on 28-29 January 2027.",
+          ["ehuCalendar"]
+        ),
+      ],
+      deadline: [
+        fact(
+          "23 August 2027 is the published submission date for the online application on the main intake, stated on EHU's admissions landing page. Per-programme stages can differ, and EHU advises checking the Bachelor's and Master's sections rather than relying on the single date.",
+          ["ehuAdmissions"]
+        ),
+        fact(
+          "19 January 2027 is the separate winter-round deadline, and it applies only to BA Informatics and MA International Business and Trade Law (LL.M). A Bangladeshi applicant targeting those two programmes should treat January, not August, as the real deadline.",
+          ["ehuCalendar"]
+        ),
+        pending(
+          "a Bangladesh-specific deadline or an earlier document cut-off. EHU publishes one calendar for all applicants and its country document list sets requirements but no dates, so no separate Bangladesh date could be read.",
+          ["ehuDocuments"]
+        ),
+      ],
+      academic: [
+        fact(
+          "Bangladesh secondary education route, published on EHU's own country list: Higher Secondary Certificate plus its Academic Transcript, and Secondary School Certificate plus its Academic Transcript — four documents in total. The HSC is the named entry award.",
+          ["ehuDocuments"]
+        ),
+        fact(
+          "Bangladesh higher education route for Master's entry: the Bachelor diploma, the Bachelor diploma supplement or academic transcript, and a confirmation of the study period and the degree conferred, sent directly by the university to admission@ehu.lt. The direct-sent confirmation is a requirement, not a courtesy copy.",
+          ["ehuDocuments"]
+        ),
+        fact(
+          "Education obtained outside Lithuania must go through EHU's own academic recognition procedure; the university states that without a positive recognition decision further participation in the admission competition is impossible. For foreign applicants EHU performs this assessment itself, free of charge, after the applicant ticks the consent box in the application form. It may take up to one month and is completed no later than three days before the interview.",
+          ["ehuMA", "ehuMAPdf", "ehuBAPdf"]
+        ),
+        fact(
+          "Master's applicants are ranked on a competitive score: (FR × 0.6) + (AG × 0.4), where FR is the final diploma research/project grade and AG the average grade on the diploma transcript. The published passing score is at least 8 out of 10, or 80% of the maximum possible score in the applicant's own education system. EHU converts onto its own 10-point scale; no Bangladesh CGPA-to-percentage conversion is applied by this guide.",
+          ["ehuMA"]
+        ),
+        fact(
+          "BA Business Economics and BA Informatics admit without an entrance exam, on a competitive score of KB = (0.25 × Mathematics) + (0.25 × English) + (0.25 × GPA) + (0.25 × interview). An applicant relying only on school-certificate grades instead of national exam results has a reduction coefficient applied: 0.9 for Business Economics, 0.8 for Informatics.",
+          ["ehuBA"]
+        ),
+        fact(
+          "Where the applicant's country requires state examinations for higher-education entry, EHU requires the certificates. An applicant without them sits EHU's internal Readiness for Higher Education exam — 100 questions across astronomy, biology, geography, history, art history, literature, social studies, physics and chemistry, two hours, online.",
+          ["ehuBA", "ehuBAPdf"]
+        ),
+        pending(
+          "how a Bangladesh Diploma-in-Engineering is treated at entry, and whether it can replace the HSC. EHU's country list names only HSC and SSC for Bangladesh and its admission rules describe secondary and higher education without addressing a four-year vocational diploma.",
+          ["ehuDocuments", "ehuBAPdf"]
+        ),
+      ],
+      english: [
+        fact(
+          "Bachelor's applicants must confirm English at A2 or higher — far below the B2 most institutions in this guide require. EHU accepts a national exam result, an international certificate (TOEFL, IELTS, Cambridge English), a diploma or transcript from a linguistic university, translation faculty or linguistic college, or its own internal Advanced Speech Test (URT).",
+          ["ehuBA"]
+        ),
+        fact(
+          "An applicant who cannot confirm A2 may still start and must reach A2 before the third semester, through a 12-ECTS English course the university provides. EHU explicitly excludes BA Public Policy and Political Communication and BA Business Economics from this grace period — for those two, confirming English is a mandatory admission requirement.",
+          ["ehuBA"]
+        ),
+        fact(
+          "Master's applicants must confirm English at B2 or higher, by international certificate, by a diploma showing previous study in English, by a linguistic diploma or transcript, or by EHU's internal Master's English exam (written test 100 minutes plus a 7-10 minute oral interview, both online). EHU Bachelor's graduates with a final English grade of 8 or higher may use that grade instead.",
+          ["ehuMA"]
+        ),
+        fact(
+          "The internal Bachelor's exam is the Advanced Speech Test (URT): a 60-minute written test plus a 7-10 minute oral interview with an examiner, taken online, and applicants may attempt it twice — once during Open Days and once in the main exam session.",
+          ["ehuBA"]
+        ),
+      ],
+      tuition: [
+        fact(
+          "Bachelor's full-time, per semester for the 2026 intake, payable by non-Belarusian citizens: Business Economics €1,800; Informatics €1,850; Law €1,950; Media and Communication €1,950; Visual Design €1,950; Game Creation €2,050; European Heritage and Creative Tourism €1,820; Theater Art and Acting €2,180.",
+          ["ehuFees"]
+        ),
+        fact(
+          "Bachelor's part-time (low-residence) is materially cheaper per semester: Law €1,560; Media and Communication €1,560; Visual Design €1,560; Informatics €1,300; European Heritage and Creative Tourism €1,450.",
+          ["ehuFees"]
+        ),
+        fact(
+          "Master's, per semester for non-Belarusian citizens: MBA €3,750; International Business and Trade Law LL.M. €2,120; International Law and Security Studies €2,120; Public Policy and Political Communication €2,120; Gender Studies €2,120; Cultural Heritage Development €2,120; Conceptual Design and Contemporary Art €2,240.",
+          ["ehuFees"]
+        ),
+        fact(
+          "A portfolio-competition grant system can waive 100% or 50% of tuition, assessed every semester, and is open to students of all programmes and formats except those at branch campuses. Students may enter only after signing the contract and paying the first semester, and a first-semester payment is never lost if a grant is later won — it is refunded or held against future semesters.",
+          ["ehuGrants", "ehuBA", "ehuMA"]
+        ),
+        earlier(
+          "The published tuition table is labelled for 2026 enrolment. It is the current published rate but is not a 2027/28 schedule; EHU has not yet posted next year's figures.",
+          ["ehuFees"]
+        ),
+      ],
+      programmes: [
+        fact(
+          "EHU states that for 2027/28 it opens 9 Bachelor's programmes (full-time and part-time), 6 Master's programmes in a blended format, and 1 PhD in Philosophy. The published 2026 Bachelor's list runs: Business Economics, Law, Media and Communication, Informatics (Russian and English streams), Game Creation, Visual Design (Russian and English streams), European Heritage and Creative Tourism, Theater Art and Acting, and Politics and International Relations.",
+          ["ehuAdmissions", "ehuBA"]
+        ),
+        fact(
+          "English-taught provision is narrower than the overall catalogue. On the 2026 list only Informatics, Visual Design and Game Creation are taught in English at Bachelor level alongside Russian-language streams; most humanities programmes run in Russian. A Bangladeshi applicant who needs an English-taught degree should confirm the language of the exact programme before applying.",
+          ["ehuBA"]
+        ),
+        fact(
+          "Master's programmes: MBA, Conceptual Design and Contemporary Art (English), Public Policy and Political Communication, Cultural Heritage Development, Gender Studies (English), International Business and Trade Law LL.M. (English), International Law and Security Studies (English). Master's study is delivered in a continuous session-based blended format with final assessment on campus.",
+          ["ehuMA", "ehuMAPdf"]
+        ),
+        earlier(
+          "The Politics and International Relations programme page states there are no admissions in 2026 for that programme, with a 1 October 2027 start. It appears in the catalogue but is not open on the 2026 cycle — do not treat it as available without confirming.",
+          ["ehuBA"]
+        ),
+      ],
+      ompt: [
+        pending(
+          "any OMPT requirement, version or passing score. EHU's admission pages, its institutional admission rules PDFs and its country document list for Bangladesh make no mention of OMPT or of any mathematics placement test. This is recorded as unconfirmed, not as an exemption — several third-party sites describe EHU as requiring no OMPT, but no EHU page found says so, so that claim is not published here.",
+          ["ehuBA", "ehuMA", "ehuBAPdf", "ehuMAPdf", "ehuDocuments"]
+        ),
+        fact(
+          "EHU does publish an internal mathematics-adjacent route only in the sense that BA Business Economics and BA Informatics score Mathematics as one quarter of the competitive score. That is a scoring component, not a placement test and not an OMPT equivalent.",
+          ["ehuBA"]
+        ),
+      ],
+    },
+    featuredProgrammes: [
+      { name: "Informatics (English-taught)", level: "Bachelor", duration: "4 years", language: "English", intake: "Autumn", tuition: "€1,850 / semester", source: "ehuFees" },
+      { name: "Visual Design (English-taught)", level: "Bachelor", duration: "4 years", language: "English", intake: "Autumn", tuition: "€1,950 / semester", source: "ehuFees" },
+      { name: "Game Creation", level: "Bachelor", duration: "4 years", language: "English, Russian", intake: "Autumn", tuition: "€2,050 / semester", source: "ehuFees" },
+      { name: "International Business and Trade Law (LL.M.)", level: "Master", duration: "1.5 years", language: "English", intake: "Autumn, Winter", tuition: "€2,120 / semester", source: "ehuFees" },
+    ],
+    eligibility:
+      "Bachelor's entry for a Bangladeshi applicant is HSC plus transcript and SSC plus transcript, with English confirmed at A2 or above and education recognised by EHU's own academic recognition procedure. There is no application fee and no published OMPT obligation. Master's entry needs a recognised Bachelor's degree, B2 English, a competitive score of at least 8/10, and an online interview.",
+    bestFor: [
+      "Applicants whose English is below the B2 most Lithuanian universities demand",
+      "Students wanting no application fee at all",
+      "Humanities, design, media and social-science profiles",
+      "Applicants who want the university to handle qualification recognition itself",
+    ],
+    importantNotes: [
+      fact(
+        "EHU's A2 English floor is genuinely lower than the B2 standard elsewhere, but it is not a free pass: the two programmes most often chosen by international applicants — Public Policy and Political Communication and Business Economics — are explicitly excluded from the remedial route and require confirmation before enrolment.",
+        ["ehuBA"]
+      ),
+      fact(
+        "Most of EHU's humanities teaching is in Russian, not English. An applicant who does not study Russian should confirm the language of instruction for the specific programme rather than assuming the English-taught stream exists for it.",
+        ["ehuBA"]
+      ),
+      fact(
+        "Documents not issued in English, Russian, Lithuanian, Belarusian or Ukrainian need an official translation bound to a certified copy of the original and attested by the translator. Both the original and the translation go into the application.",
+        ["ehuDocuments"]
+      ),
+      fact(
+        "The Bangladesh Master's route requires a confirmation of the study period and degree conferred sent directly from the awarding university to admission@ehu.lt. An applicant cannot supply this document themselves, so the request should be made early.",
+        ["ehuDocuments"]
+      ),
+      earlier(
+        "The document list cited here is the shared Google Document EHU publishes for country requirements. It is maintained by the university but it is not a page on EHU's own domain, and it is undated; treat it as authoritative but re-check it before submitting.",
+        ["ehuDocuments"]
+      ),
+    ],
+    diplomaCgpa: {
+      diploma: "unconfirmed",
+      diplomaSummary: "No published diploma route",
+      cgpaSummary: "Master's: 8/10 or 80% competitive score",
+      facts: [
+        fact("Bangladesh Bachelor's entry is published as HSC plus its transcript and SSC plus its transcript; the HSC is the named entry award. No numeric HSC GPA minimum is published for foreign qualifications.", ["ehuDocuments"]),
+        fact("Master's entry is ranked, not thresholded on a CGPA alone: the competitive score is 0.6 × final diploma project grade plus 0.4 × average transcript grade, and must reach at least 8/10 or 80% of the applicant's own system maximum.", ["ehuMA"]),
+        pending("how a Bangladesh Diploma-in-Engineering is treated, and whether a four-year vocational diploma can stand in for the HSC. EHU's country list names only HSC and SSC, and its admission rules address secondary and higher education without mentioning vocational diplomas.", ["ehuDocuments", "ehuBAPdf"]),
+      ],
+    },
+    officialLinks: ["ehuAdmissions", "ehuCalendar", "ehuBA", "ehuMA", "ehuFees", "ehuDocuments"],
   },
 ];
 

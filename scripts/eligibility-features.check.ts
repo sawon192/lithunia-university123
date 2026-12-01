@@ -36,11 +36,11 @@ const without = institutions.filter((i) => !requiresOmpt(getOmpt(i.slug)));
 rec("O1. Every institution has an OMPT record", institutions.every((i) => omptBySlug[i.slug] !== undefined),
   `${Object.keys(omptBySlug).length} records / ${institutions.length} institutions`);
 
-rec("O2. With-OMPT set is 5 and Without-OMPT is 21", withOmpt.length === 5 && without.length === 21,
+rec("O2. With-OMPT set is 5 and Without-OMPT is 22", withOmpt.length === 5 && without.length === 22,
   `with=${withOmpt.length} without=${without.length} → ${withOmpt.map((i) => i.abbreviation).join(", ")}`);
 
 const silent = institutions.filter((i) => getOmpt(i.slug).status === "unconfirmed");
-rec("O3. Silence is 'unconfirmed', never 'none'", silent.length === 20 && !Object.values(omptBySlug).some((p) => (p.status as string) === "none"),
+rec("O3. Silence is 'unconfirmed', never 'none'", silent.length === 21 && !Object.values(omptBySlug).some((p) => (p.status as string) === "none"),
   `${silent.length} unconfirmed, 0 silently exempt`);
 
 const published = Object.entries(omptBySlug).filter(([, p]) => p.minimumPercent !== undefined);
@@ -289,7 +289,7 @@ rec("P2. No caveat leaks into the ordered steps",
 // cannot deliver — this is the regression guard for that exact mistake.
 const verifiedOnly = strongPlan.steps.reduce((sum, step) => sum + step.unlocks, 0);
 rec("P3. 'Unlocks' never counts an unverified institution",
-  strongRows.filter((r) => r.verdict === "unverified").length === 20 &&
+  strongRows.filter((r) => r.verdict === "unverified").length === 21 &&
   strongPlan.steps.every((step) =>
     step.institutions.every((slug) =>
       step.unlocks === 0 || strongRows.find((r) => r.institution.slug === slug)?.verdict === "conditional")),
@@ -355,6 +355,50 @@ rec("N4. OMPT silence is never reported as a waiver",
     factSheet,
   ).ok,
   "silence read as an exemption is caught");
+
+/* ── 7. EHU: the A2 floor, the empty fee, the OMPT silence ─────────── */
+
+const ehuRows = assessProfile(strongProfile);
+const ehuRow = ehuRows.find((r) => r.institution.slug === "european-humanities-university")!;
+const ehu = getInstitution("european-humanities-university")!;
+
+rec("H1. EHU is in the dataset with a sourced profile",
+  ehu !== undefined && ehu.category === "university" && ehu.officialLinks.length >= 5 &&
+  Object.values(ehu.facts).every((section) => section.length > 0),
+  `${institutions.length} institutions · EHU has ${Object.values(ehu.facts).flat().length} facts across 8 sections`);
+
+rec("H2. EHU publishes no application fee, and the guide says so rather than guessing",
+  /no application or registration fee is published/i.test(ehu.facts.fee[0].text) &&
+  ehu.feeSummary === "No application fee published",
+  ehu.feeSummary);
+
+rec("H3. EHU OMPT silence is recorded as unverified, never as an exemption",
+  getOmpt("european-humanities-university").status === "unconfirmed" &&
+  // The note must affirm that silence is NOT an exemption. Matching on the
+  // absence of words is unreliable here: the enforced wording itself contains
+  // "not a formal exemption", which a naive negative lookahead flags.
+  /silence is not a formal exemption/i.test(getOmpt("european-humanities-university").note) &&
+  ehuRow.omptCheck === "unknown",
+  "silence stays unconfirmed; third-party \"no OMPT\" claims are not published");
+
+rec("H4. The A2 Bachelor's floor is preserved and beats the usual B2",
+  entryRules["european-humanities-university"].bachelor.english.cefr === "A2" &&
+  entryRules["european-humanities-university"].master.english.cefr === "B2",
+  "Bachelor A2 / Master B2, exactly as published");
+
+rec("H5. A2 is not silently treated as a pass without evidence",
+  ehuRow.englishCheck === "pending" || ehuRow.englishCheck === "unknown",
+  `strong profile with no English test records english=${ehuRow.englishCheck} — a low floor is still not a waiver`);
+
+const ehuMoi = getEnglishAlternatives("european-humanities-university");
+rec("H6. EHU accepts English-medium study as proof, and runs its own internal exam",
+  ehuMoi.moiAccepted === "accepted" && ehuMoi.internalEnglishTest.available === true,
+  `${ehuMoi.moiAccepted} MOI · internal test: ${ehuMoi.internalEnglishTest.name}`);
+
+rec("H7. EHU's Bangladesh document route matches its own published country list",
+  ehu.diplomaCgpa.facts.some((f) => /HSC plus its transcript and SSC/i.test(f.text)) &&
+  ehu.diplomaCgpa.diploma === "unconfirmed",
+  "HSC + SSC route recorded; diploma route left unconfirmed, not assumed");
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

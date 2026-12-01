@@ -212,6 +212,26 @@ export const englishAlternativesBySlug: Record<string, EnglishAlternatives> = {
     englishRequirementVerifiedAt: ON,
     englishRequirementStatus: "officially_confirmed",
   },
+  "european-humanities-university": {
+    moiAccepted: "accepted",
+    moiConditions:
+      "A diploma showing the previous degree was taught in English is accepted as proof at both levels. At Bachelor level EHU also accepts a diploma or transcript from a linguistic university, translation faculty or linguistic college.",
+    internalEnglishTest: {
+      available: true,
+      name: "EHU internal English exam",
+      format:
+        "Online. Bachelor's: Advanced Speech Test (URT) - 60-minute written test plus a 7-10 minute oral interview, two attempts allowed. Master's: 100-minute written test plus a 7-10 minute oral interview.",
+      minimumLevel: "Bachelor's A2, Master's B2",
+      notes:
+        "Bachelor's applicants who cannot confirm A2 may still enrol and must reach A2 by the third semester through a 12-ECTS course - except on BA Public Policy and Political Communication and BA Business Economics, where confirmation is mandatory before enrolment.",
+    },
+    alternativeEnglishCertificates: ["Cambridge English"],
+    englishRequirementNotes:
+      "EHU's Bachelor's floor is A2, not B2 - the lowest published English threshold in this guide. The university names TOEFL, IELTS and Cambridge English as acceptable international certificates without publishing minimum scores on the admission pages; the institutional rules convert international results onto EHU's own 10-point scale, so the score demanded is not stated as an IELTS or TOEFL number. Master's level requires B2.",
+    englishRequirementSource: "ehuBA",
+    englishRequirementVerifiedAt: "2026-11-17",
+    englishRequirementStatus: "officially_confirmed",
+  },
   "kazimieras-simonavicius-university": {
     moiAccepted: "conditional",
     moiConditions:
