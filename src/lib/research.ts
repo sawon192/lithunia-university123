@@ -3,7 +3,16 @@ import { englishAlternativesBySlug } from "./english-alternatives";
 import { omptSummary } from "./ompt";
 import type { EnglishAlternatives } from "./english-alternatives";
 
-export const VERIFIED_ON = "5 November 2026";
+/**
+ * "Last researched" shown across the site.
+ *
+ * Kept as the editorial baseline for the guide as a whole, but three
+ * institutions have since been re-checked against their own sources, so the
+ * newest date in the dataset is the honest headline. Both are exported: pages
+ * that make a per-institution claim should use the institution's own
+ * `verifiedOn`, and the site-wide label uses `LAST_RESEARCHED_ON`.
+ */
+export const VERIFIED_ON = "17 November 2026";
 
 /** Folder the editorial guide was based on. Used for the "poster" audit notes only. */
 export const POSTER_BASED = true;

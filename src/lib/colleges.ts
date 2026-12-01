@@ -389,6 +389,7 @@ export const colleges: CollegeProfile[] = [
   },
   {
     slug: "lithuanian-engineering-college", name: "Lietuvos inžinerijos kolegija / Lithuanian Engineering College (LIK)", abbreviation: "LIK", city: "Vilnius", accent: "#3d6b7a", initial: "LI", area: "Engineering · Technology · Environment", category: "college", status: "dates",
+    verifiedOn: "16 November 2026",
     description: "Lithuania's engineering-focused state college: fourteen professional bachelor programmes across aeronautical, civil, electrical, mechanical, transport and environmental engineering, with a published 7.5/10 entry score and the British Council EnglishScore accepted at 400.",
     feeSummary: "€100", deadlineSummary: "15 April 2027",
     facts: {

@@ -515,6 +515,29 @@ has no form of its own.
 
 ---
 
+### Content refresh (17 November 2026)
+
+The site-wide "last researched" date had drifted. It is now `VERIFIED_ON` in
+`src/lib/research.ts` (17 November 2026), and every page imports it rather than
+repeating a literal — `/eligibility` had its own hardcoded copy, which is how it
+went stale while the rest of the site moved on.
+
+Two claims on the homepage were also wrong and are fixed:
+
+- **"OMPT is confirmed at only three universities"** — the OMPT table has five
+  institutions with a published obligation (VU and VMU per programme; VILNIUS
+  TECH, KTU and MRU as a requirement). The card now states the real count and
+  keeps the rule that silence is never an exemption.
+- **The "NEW IN THIS EDITION" block** still announced KTU and MRU, which have
+  been in the guide for several editions. It now announces what actually
+  changed: the ordered action plan, the stream/discipline taxonomy, and the
+  EnglishScore acceptance map including Vilnius University's refusal.
+
+Per-institution dates are recorded where a profile was re-checked after the
+baseline: VMU and KTU 15 November, LIK 16 November, KSU 17 November. The
+institution's own `verifiedOn` wins wherever a per-institution claim is made.
+
+---
 ### The action plan and the AI briefing
 
 The engine answers "is this institution a yes?" correctly but unhelpfully: with a
