@@ -12,7 +12,7 @@ import { checkOmptResult, exemptProgrammeFor, getOmpt, omptBySlug, omptSummary, 
 import { derivedGapYears, disciplineOf, effectiveGapYears, latestPassingYear, ratioCandidate, streamDiscipline, streamLabel, streamOptions } from "../src/lib/student-profile.ts";
 import { QUALIFICATIONS, parseApplication } from "../src/lib/validation.ts";
 import { getEnglishAlternatives } from "../src/lib/english-alternatives.ts";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { getInstitution, institutionPhotos, institutions } from "../src/lib/research.ts";
 import { buildActionPlan, classifyRequirement, planHeadline } from "../src/lib/action-plan.ts";
 import { verifyNarrative } from "../src/lib/ai-narrative.ts";
@@ -554,6 +554,31 @@ rec("K15. Every photograph referenced actually exists on disk",
   // A typo'd path renders an empty box in production; catch it in the checks.
   brokenImages.length === 0,
   brokenImages.length ? `missing files: ${brokenImages.join(", ")}` : "all image files present under public/images/institutions");
+
+
+// ── Card layout guards ────────────────────────────────────────────────────
+// The directory card went through a redesign because it printed the same OMPT
+// fact twice and stacked five bordered badges down the left edge. These checks
+// read the component source directly: JSX structure is not otherwise covered by
+// the eligibility suite, and a well-meaning refactor could quietly bring back
+// either problem.
+const cardSource = readFileSync("src/components/university-directory.tsx", "utf8");
+
+const omptPrintedOnce =
+  !cardSource.includes("className=\"card-ompt\"") && !cardSource.includes("ompt-chip");
+rec("K16. The card states the OMPT position exactly once",
+  omptPrintedOnce,
+  omptPrintedOnce ? "single OMPT line in the card footer" : "a duplicate OMPT chip is being rendered again");
+
+const inlineChips = cardSource.includes("className=\"card-english\"");
+rec("K17. English evidence is a labelled row, not a stack of standalone badges",
+  !inlineChips,
+  inlineChips ? "the old unlabelled chip stack is back" : "English chips sit inside the labelled .card-fit row");
+
+const hasMediaBand = cardSource.includes("university-card-media") && cardSource.includes("university-card-body");
+rec("K18. The card keeps its photo band above the content and never prints the emblem twice",
+  hasMediaBand && !cardSource.includes("\"university-card-top\""),
+  hasMediaBand ? "photo band + body structure intact" : "card structure has drifted from the redesign");
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

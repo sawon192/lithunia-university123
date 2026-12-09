@@ -793,7 +793,7 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 ### Queued eligibility features — acceptance checks
 
 `npm run test:eligibility` (bundles `scripts/eligibility-features.check.ts` with the project's own
-esbuild, then runs it in Node). **83/83 pass.**
+esbuild, then runs it in Node). **86/86 pass.**
 
 ### Campus photographs
 
@@ -817,6 +817,25 @@ Three things follow from that, and K13–K15 guard them:
   cropped, progressive JPEG at quality 80 — about 3.2 MB for all 27. `next/image`
   downsizes per placement, so cards do not download the full file.
 
+### Directory card anatomy
+
+The card is one component (`InstitutionCard`) with four bands, in this order:
+
+1. **photo band** — the campus photograph, with the University/College pill and the
+   save button floating over it (the save button becomes a round glass control so it
+   stays legible on any photo);
+2. **body** — one meta row (city · subject areas · research status), the name, a
+   three-line description, then a two-up fee/deadline panel;
+3. **fit row** — English evidence under an explicit `English` label;
+4. **footer** — the single OMPT line, tinted by status, next to `View research`.
+
+Two rules came out of the redesign and K16–K18 enforce them. The OMPT position is
+stated **once** per card (it used to appear as a chip *and* in the footer, saying the
+same thing in two different styles), and English evidence is a labelled row rather
+than four separately-bordered badges with no heading. An institution with no published
+English alternative shows one plain "No English alternative published" chip instead of
+three absences.
+
 | # | Test | Result |
 |---|---|---|
 | O1–O3 | Every institution has an OMPT record; 5 with / 19 without; silence is `unconfirmed`, never `"none"` | Pass |
@@ -834,6 +853,7 @@ Three things follow from that, and K13–K15 guard them:
 | N1–N4 | A fabricated threshold is rejected; a faithful briefing passes; an unverified institution sold as eligible is rejected; OMPT silence read as a waiver is rejected | Pass |
 | K1–K12 | VU's verified no-OMPT programmes are recorded; its official list's incompleteness is recorded with the counter-example; MA Software Engineering keeps its requirement; a verified programme clears the check; level suffixes don't block matching; VU still requires OMPT generally; unverified programmes are never exempted; the summary says "verified exempt"; an incomplete list is never confused with a published NOT REQUIRED chart; a shared word never grants an exemption; word-form differences still match; no internal field name leaks into student-facing OMPT copy | Pass |
 | K13–K15 | All 27 institutions carry a campus photograph; every photograph has a credit, an https source page and descriptive alt text; every referenced image file exists on disk | Pass |
+| K16–K18 | The directory card states the OMPT position once; English evidence sits in a labelled row rather than an unlabelled badge stack; the photo band + body structure survives and the emblem is not printed twice | Pass |
 | J1–J8 | VMU's five NOT REQUIRED programmes are recorded as exemptions; an exemption is distinct from silence; choosing an exempt programme clears the check; the exemption never leaks to a required programme; an unstated subject keeps the requirement; an unlisted programme is never force-matched; no other institution inherits it; the summary line says programmes differ | Pass |
 | H1–H7 | EHU carries a sourced profile; its absent application fee is stated as absent; its OMPT silence stays unconfirmed; the A2 Bachelor's floor survives with B2 at Master's; a low floor is still not a waiver; its MOI and internal test are recorded; its Bangladesh document route matches its own country list | Pass |
 

@@ -2,7 +2,7 @@
 
 import type { Institution } from "@/lib/research";
 import { collegeCount, institutions, statusLabels, universityCount } from "@/lib/research";
-import { ArrowRight, ArrowUpRight, Calculator, Check, Globe2, MapPin, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Calculator, CalendarClock, Check, Globe2, Languages, MapPin, Search, SlidersHorizontal, Sparkles, Wallet, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -10,69 +10,96 @@ import type { CSSProperties } from "react";
 import { BookmarkButton } from "./bookmark-button";
 import { englishAlternativeLabels, hasEnglishAlternative } from "@/lib/english-alternatives";
 import type { EnglishAlternativeKey } from "@/lib/english-alternatives";
-import { getOmpt, omptChipLabels, requiresOmpt } from "@/lib/ompt";
+import { getOmpt, requiresOmpt } from "@/lib/ompt";
 import type { OmptStatus } from "@/lib/ompt";
 
-export function InstitutionCard({ institution, saved, onSavedChange }: { institution: Institution; saved: boolean; onSavedChange?: (saved: boolean) => void }) {  return (
+export function InstitutionCard({ institution, saved, onSavedChange }: { institution: Institution; saved: boolean; onSavedChange?: (saved: boolean) => void }) {
+  const ompt = getOmpt(institution.slug);
+  const englishChips = englishChipList(institution);
+  return (
     <article className="university-card" style={{ "--card-accent": institution.accent } as CSSProperties}>
-      {institution.photo && (
-        <div className="university-card-photo">
-          <Image
-            src={institution.photo.src}
-            alt={institution.photo.alt}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 380px"
-            className="university-card-photo-img"
-          />
-          <span className="university-card-photo-veil" aria-hidden="true" />
-          <span className="university-card-badge">{institution.category === "college" ? "COLLEGE" : "UNIVERSITY"}</span>
-        </div>
-      )}
-      <div className="university-card-top">
-        <span className="university-emblem" aria-hidden="true"><span>{institution.initial}</span></span>
-        <BookmarkButton slug={institution.slug} initialSaved={saved} onChange={onSavedChange} />
-      </div>
-      <div className="card-identity">{!institution.photo && <span className={`card-type ${institution.category === "college" ? "is-college" : ""}`}>{institution.category === "college" ? "COLLEGE" : "UNIVERSITY"}</span>}<span className="card-location"><MapPin size={13} strokeWidth={2} /> {institution.city}</span><span className="card-area">{institution.area}</span></div>
-      <h3><Link href={`/universities/${institution.slug}`}>{institution.name}</Link></h3>
-      <p className="card-description">{institution.description}</p>
-      <div className={`research-status status-${institution.status}`}><span className="status-light" />{statusLabels[institution.status]}</div>
-      <div className="card-english">
-        {institution.english.moiAccepted === "accepted" && <span className="eng-chip is-accepted">MOI accepted</span>}
-        {institution.english.moiAccepted === "conditional" && <span className="eng-chip is-conditional">MOI conditional</span>}
-        {institution.english.moiAccepted === "not_accepted" && <span className="eng-chip is-no">No MOI waiver</span>}
-        {institution.english.internalEnglishTest.available && <span className="eng-chip is-internal">Own English test</span>}
-        {institution.english.alternativeEnglishCertificates.length > 0 && (
-          <span className="eng-chip is-alternative">{institution.english.alternativeEnglishCertificates.length} alternative certificate{institution.english.alternativeEnglishCertificates.length === 1 ? "" : "s"}</span>
+      <div className={`university-card-media${institution.photo ? "" : " is-plain"}`}>
+        {institution.photo ? (
+          <>
+            <Image
+              src={institution.photo.src}
+              alt={institution.photo.alt}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 420px"
+              className="university-card-photo-img"
+            />
+            <span className="university-card-photo-veil" aria-hidden="true" />
+          </>
+        ) : (
+          <span className="university-card-monogram" aria-hidden="true">{institution.initial}</span>
         )}
-        {institution.english.moiAccepted === "unconfirmed" &&
-          !institution.english.internalEnglishTest.available &&
-          institution.english.alternativeEnglishCertificates.length === 0 && (
-            <span className="eng-chip is-unknown">English alternatives not confirmed</span>
-          )}
+        <span className="university-card-badge">{institution.category === "college" ? "College" : "University"}</span>
+        <span className="university-card-save">
+          <BookmarkButton slug={institution.slug} initialSaved={saved} onChange={onSavedChange} />
+        </span>
       </div>
-      <div className="card-ompt">{omptChip(institution.slug)}</div>
-      <div className="card-metrics">
-        <div><span>APPLICATION FEE</span><strong>{institution.feeSummary}</strong></div>
-        <div><span>BANGLADESH DEADLINE</span><strong>{institution.deadlineSummary}</strong></div>
+
+      <div className="university-card-body">
+        <div className="card-identity">
+          <span className="card-location"><MapPin size={12} strokeWidth={2.4} /> {institution.city}</span>
+          <span className="card-identity-sep" aria-hidden="true" />
+          <span className="card-area">{institution.area}</span>
+          <span className={`research-status status-${institution.status}`}><span className="status-light" />{statusLabels[institution.status]}</span>
+        </div>
+
+        <h3><Link href={`/universities/${institution.slug}`}>{institution.name}</Link></h3>
+        <p className="card-description">{institution.description}</p>
+
+        <div className="card-facts">
+          <div className="card-fact">
+            <span className="card-fact-label"><Wallet size={12} strokeWidth={2.2} /> Application fee</span>
+            <strong>{institution.feeSummary}</strong>
+          </div>
+          <div className="card-fact">
+            <span className="card-fact-label"><CalendarClock size={12} strokeWidth={2.2} /> BD deadline</span>
+            <strong>{institution.deadlineSummary}</strong>
+          </div>
+        </div>
+
+        <div className="card-fit">
+          <span className="card-fit-label"><Languages size={12} strokeWidth={2.2} /> English</span>
+          <div className="card-fit-chips">{englishChips}</div>
+        </div>
       </div>
-      <div className="card-footer"><span><span className="card-footer-dot" />{institution.omptSummary}</span><Link href={`/universities/${institution.slug}`}>View research <ArrowUpRight size={17} /></Link></div>
+
+      <div className={`card-footer card-footer-${ompt.status}`}>
+        <span className="card-footer-summary"><span className="card-footer-dot" />{institution.omptSummary}</span>
+        <Link href={`/universities/${institution.slug}`}>View research <ArrowUpRight size={16} /></Link>
+      </div>
     </article>
   );
 }
 
+/**
+ * The English-evidence line on a card.
+ * An institution that has published none of the three alternatives shows one
+ * plain "not confirmed" chip instead of three absences, so the card never reads
+ * as a list of missing data.
+ */
+function englishChipList(institution: Institution) {
+  const chips: { key: string; label: string; tone: string }[] = [];
+  const { english } = institution;
+  if (english.moiAccepted === "accepted") chips.push({ key: "moi-a", label: "MOI accepted", tone: "is-accepted" });
+  if (english.moiAccepted === "conditional") chips.push({ key: "moi-c", label: "MOI conditional", tone: "is-conditional" });
+  if (english.moiAccepted === "not_accepted") chips.push({ key: "moi-n", label: "No MOI waiver", tone: "is-no" });
+  if (english.internalEnglishTest.available) chips.push({ key: "internal", label: "Own English test", tone: "is-internal" });
+  if (english.alternativeEnglishCertificates.length > 0) {
+    const count = english.alternativeEnglishCertificates.length;
+    chips.push({ key: "alt", label: `${count} alternative certificate${count === 1 ? "" : "s"}`, tone: "is-alternative" });
+  }
+  if (chips.length === 0) {
+    return <span className="eng-chip is-unknown">No English alternative published</span>;
+  }
+  return chips.map((chip) => <span key={chip.key} className={`eng-chip ${chip.tone}`}>{chip.label}</span>);
+}
+
 const STORAGE_KEY = "go-abroad-bd-shortlist";
 const CHANGE_EVENT = "go-abroad-bd-shortlist-updated";
-
-/** OMPT chip for a card — derived from the shared OMPT table, never from prose. */
-function omptChip(slug: string) {
-  const ompt = getOmpt(slug);
-  const score = ompt.minimumPercent !== undefined ? ` · ${ompt.minimumPercent}%+` : "";
-  return (
-    <span className={`ompt-chip ompt-${ompt.status}`} title={ompt.note}>
-      {omptChipLabels[ompt.status]}{requiresOmpt(ompt) ? score : ""}
-    </span>
-  );
-}
 
 function readShortlist(): string[] {
   try {

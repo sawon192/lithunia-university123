@@ -2,6 +2,7 @@ import { SiteHeader } from "@/components/site-shell";
 import { getShortlist } from "@/lib/shortlist-store";
 import { institutions, sources, statusLabels } from "@/lib/research";
 import { ArrowLeft, ArrowUpRight, CalendarDays, Heart, MapPin, Share2, Wallet } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -74,7 +75,13 @@ export default async function SharedShortlistPage({ params }: { params: Promise<
             return (
               <article key={institution.slug} className="shared-row" style={{ borderLeftColor: institution.accent }}>
                 <div className="shared-row-head">
-                  <span className="university-emblem small" aria-hidden="true"><span>{institution.initial}</span></span>
+                  {institution.photo ? (
+                    <span className="shared-row-thumb">
+                      <Image src={institution.photo.src} alt={institution.photo.alt} fill sizes="128px" className="shared-row-thumb-img" />
+                    </span>
+                  ) : (
+                    <span className="shared-row-thumb is-plain" aria-hidden="true">{institution.initial}</span>
+                  )}
                   <div>
                     <h2><Link href={`/universities/${institution.slug}`}>{institution.name}</Link></h2>
                     <p className="shared-meta">

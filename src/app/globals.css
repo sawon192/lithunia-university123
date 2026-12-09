@@ -131,48 +131,60 @@ h2{font-size:clamp(36px,4.1vw,55px);line-height:1.12}
 .directory-result-line{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:22px 0 14px;color:#84939d;font-size:11px}
 .directory-result-line strong{color:#1a3e5c;font-size:12px}
 .university-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.university-card{position:relative;background:#fff;border:1px solid #e0e6e8;border-radius:7px;padding:23px 25px 0;overflow:hidden;min-height:318px;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s,border .2s}
-.university-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--card-accent);opacity:.78;z-index:2}
-.university-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(16,45,68,.09);border-color:#cfdbdc}
-.university-card-photo{position:relative;margin:-23px -25px 18px;height:158px;background:#e8edef;overflow:hidden}
-.university-card-photo-img{object-fit:cover;transition:transform .45s ease}
-.university-card:hover .university-card-photo-img{transform:scale(1.035)}
-.university-card-photo-veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,26,44,.42),rgba(6,26,44,0) 58%);pointer-events:none}
-.university-card-badge{position:absolute;left:25px;bottom:11px;font-size:8px;letter-spacing:.14em;font-weight:700;color:#fff;background:rgba(9,32,52,.62);border:1px solid rgba(255,255,255,.28);border-radius:3px;padding:4px 7px;backdrop-filter:blur(3px)}
-.university-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:17px}
-.university-emblem{width:47px;height:47px;display:grid;place-items:center;background:var(--card-accent);border-radius:5px;color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--card-accent) 12%,white)}
-.university-emblem span{font-family:Georgia,serif;font-size:15px;letter-spacing:-.08em}
-.bookmark-wrap{display:inline-flex;position:relative}
-.bookmark-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #e0e7e9;border-radius:5px;background:#fff;color:#718396;transition:color .2s,background .2s,border .2s}
-.bookmark-button:hover{color:#b28241;border-color:#d9ba83;background:#fcf8ef}
-.bookmark-button.is-saved{color:#ba8144;background:#fbf1e4;border-color:#e5cda7}
-.bookmark-button:disabled{opacity:.6;cursor:wait}
-.bookmark-icon{height:34px;width:34px}
-.bookmark-full{min-height:45px;padding:0 17px;color:#173955;font-size:12px;font-weight:800;border-color:#d7e1e8}
-.bookmark-error{position:absolute;top:calc(100% + 6px);right:0;width:205px;background:#fff1f1;border:1px solid #e9c2c2;color:#9e3434;border-radius:4px;padding:7px 9px;font-size:11px;z-index:4}
-.spin{animation:spin .85s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.card-identity{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#8a9aa3;margin-bottom:9px}
-.card-location{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.075em;text-transform:uppercase;color:#aa7e47}
-.card-area{font-size:10px;color:#8c9aa3;letter-spacing:.01em}
-.university-card h3{font-family:Georgia,serif;color:#163653;font-size:25px;line-height:1.17;font-weight:400;letter-spacing:-.035em;margin:0 0 8px;max-width:410px}
+.university-card{position:relative;background:#fff;border:1px solid #e1e7ea;border-radius:12px;padding:0;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .25s ease,transform .25s ease,border-color .25s ease}
+.university-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(16,45,68,.10);border-color:#cdd9dd}
+
+/* ── media ─────────────────────────────────────────────────────────────── */
+.university-card-media{position:relative;height:184px;background:#e8edef;overflow:hidden;flex:none}
+.university-card-media.is-plain{background:linear-gradient(135deg,color-mix(in srgb,var(--card-accent) 88%,#0b2233),var(--card-accent))}
+.university-card-photo-img{object-fit:cover;transition:transform .5s ease}
+.university-card:hover .university-card-photo-img{transform:scale(1.04)}
+.university-card-photo-veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,26,44,.5),rgba(6,26,44,.06) 46%,rgba(6,26,44,.24));pointer-events:none}
+.university-card-monogram{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.92);font-family:Georgia,serif;font-size:34px;letter-spacing:-.05em}
+.university-card-badge{position:absolute;left:14px;top:14px;z-index:2;font-size:8.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:800;color:#fff;background:rgba(8,28,46,.52);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:5px 10px;backdrop-filter:blur(6px)}
+.university-card-save{position:absolute;right:14px;top:14px;z-index:2}
+.university-card-save .bookmark-button{background:rgba(8,28,46,.42);border-color:rgba(255,255,255,.34);color:#fff;backdrop-filter:blur(6px);border-radius:999px}
+.university-card-save .bookmark-icon{height:31px;width:31px}
+.university-card-save .bookmark-button:hover{background:rgba(8,28,46,.72);border-color:rgba(255,255,255,.6);color:#f4d7a4}
+.university-card-save .bookmark-button.is-saved{background:#f6e3c4;border-color:#f6e3c4;color:#8a5a1d}
+.university-card-save .bookmark-error{top:calc(100% + 8px);right:0}
+
+/* ── body ──────────────────────────────────────────────────────────────── */
+.university-card-body{display:flex;flex-direction:column;flex:1;padding:20px 22px 18px}
+
+.card-identity{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.card-location{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#a3763d}
+.card-identity-sep{width:1px;height:11px;background:#dfe5e8}
+.card-area{font-size:10.5px;color:#8d9aa3;letter-spacing:.01em}
+.research-status{width:max-content;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 9px;font-size:9.5px;font-weight:800;letter-spacing:.04em;margin-left:auto}
+.research-status .status-light{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 16%,transparent)}
+
+.university-card h3{font-family:Georgia,serif;color:#15344f;font-size:24px;line-height:1.16;font-weight:400;letter-spacing:-.033em;margin:0 0 9px;text-wrap:balance}
+.university-card h3 a{transition:color .2s}
 .university-card h3 a:hover{color:#a87838}
-.card-description{color:#718191;line-height:1.55;font-size:11.5px;margin:0 0 14px;min-height:37px;max-width:490px}
-.research-status,.detail-status{width:max-content;display:inline-flex;align-items:center;gap:7px;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:700}
-.research-status{margin-bottom:16px}
-.status-light{width:5px;height:5px;border-radius:50%;background:currentColor}
-.status-dates{background:#e9f5ed;color:#3d845c}
-.status-partial{background:#fbf1df;color:#aa7b30}
-.status-waiting{background:#f0f1f1;color:#697e8a}
-.card-metrics{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #edf0f0;padding:14px 0 13px;margin-top:auto}
-.card-metrics>div:nth-child(2){border-left:1px solid #edf0f0;padding-left:23px}
-.card-metrics span,.card-metrics strong{display:block}
-.card-metrics span{color:#9ba8b0;font-size:8.5px;letter-spacing:.125em;font-weight:800;margin-bottom:5px}
-.card-metrics strong{color:#163b58;font-size:13px;letter-spacing:-.01em}
-.card-footer{display:flex;justify-content:space-between;align-items:center;margin:0 -25px;padding:12px 25px;background:#f9fbfa;gap:15px;border-top:1px solid #edf0f0}
-.card-footer>span{display:inline-flex;align-items:center;gap:7px;color:#708593;font-size:10px}
-.card-footer-dot{width:6px;height:6px;border-radius:50%;background:var(--card-accent)}
-.card-footer a{display:inline-flex;align-items:center;gap:5px;color:#16446a;font-size:11px;font-weight:800;white-space:nowrap}
-.card-footer a:hover{color:#b6833e}
+.card-description{color:#728695;line-height:1.62;font-size:12px;margin:0 0 16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.card-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.card-fact{background:#f8fafb;border:1px solid #eef2f4;border-radius:8px;padding:10px 12px 11px}
+.card-fact-label{display:flex;align-items:center;gap:5px;color:#9aa8b1;font-size:8.5px;letter-spacing:.11em;font-weight:800;text-transform:uppercase;margin-bottom:5px}
+.card-fact-label svg{color:#b48a4d}
+.card-fact strong{display:block;color:#163b58;font-size:13px;letter-spacing:-.012em;line-height:1.35}
+
+.card-fit{display:flex;align-items:flex-start;gap:9px;margin-top:11px;padding-top:11px;border-top:1px dashed #edf1f3}
+.card-fit-label{display:inline-flex;align-items:center;gap:5px;flex:none;color:#9aa8b1;font-size:8.5px;letter-spacing:.11em;font-weight:800;text-transform:uppercase;padding-top:3px}
+.card-fit-label svg{color:#6f93ae}
+.card-fit-chips{display:flex;flex-wrap:wrap;gap:5px}
+
+/* ── footer ────────────────────────────────────────────────────────────── */
+.card-footer{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 22px;background:#fafcfc;border-top:1px solid #edf1f3}
+.card-footer-summary{display:inline-flex;align-items:center;gap:8px;color:#6b8092;font-size:10.5px;line-height:1.4;min-width:0}
+.card-footer-dot{flex:none;width:7px;height:7px;border-radius:50%;background:#9fb0bb;box-shadow:0 0 0 3px color-mix(in srgb,#9fb0bb 20%,transparent)}
+.card-footer-required .card-footer-dot{background:#b9604c;box-shadow:0 0 0 3px rgba(185,96,76,.17)}
+.card-footer-programme .card-footer-dot{background:#c08c31;box-shadow:0 0 0 3px rgba(192,140,49,.17)}
+.card-footer-unconfirmed .card-footer-dot{background:#9fb0bb}
+.card-footer-not-applicable .card-footer-dot{background:#a9a298}
+.card-footer a{display:inline-flex;align-items:center;gap:5px;color:#16446a;font-size:11px;font-weight:800;white-space:nowrap;flex:none;transition:color .2s,gap .2s}
+.card-footer a:hover{color:#b6833e;gap:8px}
 .directory-empty{text-align:center;background:#fff;border:1px dashed #cfd9df;padding:48px 20px 55px;border-radius:7px}
 .empty-symbol{color:#d5a85a;font-size:30px;margin-bottom:4px}.directory-empty h3{font-family:Georgia,serif;font-size:27px;font-weight:400;color:#1a3c5a;margin:0 0 8px}.directory-empty p{font-size:12px;color:#758695;margin:0 auto 20px;max-width:390px;line-height:1.7}
 
@@ -393,7 +405,7 @@ h2{font-size:clamp(36px,4.1vw,55px);line-height:1.12}
 /* Responsive */
 @media(max-width:1120px){.desktop-nav{gap:20px}.header-inner{gap:18px}.brand{min-width:228px}.brand-copy strong{font-size:15px}.welcome-section{gap:50px}.footer-top{gap:20px}.hero-copy{padding-right:32px}.hero h1{font-size:clamp(57px,6.2vw,80px)}.colleges-layout{grid-template-columns:1fr 280px}.detail-layout{gap:30px;grid-template-columns:215px minmax(0,1fr)}}
 @media(max-width:880px){.desktop-nav{display:none}.mobile-menu{display:block}.hero-layout{grid-template-columns:1fr;min-height:0;padding-top:26px;padding-bottom:30px}.hero-copy{padding:35px 8px 34px}.hero h1{font-size:clamp(55px,8vw,78px)}.hero-buttons{margin-bottom:28px}.hero-visual{min-height:430px;margin-left:0;border-radius:120px 5px 5px 5px}.hero-float{left:18px;bottom:72px}.stats-inner{flex-wrap:wrap;padding-top:22px;padding-bottom:22px;justify-content:flex-start;gap:15px 24px}.stats-inner>div:not(.stats-last){min-width:120px}.stats-divider{display:none}.welcome-section{grid-template-columns:1fr;gap:25px;padding-top:65px;padding-bottom:65px}.welcome-note{max-width:620px}.pathway-grid{grid-template-columns:1fr 1fr}.pathway-grid .pathway-card:last-child{grid-column:1/-1;min-height:0}.colleges-layout{grid-template-columns:1fr}.colleges-aside{max-width:none}.footer-top{grid-template-columns:1.4fr 1fr;gap:35px}.detail-layout{grid-template-columns:1fr;padding-top:42px}.detail-sidebar{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.sidebar-helper{margin:0;padding:17px;border:1px solid #e5ebee;border-radius:4px}.sidebar-back{grid-column:1/-1;margin:0}.detail-emblem{width:135px;height:135px}.detail-emblem-inner{font-size:36px}}
-@media(max-width:650px){.container{padding-left:20px;padding-right:20px}.utility-bar{height:30px}.utility-inner{justify-content:center}.utility-date{display:none!important}.header-inner{height:70px}.brand{min-width:0;gap:9px}.brand-mark{width:39px;height:39px}.brand-mark svg{width:20px}.brand-copy strong{font-size:12px}.brand-copy small{font-size:6.5px;letter-spacing:.12em}.shortlist-link{padding:8px;height:36px;gap:5px}.shortlist-link>span:not(.shortlist-count){display:none}.shortlist-count{min-width:17px;height:17px}.hero-layout{padding-top:0;padding-bottom:19px}.hero-copy{padding:46px 0 36px}.eyebrow{font-size:9px;letter-spacing:.16em}.hero h1{font-size:clamp(47px,11vw,65px);margin:17px 0}.hero-lead{font-size:14px}.hero-buttons{gap:9px}.button{min-height:44px;padding:0 15px;font-size:11px}.hero-trust{padding-top:17px}.hero-trust small{font-size:9px}.hero-visual{min-height:330px;border-radius:85px 5px 5px 5px}.hero-photo-top{top:19px;right:13px;font-size:7px}.hero-photo-bottom{left:15px;right:14px;bottom:14px}.hero-photo-bottom strong{display:none}.hero-float{left:15px;bottom:56px;min-width:0;padding:9px 12px}.hero-float strong{font-size:12px}.hero-float small{font-size:7px}.stats-inner{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:22px 20px}.stats-inner strong{font-size:26px}.stats-inner>div:not(.stats-last){min-width:0}.stats-inner span:not(.stats-divider){font-size:10px}.stats-last svg{width:18px}.welcome-section{padding-top:55px;padding-bottom:60px}.welcome-left h2,.section-heading-row h2{font-size:37px}.welcome-left>p,.section-heading-row p{font-size:12px}.welcome-note{padding:18px}.universities-section,.pathway-section{padding:59px 0 66px}.section-heading-row{display:block}.section-heading-side{display:none}.directory-tabs button{font-size:11px;padding:12px 12px}.directory-toolbar{flex-wrap:wrap}.directory-search{width:100%;max-width:none;flex:auto}.directory-city{margin-left:0;width:100%}.directory-result-line span:last-child{display:none}.university-grid{grid-template-columns:1fr;gap:13px}.university-card{padding:21px 20px 0;min-height:310px}.university-card-photo{margin:-21px -20px 16px;height:136px}.university-card-badge{left:20px}.detail-banner{height:190px}.detail-banner-credit{right:10px;bottom:9px}.detail-banner-credit a{font-size:8.5px;padding:4px 8px}.card-footer{margin:0 -20px;padding-left:20px;padding-right:20px}.university-card h3{font-size:23px}.pathway-grid{grid-template-columns:1fr}.pathway-grid .pathway-card:last-child{grid-column:auto}.pathway-card{min-height:0;padding:22px}.pathway-heading>p{max-width:none;margin-top:10px}.colleges-section{padding-top:66px;padding-bottom:72px}.colleges-count{display:inline-block;margin-top:17px}.colleges-list{grid-template-columns:1fr}.closing-inner{min-height:0;padding-top:62px;padding-bottom:66px}.closing-inner h2{font-size:39px}.closing-graphic{display:none}.closing-buttons{gap:15px;flex-wrap:wrap}.bottom-caveat{align-items:flex-start}.bottom-caveat svg{flex:none}.footer-top{grid-template-columns:1fr 1fr;gap:28px 20px;padding-top:42px;padding-bottom:38px}.footer-top>div:first-child,.footer-contact{grid-column:1/-1}.footer-bottom{flex-direction:column;align-items:flex-start;gap:7px}.detail-breadcrumb{font-size:9px;padding-top:21px}.detail-hero-main{min-height:0}.detail-hero-copy{padding:42px 0 38px}.detail-hero h1{font-size:clamp(40px,10vw,57px)}.detail-hero-copy>p{font-size:12px}.detail-emblem{display:none}.detail-hero-bottom{flex-wrap:wrap;padding:13px 0;gap:9px 18px}.detail-status{margin-left:0}.detail-subnav .container{gap:22px;min-height:46px}.detail-subnav a{font-size:10px;height:46px}.detail-layout{padding-top:40px;padding-bottom:55px}.detail-sidebar{display:block}.sidebar-helper{margin:14px 0}.sidebar-back{margin:0 0 20px}.detail-intro h2,.detail-section h2{font-size:35px}.detail-legend{gap:10px 17px}.research-table{min-width:580px}.research-table thead th:nth-child(2){width:152px}.research-table tbody td,.research-table tbody th{padding:16px 11px}.table-details .fact-item{font-size:10px}.detail-section{padding-top:50px}.detail-two-col,.official-links,.method-source-list{grid-template-columns:1fr}.detail-next{align-items:flex-start}.detail-next>div>a{font-size:18px}.simple-hero{padding-bottom:45px}.simple-hero .section-kicker{margin-top:30px}.simple-hero h1{font-size:51px}.simple-hero-row p{font-size:12px}.simple-hero-icon{display:none}.shortlist-content{padding-top:36px;padding-bottom:62px}.method-content{padding-top:53px;padding-bottom:70px}.method-intro h2,.method-labels h2,.method-sources h2{font-size:37px}.method-grid{grid-template-columns:1fr}.method-grid article{min-height:0}.method-labels,.method-sources{margin-top:59px}.method-alert{padding:20px}.method-alert>svg{width:18px}.method-source-list a>span:nth-of-type(2){max-width:110px}.method-cta{margin-top:55px}}
+@media(max-width:650px){.shared-row-thumb{width:68px;height:54px}.container{padding-left:20px;padding-right:20px}.utility-bar{height:30px}.utility-inner{justify-content:center}.utility-date{display:none!important}.header-inner{height:70px}.brand{min-width:0;gap:9px}.brand-mark{width:39px;height:39px}.brand-mark svg{width:20px}.brand-copy strong{font-size:12px}.brand-copy small{font-size:6.5px;letter-spacing:.12em}.shortlist-link{padding:8px;height:36px;gap:5px}.shortlist-link>span:not(.shortlist-count){display:none}.shortlist-count{min-width:17px;height:17px}.hero-layout{padding-top:0;padding-bottom:19px}.hero-copy{padding:46px 0 36px}.eyebrow{font-size:9px;letter-spacing:.16em}.hero h1{font-size:clamp(47px,11vw,65px);margin:17px 0}.hero-lead{font-size:14px}.hero-buttons{gap:9px}.button{min-height:44px;padding:0 15px;font-size:11px}.hero-trust{padding-top:17px}.hero-trust small{font-size:9px}.hero-visual{min-height:330px;border-radius:85px 5px 5px 5px}.hero-photo-top{top:19px;right:13px;font-size:7px}.hero-photo-bottom{left:15px;right:14px;bottom:14px}.hero-photo-bottom strong{display:none}.hero-float{left:15px;bottom:56px;min-width:0;padding:9px 12px}.hero-float strong{font-size:12px}.hero-float small{font-size:7px}.stats-inner{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:22px 20px}.stats-inner strong{font-size:26px}.stats-inner>div:not(.stats-last){min-width:0}.stats-inner span:not(.stats-divider){font-size:10px}.stats-last svg{width:18px}.welcome-section{padding-top:55px;padding-bottom:60px}.welcome-left h2,.section-heading-row h2{font-size:37px}.welcome-left>p,.section-heading-row p{font-size:12px}.welcome-note{padding:18px}.universities-section,.pathway-section{padding:59px 0 66px}.section-heading-row{display:block}.section-heading-side{display:none}.directory-tabs button{font-size:11px;padding:12px 12px}.directory-toolbar{flex-wrap:wrap}.directory-search{width:100%;max-width:none;flex:auto}.directory-city{margin-left:0;width:100%}.directory-result-line span:last-child{display:none}.university-grid{grid-template-columns:1fr;gap:13px}.university-card-media{height:164px}.university-card-body{padding:17px 18px 15px}.card-footer{padding:11px 18px}.university-card h3{font-size:21px}.card-facts{gap:8px}.card-fact{padding:9px 10px 10px}.card-fit{flex-direction:column;gap:6px}.card-fit-label{padding-top:0}.detail-banner{height:190px}.detail-banner-credit{right:10px;bottom:9px}.detail-banner-credit a{font-size:8.5px;padding:4px 8px}.card-footer{margin:0 -20px;padding-left:20px;padding-right:20px}.university-card h3{font-size:23px}.pathway-grid{grid-template-columns:1fr}.pathway-grid .pathway-card:last-child{grid-column:auto}.pathway-card{min-height:0;padding:22px}.pathway-heading>p{max-width:none;margin-top:10px}.colleges-section{padding-top:66px;padding-bottom:72px}.colleges-count{display:inline-block;margin-top:17px}.colleges-list{grid-template-columns:1fr}.closing-inner{min-height:0;padding-top:62px;padding-bottom:66px}.closing-inner h2{font-size:39px}.closing-graphic{display:none}.closing-buttons{gap:15px;flex-wrap:wrap}.bottom-caveat{align-items:flex-start}.bottom-caveat svg{flex:none}.footer-top{grid-template-columns:1fr 1fr;gap:28px 20px;padding-top:42px;padding-bottom:38px}.footer-top>div:first-child,.footer-contact{grid-column:1/-1}.footer-bottom{flex-direction:column;align-items:flex-start;gap:7px}.detail-breadcrumb{font-size:9px;padding-top:21px}.detail-hero-main{min-height:0}.detail-hero-copy{padding:42px 0 38px}.detail-hero h1{font-size:clamp(40px,10vw,57px)}.detail-hero-copy>p{font-size:12px}.detail-emblem{display:none}.detail-hero-bottom{flex-wrap:wrap;padding:13px 0;gap:9px 18px}.detail-status{margin-left:0}.detail-subnav .container{gap:22px;min-height:46px}.detail-subnav a{font-size:10px;height:46px}.detail-layout{padding-top:40px;padding-bottom:55px}.detail-sidebar{display:block}.sidebar-helper{margin:14px 0}.sidebar-back{margin:0 0 20px}.detail-intro h2,.detail-section h2{font-size:35px}.detail-legend{gap:10px 17px}.research-table{min-width:580px}.research-table thead th:nth-child(2){width:152px}.research-table tbody td,.research-table tbody th{padding:16px 11px}.table-details .fact-item{font-size:10px}.detail-section{padding-top:50px}.detail-two-col,.official-links,.method-source-list{grid-template-columns:1fr}.detail-next{align-items:flex-start}.detail-next>div>a{font-size:18px}.simple-hero{padding-bottom:45px}.simple-hero .section-kicker{margin-top:30px}.simple-hero h1{font-size:51px}.simple-hero-row p{font-size:12px}.simple-hero-icon{display:none}.shortlist-content{padding-top:36px;padding-bottom:62px}.method-content{padding-top:53px;padding-bottom:70px}.method-intro h2,.method-labels h2,.method-sources h2{font-size:37px}.method-grid{grid-template-columns:1fr}.method-grid article{min-height:0}.method-labels,.method-sources{margin-top:59px}.method-alert{padding:20px}.method-alert>svg{width:18px}.method-source-list a>span:nth-of-type(2){max-width:110px}.method-cta{margin-top:55px}}
 @media(max-width:390px){.brand-copy small{display:none}.brand-copy strong{font-size:11px}.card-area{display:none}.hero h1{font-size:47px}.hero-photo-top{font-size:6px}}
 @media print{.site-header,.utility-bar,.site-footer,.detail-subnav,.detail-sidebar,.detail-next,.detail-hero-actions,.bottom-caveat{display:none!important}.detail-hero{background:#fff;color:#111}.detail-banner{display:none}.detail-hero h1,.detail-hero-copy>p{color:#111}.detail-hero-bottom{color:#111}.detail-layout{display:block;padding-top:20px}.detail-section{page-break-inside:avoid}.research-table-wrap{overflow:visible}.research-table{min-width:0}.fact-sources a{color:#111}}
 
@@ -703,7 +715,10 @@ h2{font-size:clamp(36px,4.1vw,55px);line-height:1.12}
 .shared-badges span{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:#c2d3df;font-weight:700}
 .shared-content{padding-top:40px;padding-bottom:76px;display:flex;flex-direction:column;gap:13px}
 .shared-row{background:#fff;border:1px solid #e5ebee;border-left:3px solid #0d2d50;border-radius:5px;padding:20px 22px}
-.shared-row-head{display:flex;gap:14px;align-items:flex-start}
+.shared-row-head{display:flex;gap:16px;align-items:flex-start}
+.shared-row-thumb{position:relative;flex:none;width:92px;height:68px;border-radius:8px;overflow:hidden;background:#e8edef;display:grid;place-items:center;color:#fff;font-family:Georgia,serif;font-size:20px}
+.shared-row-thumb.is-plain{background:linear-gradient(135deg,#2a5578,#143552)}
+.shared-row-thumb-img{object-fit:cover}
 .university-emblem.small{width:44px;height:44px;font-size:17px}
 .shared-row h2{font-family:Georgia,serif;font-size:22px;font-weight:400;letter-spacing:-.025em;margin:0 0 5px;color:#16374f}
 .shared-row h2 a:hover{color:#a4743b}
@@ -767,14 +782,13 @@ h2{font-size:clamp(36px,4.1vw,55px);line-height:1.12}
 .english-clear{display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid #dfc9a5;border-radius:3px;padding:5px 9px;font-size:10px;font-weight:800;color:#8d6a33}
 .english-clear:hover{background:#fbf6ec;border-color:#d3a454}
 .english-hint{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;color:#a2afb7}
-.card-english{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
-.eng-chip{font-size:8px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:2px;padding:3px 6px;line-height:1.3;white-space:nowrap}
-.eng-chip.is-accepted{background:#eaf4ee;color:#3f7d5b}
-.eng-chip.is-conditional{background:#fbf2e2;color:#9c7430}
-.eng-chip.is-no{background:#f3f1ee;color:#8b8375}
-.eng-chip.is-internal{background:#e9f1f7;color:#4a7397}
-.eng-chip.is-alternative{background:#f2ecf6;color:#76588f}
-.eng-chip.is-unknown{background:#f1f3f4;color:#96a3ab;font-style:italic;text-transform:none;letter-spacing:0;font-weight:700}
+.eng-chip{font-size:9px;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:3.5px 9px;line-height:1.35;white-space:nowrap;border:1px solid transparent}
+.eng-chip.is-accepted{background:#eaf4ee;color:#3a7455;border-color:#d3e8db}
+.eng-chip.is-conditional{background:#fbf3e4;color:#946c2b;border-color:#f1e0c1}
+.eng-chip.is-no{background:#f4f2ef;color:#857d6f;border-color:#e8e3db}
+.eng-chip.is-internal{background:#eaf2f8;color:#446e93;border-color:#d5e6f1}
+.eng-chip.is-alternative{background:#f3edf7;color:#70538a;border-color:#e6daf0}
+.eng-chip.is-unknown{background:#f2f4f5;color:#929fa7;border-color:#e7ecee;font-style:italic;font-weight:600}
 @media(max-width:900px){.english-filter-options{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.english-filter-options{grid-template-columns:1fr}.english-filter{padding:13px 13px 11px}.english-option{padding:10px}}
 
@@ -797,7 +811,6 @@ h2{font-size:clamp(36px,4.1vw,55px);line-height:1.12}
 .ompt-clear{display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid #dfc9a5;border-radius:3px;padding:5px 9px;font-size:10px;font-weight:800;color:#8d6a33;font-family:inherit}
 .ompt-clear:hover{background:#fbf6ec;border-color:#d3a454}
 .ompt-hint{font-size:9.5px;color:#a2afb7}
-.card-ompt{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
 .ompt-chip{font-size:8px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:2px;padding:3px 6px;line-height:1.3;white-space:nowrap}
 .ompt-required{background:#f6e7e3;color:#9c4b39}
 .ompt-programme{background:#fbf2e2;color:#9c7430}
