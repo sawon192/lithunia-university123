@@ -793,7 +793,29 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 ### Queued eligibility features — acceptance checks
 
 `npm run test:eligibility` (bundles `scripts/eligibility-features.check.ts` with the project's own
-esbuild, then runs it in Node). **80/80 pass.**
+esbuild, then runs it in Node). **83/83 pass.**
+
+### Campus photographs
+
+Every institution carries a real photograph of itself, shown on its directory card and
+as a banner on its profile page. Photographs are third-party material, so the path, the
+alt text, the named credit and the source page live together in one table
+(`institutionPhotos` in `src/lib/research.ts`) and `withEnglish()` attaches the matching
+entry to each institution:
+
+```ts
+type InstitutionPhoto = { src: string; alt: string; credit: string; sourceUrl: string };
+```
+
+Three things follow from that, and K13–K15 guard them:
+
+- the card, the profile banner and `/credits` all read the same table, so a picture
+  cannot appear on the site without its credit appearing on the credits page;
+- `photo` is optional in the type so a missing image degrades to the monogram rather
+  than rendering an empty box, but the checks assert that all 27 are present;
+- images are shipped at 1600×900 (or the source's native size when smaller), 16:9
+  cropped, progressive JPEG at quality 80 — about 3.2 MB for all 27. `next/image`
+  downsizes per placement, so cards do not download the full file.
 
 | # | Test | Result |
 |---|---|---|
@@ -811,6 +833,7 @@ esbuild, then runs it in Node). **80/80 pass.**
 | P1–P5 | Caveats are split out of the to-do list; no caveat becomes a step; "unlocks" never counts an unverified institution; the promised count matches what the engine actually does; the headline names a real next action | Pass |
 | N1–N4 | A fabricated threshold is rejected; a faithful briefing passes; an unverified institution sold as eligible is rejected; OMPT silence read as a waiver is rejected | Pass |
 | K1–K12 | VU's verified no-OMPT programmes are recorded; its official list's incompleteness is recorded with the counter-example; MA Software Engineering keeps its requirement; a verified programme clears the check; level suffixes don't block matching; VU still requires OMPT generally; unverified programmes are never exempted; the summary says "verified exempt"; an incomplete list is never confused with a published NOT REQUIRED chart; a shared word never grants an exemption; word-form differences still match; no internal field name leaks into student-facing OMPT copy | Pass |
+| K13–K15 | All 27 institutions carry a campus photograph; every photograph has a credit, an https source page and descriptive alt text; every referenced image file exists on disk | Pass |
 | J1–J8 | VMU's five NOT REQUIRED programmes are recorded as exemptions; an exemption is distinct from silence; choosing an exempt programme clears the check; the exemption never leaks to a required programme; an unstated subject keeps the requirement; an unlisted programme is never force-matched; no other institution inherits it; the summary line says programmes differ | Pass |
 | H1–H7 | EHU carries a sourced profile; its absent application fee is stated as absent; its OMPT silence stays unconfirmed; the A2 Bachelor's floor survives with B2 at Master's; a low floor is still not a waiver; its MOI and internal test are recorded; its Bangladesh document route matches its own country list | Pass |
 

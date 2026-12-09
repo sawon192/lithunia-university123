@@ -12,7 +12,8 @@ import { checkOmptResult, exemptProgrammeFor, getOmpt, omptBySlug, omptSummary, 
 import { derivedGapYears, disciplineOf, effectiveGapYears, latestPassingYear, ratioCandidate, streamDiscipline, streamLabel, streamOptions } from "../src/lib/student-profile.ts";
 import { QUALIFICATIONS, parseApplication } from "../src/lib/validation.ts";
 import { getEnglishAlternatives } from "../src/lib/english-alternatives.ts";
-import { getInstitution, institutions } from "../src/lib/research.ts";
+import { existsSync } from "node:fs";
+import { getInstitution, institutionPhotos, institutions } from "../src/lib/research.ts";
 import { buildActionPlan, classifyRequirement, planHeadline } from "../src/lib/action-plan.ts";
 import { verifyNarrative } from "../src/lib/ai-narrative.ts";
 import type { NarrativeInput } from "../src/lib/ai-narrative.ts";
@@ -531,6 +532,28 @@ function vmOmptIncompleteDiffers(): boolean {
   const vmu = getOmpt("vytautas-magnus-university");
   return vuOmpt.listIncomplete !== undefined && vmu.listIncomplete === undefined;
 }
+
+const missingPhotos = institutions.filter((i) => !i.photo).map((i) => i.slug);
+rec("K13. Every institution in the guide carries a campus photograph",
+  // The user asked for a picture on every card and every profile page. A quiet
+  // `photo?` fallback is fine in code, but shipping a missing picture is not, so
+  // assert the whole dataset rather than trusting the table to stay complete.
+  missingPhotos.length === 0,
+  missingPhotos.length ? `missing: ${missingPhotos.join(", ")}` : `all ${institutions.length} institutions have a photo`);
+
+rec("K14. Every photograph has a credit, a source page and real alt text",
+  Object.values(institutionPhotos).every(
+    (p) => p.credit.trim().length > 1 && /^https:\/\//.test(p.sourceUrl) && p.alt.trim().length > 10,
+  ),
+  "credit, https source and descriptive alt text present on every image");
+
+const brokenImages = Object.entries(institutionPhotos)
+  .filter(([, p]) => !existsSync(`public${p.src}`))
+  .map(([slug]) => slug);
+rec("K15. Every photograph referenced actually exists on disk",
+  // A typo'd path renders an empty box in production; catch it in the checks.
+  brokenImages.length === 0,
+  brokenImages.length ? `missing files: ${brokenImages.join(", ")}` : "all image files present under public/images/institutions");
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

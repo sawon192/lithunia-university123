@@ -3,6 +3,7 @@
 import type { Institution } from "@/lib/research";
 import { collegeCount, institutions, statusLabels, universityCount } from "@/lib/research";
 import { ArrowRight, ArrowUpRight, Calculator, Check, Globe2, MapPin, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
@@ -14,11 +15,24 @@ import type { OmptStatus } from "@/lib/ompt";
 
 export function InstitutionCard({ institution, saved, onSavedChange }: { institution: Institution; saved: boolean; onSavedChange?: (saved: boolean) => void }) {  return (
     <article className="university-card" style={{ "--card-accent": institution.accent } as CSSProperties}>
+      {institution.photo && (
+        <div className="university-card-photo">
+          <Image
+            src={institution.photo.src}
+            alt={institution.photo.alt}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 380px"
+            className="university-card-photo-img"
+          />
+          <span className="university-card-photo-veil" aria-hidden="true" />
+          <span className="university-card-badge">{institution.category === "college" ? "COLLEGE" : "UNIVERSITY"}</span>
+        </div>
+      )}
       <div className="university-card-top">
         <span className="university-emblem" aria-hidden="true"><span>{institution.initial}</span></span>
         <BookmarkButton slug={institution.slug} initialSaved={saved} onChange={onSavedChange} />
       </div>
-      <div className="card-identity"><span className={`card-type ${institution.category === "college" ? "is-college" : ""}`}>{institution.category === "college" ? "COLLEGE" : "UNIVERSITY"}</span><span className="card-location"><MapPin size={13} strokeWidth={2} /> {institution.city}</span><span className="card-area">{institution.area}</span></div>
+      <div className="card-identity">{!institution.photo && <span className={`card-type ${institution.category === "college" ? "is-college" : ""}`}>{institution.category === "college" ? "COLLEGE" : "UNIVERSITY"}</span>}<span className="card-location"><MapPin size={13} strokeWidth={2} /> {institution.city}</span><span className="card-area">{institution.area}</span></div>
       <h3><Link href={`/universities/${institution.slug}`}>{institution.name}</Link></h3>
       <p className="card-description">{institution.description}</p>
       <div className={`research-status status-${institution.status}`}><span className="status-light" />{statusLabels[institution.status]}</div>

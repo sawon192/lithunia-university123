@@ -41,3 +41,7 @@ yarn-error.log*
 
 # eligibility check runner bundle
 scripts/.eligibility-features.tmp.mjs
+
+# Scratch directory for image_search results; only the normalised
+# public/images/institutions/*.jpg files are shipped.
+/image-search/

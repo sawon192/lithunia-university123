@@ -1575,17 +1575,72 @@ export const universities: University[] = [
   },
 ];
 
+/**
+ * A photograph of the institution, plus where it came from.
+ * `credit` and `sourceUrl` are required so an image can never ship onto the
+ * public site without a record of its origin — see /credits.
+ */
+export type InstitutionPhoto = {
+  /** Path under /public. */
+  src: string;
+  /** What the picture actually shows, for the alt text. */
+  alt: string;
+  /** Short named credit, e.g. "Wikimedia Commons". */
+  credit: string;
+  /** The page the picture was taken from. */
+  sourceUrl: string;
+};
+
 export type Institution = University & {
   category: "university" | "college";
+  /** Campus photograph. Optional so a missing image degrades to the monogram. */
+  photo?: InstitutionPhoto;
   /** Verified English Test Alternatives profile (MOI / internal test / alternative certificates). */
   english: EnglishAlternatives;
   /** One-line OMPT summary, derived from the shared OMPT table (src/lib/ompt.ts). */
   omptSummary: string;
 };
 
-function withEnglish<T extends University>(institution: T): T & { english: EnglishAlternatives; omptSummary: string } {
+/**
+ * Campus photographs, one per institution, keyed by the same slug.
+ * Kept in one table beside the OMPT and English tables for the same reason:
+ * the card, the profile banner and /credits all read from this single source,
+ * so a picture can never appear on the site without its credit appearing too.
+ */
+export const institutionPhotos: Record<string, InstitutionPhoto> = {
+  "vilnius-university": { src: "/images/institutions/vilnius-university.jpg", alt: "The Grand Courtyard of Vilnius University, its arcaded galleries and baroque tower", credit: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:The_Grand_Courtyard_of_Vilnius_University.Lithuania.jpg" },
+  "vilnius-tech": { src: "/images/institutions/vilnius-tech.jpg", alt: "Aerial view of the VILNIUS TECH campus among pine forest outside Vilnius", credit: "Wikimedia Commons (via Wikipedia)", sourceUrl: "https://en.wikipedia.org/wiki/Vilnius_Gediminas_Technical_University" },
+  "klaipeda-university": { src: "/images/institutions/klaipeda-university.jpg", alt: "Aerial view of Klaipėda University's red-brick campus", credit: "Dreamstime", sourceUrl: "https://dreamstime.com/photos-images/klaipeda-university.html" },
+  "lithuanian-sports-university": { src: "/images/institutions/lithuanian-sports-university.jpg", alt: "The main building of the Lithuanian Sports University in Kaunas", credit: "teestaai.com", sourceUrl: "https://teestaai.com/universities/lithuania/kaunas/lithuanian-sports-university/" },
+  "ism-university": { src: "/images/institutions/ism-university.jpg", alt: "ISM University's building in central Vilnius, the converted former post office", credit: "Wikimedia Commons (via Wikipedia)", sourceUrl: "https://en.wikipedia.org/wiki/File:ISM_University_Vilnius.jpg" },
+  "vytautas-magnus-university": { src: "/images/institutions/vytautas-magnus-university.jpg", alt: "The main building of Vytautas Magnus University in Kaunas", credit: "Cultural Heritage Online", sourceUrl: "https://culturalheritageonline.com/places/vytautas-magnus-university-main-building/" },
+  "lcc-international-university": { src: "/images/institutions/lcc-international-university.jpg", alt: "The main campus of LCC International University in Klaipėda", credit: "Wikimedia Commons (via Wikipedia)", sourceUrl: "https://en.wikipedia.org/wiki/File:Main_campus_of_LCC_International_University_in_Klaip%C4%97da,_Lithuania.jpg" },
+  "vilnius-academy-of-arts": { src: "/images/institutions/vilnius-academy-of-arts.jpg", alt: "The main entrance of the Vilnius Academy of Arts", credit: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/Category:Vilnius_Art_Academy" },
+  "kaunas-university-of-technology": { src: "/images/institutions/kaunas-university-of-technology.jpg", alt: "Student campus of Kaunas University of Technology", credit: "Wikimedia Commons (via Wikipedia)", sourceUrl: "https://en.wikipedia.org/wiki/File:Student_Campus_of_the_Kaunas_University_of_Technology_in_Kaunas,_Lithuania_in_2016.jpg" },
+  "mykolas-romeris-university": { src: "/images/institutions/mykolas-romeris-university.jpg", alt: "The main building of Mykolas Romeris University in Vilnius", credit: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/Category:Mykolas_Romeris_University" },
+  "kazimieras-simonavicius-university": { src: "/images/institutions/kazimieras-simonavicius-university.jpg", alt: "A Kazimieras Simonavičius University building in Vilnius", credit: "free-apply.com", sourceUrl: "https://free-apply.com/en/university/1044000010" },
+  "european-humanities-university": { src: "/images/institutions/european-humanities-university.jpg", alt: "The European Humanities University building in central Vilnius", credit: "EHU (en.ehuniversity.lt)", sourceUrl: "https://en.ehuniversity.lt/about/" },
+  "kauno-kolegija": { src: "/images/institutions/kauno-kolegija.jpg", alt: "A Kauno kolegija building in Kaunas", credit: "ilte.lt", sourceUrl: "https://ilte.lt/naujienos/47/atnaujinus-kauno-kolegijos-pastatus-gyvenimo-mokymosi-ir-darbo-salygos-pagerejo-daugiau-nei-900-bendromenes-nariu:1634" },
+  "lithuania-business-college": { src: "/images/institutions/lithuania-business-college.jpg", alt: "The Lithuania Business College building in Klaipėda", credit: "LTVK (ltvk.lt)", sourceUrl: "https://ltvk.lt/en/" },
+  "utenos-kolegija": { src: "/images/institutions/utenos-kolegija.jpg", alt: "Utenos kolegija on Utenio Square in Utena", credit: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Utenos_kolegija,_Utenio_aik%C5%A1t%C4%97.JPG" },
+  "smk-college": { src: "/images/institutions/smk-college.jpg", alt: "The SMK College of Applied Sciences campus in Vilnius", credit: "Go Vilnius", sourceUrl: "https://www.govilnius.lt/meet-in-vilnius/venue-finder/smk-college-of-applied-sciences" },
+  "vilnius-business-college": { src: "/images/institutions/vilnius-business-college.jpg", alt: "The Vilnius Business College building", credit: "leaf.ge", sourceUrl: "https://leaf.ge/university/vilnius-business-college-lithuania/" },
+  "vilnius-college-of-design": { src: "/images/institutions/vilnius-college-of-design.jpg", alt: "A Vilnius College of Design building", credit: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/Category:Vilnius_College_of_Design" },
+  "vilniaus-kolegija": { src: "/images/institutions/vilniaus-kolegija.jpg", alt: "A Vilniaus kolegija (VIKO) building in Vilnius", credit: "VIKO (en.mdf.viko.lt)", sourceUrl: "https://en.mdf.viko.lt/frontpage/" },
+  "klaipeda-state-college": { src: "/images/institutions/klaipeda-state-college.jpg", alt: "The Faculty of Social Sciences building of Klaipėdos valstybinė kolegija", credit: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/Category:Klaip%C4%97dos_valstybin%C4%97_kolegija" },
+  "panevezys-college": { src: "/images/institutions/panevezys-college.jpg", alt: "Panevėžio kolegija in Panevėžys", credit: "panko.lt", sourceUrl: "https://panko.lt/" },
+  "alytus-college": { src: "/images/institutions/alytus-college.jpg", alt: "The Alytaus kolegija building in Alytus", credit: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Alytaus_kolegija.JPG" },
+  "siauliai-state-college": { src: "/images/institutions/siauliai-state-college.jpg", alt: "Šiaulių valstybinė kolegija in Šiauliai", credit: "kurstoti.lt", sourceUrl: "https://www.kurstoti.lt/s/10219/siauliu-valstybine-kolegija-keiciasi-ir-atsinaujina" },
+  "lithuanian-engineering-college": { src: "/images/institutions/lithuanian-engineering-college.jpg", alt: "The Lietuvos inžinerijos kolegija (LIK) building in Vilnius", credit: "ace2eu.eu", sourceUrl: "https://www.ace2eu.eu/lithuania-lik/" },
+  "st-ignatius-of-loyola-college": { src: "/images/institutions/st-ignatius-of-loyola-college.jpg", alt: "St. Ignatius of Loyola College in Kaunas", credit: "kaunasin.lt", sourceUrl: "https://kaunasin.lt/en/study-in-kaunas/" },
+  "kolpingo-kolegija": { src: "/images/institutions/kolpingo-kolegija.jpg", alt: "The Kolpingo kolegija building in Kaunas", credit: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/Category:Kolping_College" },
+  "lithuanian-centre-for-social-sciences": { src: "/images/institutions/lithuanian-centre-for-social-sciences.jpg", alt: "A Lithuanian Centre for Social Sciences building in Vilnius", credit: "LCSS (lcss.lt)", sourceUrl: "https://lcss.lt/en/category/news-en/" },
+};
+
+function withEnglish<T extends University>(institution: T): T & { english: EnglishAlternatives; omptSummary: string; photo?: InstitutionPhoto } {
   return {
     ...institution,
+    photo: institutionPhotos[institution.slug],
     omptSummary: omptSummary(institution.slug),
     english: englishAlternativesBySlug[institution.slug] ?? {
       moiAccepted: "unconfirmed",

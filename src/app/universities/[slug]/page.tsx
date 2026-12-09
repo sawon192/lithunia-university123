@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-shell";
 import { getInstitution, researchSections, sources, institutions, statusLabels, VERIFIED_ON, factStatusLabels, verificationRank, getResearchFreshness, sectionsNeedingUpdate, diplomaRouteLabels } from "@/lib/research";
 import type { Fact, Institution, SourceKey } from "@/lib/research";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Check, Clock3, ExternalLink, FileCheck2, GraduationCap, Heart, MapPin, ShieldCheck } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -49,6 +50,24 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
   return <>
     <SiteHeader />
     <main className="detail-page" style={{ "--detail-accent": university.accent } as CSSProperties}>
+      {university.photo && (
+        <section className="detail-banner" aria-label="Campus photograph">
+          <Image
+            src={university.photo.src}
+            alt={university.photo.alt}
+            fill
+            priority
+            sizes="100vw"
+            className="detail-banner-img"
+          />
+          <span className="detail-banner-veil" aria-hidden="true" />
+          <span className="detail-banner-credit">
+            <a href={university.photo.sourceUrl} target="_blank" rel="noopener noreferrer">
+              Photo: {university.photo.credit} <ExternalLink size={11} />
+            </a>
+          </span>
+        </section>
+      )}
       <section className="detail-hero"><div className="container">
         <div className="detail-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/#universities">Universities</Link><span>/</span><strong>{university.abbreviation}</strong></div>
         <div className="detail-hero-main"><div className="detail-hero-copy"><div className="detail-eyebrow"><span className="detail-index">{String(index + 1).padStart(2, "0")} / {institutions.length.toString().padStart(2, "0")}</span><span className="detail-eyebrow-line" /> {roleLabel[category]}</div><h1>{university.name}</h1><p>{university.description}</p><div className="detail-hero-actions"><BookmarkButton slug={university.slug} initialSaved={saved} variant="full" /><a href="#research-table" className="detail-jump">Explore the research <ArrowRight size={17} /></a></div></div><div className="detail-emblem" aria-hidden="true"><div className="detail-emblem-inner">{university.initial}</div><span>EST. RESEARCH<br />2027 / 28</span></div></div>
