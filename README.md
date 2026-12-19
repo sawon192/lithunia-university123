@@ -779,13 +779,13 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 | # | Test | Result |
 |---|---|---|
 | E1 | Exactly three multi-select options are rendered | Pass — MOI Accepted / Internal Test / Alternative Certificate |
-| E2 | Per-option counts are computed from data | Pass — 7 / 7 / 14 |
-| E3 | MOI Accepted alone → 7 institutions | Pass |
+| E2 | Per-option counts are computed from data | Pass — 9 / 10 / 17 |
+| E3 | MOI Accepted alone → 9 institutions | Pass |
 | E4 | Two options selected → union of 11, shared institutions counted once | Pass |
 | E5 | Active-filter indicator + clear-all button appear | Pass — "2 of 3 selected" |
 | E6 | Clear-all restores all 27 institutions | Pass |
 | E7 | English filter combines with the city filter | Pass — Vilnius-only subset |
-| E8 | Alternative-certificate result (14) and no IELTS/PTE/TOEFL anywhere in the alternative lists or chips | Pass |
+| E8 | Alternative-certificate result (17) and no IELTS/PTE/TOEFL anywhere in the alternative lists or chips | Pass |
 | E9 | 390 px mobile: single column, no horizontal overflow | Pass |
 | E10 | Profile section renders with anchor nav, IELTS/PTE/TOEFL bands, alternatives, "Last verified" | Pass |
 | E11 | A conditional policy is labelled "Conditionally accepted", never as a general acceptance | Pass — MRU |
