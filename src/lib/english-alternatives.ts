@@ -20,6 +20,7 @@ export type MoiStatus = "accepted" | "conditional" | "not_accepted" | "unconfirm
 
 export type AlternativeCertificate =
   | "Duolingo English Test"
+  | "Password Skills Plus"
   | "LanguageCert IESOL"
   | "Cambridge English"
   | "Oxford English Test"
@@ -100,8 +101,8 @@ export const englishAlternativesBySlug: Record<string, EnglishAlternatives> = {
     moiConditions:
       "The published procedure exempts native English speakers only. It does not establish a general Bangladesh MOI waiver.",
     internalEnglishTest: { available: false },
-    alternativeEnglishCertificates: ["Duolingo English Test"],
-    englishRequirementNotes: "IELTS >5.5, TOEFL >75, Duolingo >110, PTE >59; programme pages may also request CEFR B2.",
+    alternativeEnglishCertificates: ["Password Skills Plus"],
+    englishRequirementNotes: "IELTS >5.5, TOEFL >75, PTE >59, Password Skills Plus >5.5; programme pages may also request CEFR B2. Duolingo is no longer listed on the procedure page.",
     englishRequirementSource: "kuApply",
     englishRequirementVerifiedAt: ON,
     englishRequirementStatus: "officially_confirmed",

@@ -101,9 +101,11 @@ export const omptBySlug: Record<string, OmptProfile> = {
     note: "Bangladeshi secondary/vocational graduates need OMPT: at least 60% for university-level Bachelor's and at least 50% for professional Bachelor's. The letter version is not published — confirm the version with admissions.",
   },
   "klaipeda-university": {
-    status: "unconfirmed",
+    status: "required",
+    minimumPercent: 55,
+    versions: ["A"],
     verifiedOn: ON,
-    note: "KU's published international application procedure does not mention OMPT. Do not read that silence as a formal exemption — confirm directly with KU admissions.",
+    note: "KU's international application procedure requires applicants educated in Bangladesh, Pakistan or Nepal to submit a document confirming at least 55% on OMPT-A. KU states it introduced the requirement after identifying significant differences in applicants' mathematical knowledge and skills; the page names no other version and no exemption, so confirm the test sitting date with admissions.",
   },
   "lithuanian-sports-university": {
     status: "unconfirmed",

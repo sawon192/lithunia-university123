@@ -37,11 +37,11 @@ const without = institutions.filter((i) => !requiresOmpt(getOmpt(i.slug)));
 rec("O1. Every institution has an OMPT record", institutions.every((i) => omptBySlug[i.slug] !== undefined),
   `${Object.keys(omptBySlug).length} records / ${institutions.length} institutions`);
 
-rec("O2. With-OMPT set is 5 and Without-OMPT is 22", withOmpt.length === 5 && without.length === 22,
+rec("O2. With-OMPT set is 6 and Without-OMPT is 21", withOmpt.length === 6 && without.length === 21,
   `with=${withOmpt.length} without=${without.length} → ${withOmpt.map((i) => i.abbreviation).join(", ")}`);
 
 const silent = institutions.filter((i) => getOmpt(i.slug).status === "unconfirmed");
-rec("O3. Silence is 'unconfirmed', never 'none'", silent.length === 21 && !Object.values(omptBySlug).some((p) => (p.status as string) === "none"),
+rec("O3. Silence is 'unconfirmed', never 'none'", silent.length === 20 && !Object.values(omptBySlug).some((p) => (p.status as string) === "none"),
   `${silent.length} unconfirmed, 0 silently exempt`);
 
 const published = Object.entries(omptBySlug).filter(([, p]) => p.minimumPercent !== undefined);
@@ -64,12 +64,20 @@ rec("O9. KTU: OMPT-D 60% fails on score", !checkOmptResult(ktu, { version: "D", 
   checkOmptResult(ktu, { version: "D", scorePercent: 60 }).reasons[0]);
 rec("O10. KTU: OMPT-C is not a named version", !checkOmptResult(ktu, { version: "C", scorePercent: 90 }).ok,
   checkOmptResult(ktu, { version: "C", scorePercent: 90 }).reasons[0]);
-rec("O11. KU silence never passes", !requiresOmpt(getOmpt("klaipeda-university")), "status " + getOmpt("klaipeda-university").status);
+const ku = getOmpt("klaipeda-university");
+rec("O11. KU publishes OMPT-A ≥55% for Bangladesh — required, never silent",
+  requiresOmpt(ku) && ku.status === "required" && ku.minimumPercent === 55 && (ku.versions ?? []).join("") === "A",
+  `status ${ku.status} · ${ku.minimumPercent}% · OMPT-${(ku.versions ?? []).join(",")}`);
 
 const ksu = getOmpt("kazimieras-simonavicius-university");
 rec("O12. KSU publishes no OMPT rule, so it is 'unconfirmed', not exempt",
   ksu.status === "unconfirmed" && !requiresOmpt(ksu) && ksu.minimumPercent === undefined,
   `status ${ksu.status}, no score published, alternative: ${ksu.alternative}`);
+
+rec("O13. KU: OMPT-A 60% passes, OMPT-D rejected as an unnamed version",
+  checkOmptResult(ku, { version: "A", scorePercent: 60 }).ok &&
+  !checkOmptResult(ku, { version: "D", scorePercent: 90 }).ok,
+  `A 60% → ${checkOmptResult(ku, { version: "A", scorePercent: 60 }).ok ? "pass" : "fail"} · D 90% → ${checkOmptResult(ku, { version: "D", scorePercent: 90 }).reasons[0] ?? "accepted"}`);
 
 /* ── 3. Passing-year auto gap ───────────────────────────────────────── */
 const quals = [
@@ -290,7 +298,7 @@ rec("P2. No caveat leaks into the ordered steps",
 // cannot deliver — this is the regression guard for that exact mistake.
 const verifiedOnly = strongPlan.steps.reduce((sum, step) => sum + step.unlocks, 0);
 rec("P3. 'Unlocks' never counts an unverified institution",
-  strongRows.filter((r) => r.verdict === "unverified").length === 21 &&
+  strongRows.filter((r) => r.verdict === "unverified").length === 20 &&
   strongPlan.steps.every((step) =>
     step.institutions.every((slug) =>
       step.unlocks === 0 || strongRows.find((r) => r.institution.slug === slug)?.verdict === "conditional")),

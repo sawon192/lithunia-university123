@@ -459,7 +459,7 @@ export const universities: University[] = [
     ],
     eligibility: "Yes. HSC/SSC holders are explicitly covered; Bachelor's applicants from Bangladesh need the specified OMPT result and must meet grades, English and document rules.",
     bestFor: ["Software Engineering · maths-ready science applicants", "Business Management · business applicants", "International Business · relevant Bachelor's graduates"],
-    importantNotes: [fact("Architecture has a separate entrance test. Non-EU first-year students receive a tuition invoice before the residence-permit process.", ["techRequirements", "techFees"]), earlier("The scholarship page located in this check describes 2026/27 awards; do not treat it as a confirmed Bangladesh scholarship for 2027/28.", ["techScholarships"])],
+    importantNotes: [fact("Architecture has a separate entrance test. Non-EU first-year students receive a tuition invoice before the residence-permit process.", ["techRequirements", "techFees"]), fact("For the TRP application the sponsor must provide a foreign-bank certificate and a notarised letter of guarantee evidencing at least €8,077 per year.", ["techApply"]), earlier("The scholarship page located in this check describes 2026/27 awards; do not treat it as a confirmed Bangladesh scholarship for 2027/28.", ["techScholarships"])],
     diplomaCgpa: {
       diploma: "conditional",
       diplomaSummary: "Vocational graduates \u00b7 OMPT route",
@@ -474,25 +474,25 @@ export const universities: University[] = [
   {
     slug: "klaipeda-university", name: "Klaipėda University", abbreviation: "KU", city: "Klaipėda", accent: "#287c85", initial: "KU", area: "Marine · Health · Business", status: "partial",
     description: "A coastal university with English-taught degrees and unusually specific additional academic rules for applicants educated in Bangladesh.",
-    feeSummary: "€180", deadlineSummary: "1 June · year pending",
+    feeSummary: "€180", deadlineSummary: "15 May · year pending",
     facts: {
       fee: [
-        fact("€180 for Bangladesh and other non-EU applicants; €75 for EU and Eastern Partnership citizens. Non-refundable. Bachelor and Master applications are separate and each requires its own fee.", ["kuApply"]),
+        fact("€180 for Bangladesh and other non-EU applicants; €75 for EU and Eastern Partnership citizens. Non-refundable. Bachelor and Master applications are separate and each requires its own fee. A €100 reapplication fee applies to non-EU applicants whose documents were assessed in an earlier round and who submit only updated documents for reassessment.", ["kuApply"]),
         pending("a specific card, bank or portal payment method is not stated in the published application instructions.", ["kuApply"]),
       ],
       opening: [
         earlier("The university's published rolling schedule opens autumn applications on 1 January and spring applications on 1 September. The central procedure does not expressly label the next autumn round as September 2027.", ["kuApply"]),
       ],
       deadline: [
-        earlier("Published autumn schedule: 1 June for Bangladesh/other countries; 30 June for EU and the specifically listed partner-country group. Spring schedule: 1 November for other countries. Confirm the 2027 year in the portal before paying.", ["kuApply"]),
-        pending("a separate 2027 early/priority deadline has not been published in the consulted procedure.", ["kuApply"]),
+        fact("Current published schedule: autumn intake — 1 January to 15 May for applicants from all other countries (Bangladesh included) and 1 January to 30 June for the EU, Eastern Partnership, Kazakhstan, Turkey and Morocco group; spring intake — 1 September to 1 November for all countries.", ["kuApply"]),
+        pending("the year printed against these dates: confirm the autumn round applies to September 2027 entry before paying.", ["kuApply"]),
       ],
       academic: [
-        fact("The current KU procedure states a general CGPA above 60% and a Bangladesh-specific minimum of 70% for Bachelor's and Master's applicants, measured under the university's recognition process.", ["kuApply"]),
+        fact("The current KU procedure states a general CGPA above 60% and a Bangladesh-specific minimum of 70% (HSC GPA at least 3.50 out of 5.00) for Bachelor's and Master's applicants, measured under the university's recognition process.", ["kuApply"]),
         fact("Bangladesh Bachelor's applicants must additionally show at least half a year of university transcript. Master's applicants need a Bachelor's final thesis, prior internship and at least four years of previous Bachelor-level study. KU states that only final diplomas, not provisional diplomas, are accepted.", ["kuApply"]),
       ],
       english: [
-        fact("The published procedure prints these thresholds as IELTS >5.5, TOEFL >75, Duolingo >110 and PTE >59; programme pages may also request CEFR B2.", ["kuApply", "kuHealth"]),
+        fact("The published procedure now prints these thresholds as IELTS >5.5, TOEFL >75, PTE >59 and Password Skills Plus >5.5 — Duolingo is no longer listed there; programme pages may also request CEFR B2.", ["kuApply", "kuHealth"]),
         fact("The procedure exempts native English speakers. It does not establish a general Bangladeshi MOI-only waiver.", ["kuApply"]),
       ],
       tuition: [
@@ -505,7 +505,7 @@ export const universities: University[] = [
         pending("the exact 2027/28 programme-by-programme list, including any changes of language or intake, is not labelled on the consulted catalogue pages.", ["kuProgrammes"]),
       ],
       ompt: [
-        pending("KU's current international application procedure does not set out an OMPT requirement, test version, passing score or exemption. Do not interpret this silence as a formal exemption.", ["kuApply"]),
+        fact("The current international application procedure requires applicants educated in Bangladesh, Pakistan or Nepal to submit a document confirming a score of at least 55% on the Online Mathematics Placement Test (OMPT-A). KU states it introduced the requirement after identifying significant differences in applicants' mathematical knowledge and skills; no other version and no exemption are published on that page.", ["kuApply"]),
       ],
     },
     featuredProgrammes: [
@@ -514,9 +514,9 @@ export const universities: University[] = [
       { name: "Health Care Management", level: "Master", duration: "2 years", language: "English", intake: "Autumn / Spring", tuition: "€4,690 · period to confirm", source: "kuHealth" },
       { name: "Production Engineering", level: "Master", duration: "2 years", language: "English", intake: "Autumn", tuition: "€5,641 · period to confirm", source: "kuProduction" },
     ],
-    eligibility: "Potentially yes, but the extra half-year university transcript for Bachelor's and four-year degree/thesis/internship conditions for Master's are major eligibility filters.",
+    eligibility: "Potentially yes, but three filters matter: an OMPT-A score of at least 55% for Bangladeshi applicants, the extra half-year university transcript for Bachelor's, and four-year degree/thesis/internship conditions for Master's.",
     bestFor: ["Informatics · after meeting KU's extra transcript rule", "Management · suitable business background", "Health Care Management · relevant four-year graduates"],
-    importantNotes: [fact("KU says it sends official acceptance only from @ku.lt or DreamApply, not via WhatsApp or Viber. Autumn TRP biometric submission has a published 18 July deadline.", ["kuApply"]), fact("The older web.ku.lt mirror and current www.ku.lt page differ on the Bangladesh GPA formulation; use the current www.ku.lt instructions and reconfirm the evaluation of 70% with KU.", ["kuApply"])],
+    importantNotes: [fact("KU says it sends official acceptance only from @ku.lt or DreamApply, not via WhatsApp or Viber. Autumn TRP biometric submission has a published 18 July deadline.", ["kuApply"]), fact("The older web.ku.lt mirror and current www.ku.lt page differ on the Bangladesh GPA formulation; use the current www.ku.lt instructions and reconfirm the evaluation of 70% with KU.", ["kuApply"]), fact("KU states that the tuition fee is fully refunded in case of visa rejection.", ["kuApply"])],
     diplomaCgpa: {
       diploma: "unconfirmed",
       diplomaSummary: "No published diploma route",

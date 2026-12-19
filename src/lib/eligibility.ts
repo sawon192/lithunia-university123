@@ -223,11 +223,11 @@ export const entryRules: Record<string, InstitutionRule> = {
     slug: "klaipeda-university", levels: ["Bachelor", "Master"],
     bachelor: {
       grade: { metric: "ratio", min: 0.7, note: "Bangladesh-specific minimum of 70% (general rule: above 60%), measured under KU's recognition process. The current and older KU pages differ on the Bangladesh formulation — reconfirm the evaluation with KU.", status: "conflicting" },
-      english: { tests: { ielts: 5.5, toefl: 75, pte: 59, duolingo: 110 }, moi: "not-accepted", note: "IELTS >5.5 / TOEFL >75 / Duolingo >110 / PTE >59 (programme pages may also request CEFR B2). No general Bangladeshi MOI waiver.", status: "published" },
+      english: { tests: { ielts: 5.5, toefl: 75, pte: 59 }, moi: "not-accepted", note: "IELTS >5.5 / TOEFL >75 / PTE >59 / Password Skills Plus >5.5 (programme pages may also request CEFR B2). Duolingo is no longer listed. No general Bangladeshi MOI waiver.", status: "published" },
     },
     master: {
       grade: { metric: "ratio", min: 0.7, note: "Same Bangladesh 70% minimum for Master's; four-year Bachelor's with final thesis and internship required.", status: "conflicting" },
-      english: { tests: { ielts: 5.5, toefl: 75, pte: 59, duolingo: 110 }, moi: "not-accepted", note: "Same published thresholds as Bachelor level.", status: "published" },
+      english: { tests: { ielts: 5.5, toefl: 75, pte: 59 }, moi: "not-accepted", note: "Same published thresholds as Bachelor level.", status: "published" },
     },
     conditions: ["Only final (not provisional) diplomas are accepted"],
     bachelorConditions: ["Bangladesh Bachelor's: at least half a year of university transcript"],
@@ -371,7 +371,7 @@ export const entryRules: Record<string, InstitutionRule> = {
   "kauno-kolegija": {
     slug: "kauno-kolegija", levels: ["Bachelor"],
     bachelor: {
-      grade: { metric: "ratio", min: 0.5, note: "Notarised secondary certificate and transcript with at least a 50% GPA (SKVC country rules apply). For Bangladesh the country page sets the HSC bar at a GPA of at least 3.50 and states that a 4-year Diploma in Engineering qualifies the holder for admission to engineering programmes. A competitive score ≥3.2 is needed for non-state-funded places.", status: "published" },
+      grade: { metric: "ratio", min: 0.6, note: "Notarised secondary certificate and transcript with a minimum 60% GPA on the current application page (the 2026 procedure PDF stated 50% — confirm at application; SKVC country rules apply). For Bangladesh the country page sets the HSC bar at a GPA of at least 3.50 and states that a 4-year Diploma in Engineering qualifies the holder for admission to engineering programmes. A competitive score ≥3.2 is needed for non-state-funded places.", status: "published" },
       english: { tests: { ielts: 5.5, toefl: 75, pte: 59, englishScore: 400 }, moi: "not-accepted", note: "IELTS 5.5 / TOEFL 75 / PTE 59 / EnglishScore 400 (CEFR B2). MOI letters are expressly not accepted; the college's own €45 test is an alternative.", status: "published" },
     },
     conditions: ["Key competence test (score ≥3)", "Motivation interview on many programmes", "Bangladesh: HSC GPA ≥3.50, or a 4-year Diploma in Engineering for engineering programmes"],
