@@ -54,10 +54,11 @@ const CYCLE: Record<string, [fee: string, deadline: string]> = {
 function windowOf(slug: string): PkField {
   const d = CYCLE[slug]?.[1] ?? "Not confirmed";
   const settled = /^\d/.test(d) && !/pending/i.test(d);
+  // No source key attached: the cycle facts come from each institution's own
+  // pages, and a single shared link would misattribute them.
   return f(
     `Published international admissions window: ${d}. No separate Pakistan window exists — Pakistani applicants follow the university's general non-EU cycle.`,
     settled ? C : UR,
-    settled ? "lsuGeneral" : undefined,
   );
 }
 

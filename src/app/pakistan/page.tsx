@@ -78,7 +78,7 @@ export default async function PakistanHubPage() {
         <div className="stats-strip"><div className="container stats-inner">
           <div><strong>{PAKISTAN_UNIVERSITIES.length.toString().padStart(2, "0")}</strong><span>Institutions in the PK database</span></div>
           <span className="stats-divider" />
-          <div><strong>{rowInstitutions.length}</strong><span>With a published Pakistan row</span></div>
+          <div><strong>{rowInstitutions.length}</strong><span>Rows fully confirmed</span></div>
           <span className="stats-divider" />
           <div><strong>16</strong><span>Research fields each</span></div>
           <span className="stats-divider" />
