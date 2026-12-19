@@ -155,6 +155,13 @@ schemas, and asserts the consent constraint and audit trigger behave correctly.
 | `/apply` | static | Admission enquiry QR panel — scans/links to the Go Abroad BD enquiry form |
 | `/methodology` | static | Verification standard |
 | `/privacy` | static | Student data notice |
+| `/pakistan` | static | Pakistan admission guide hub — two-country selector, confirmed facts, source register |
+| `/pakistan/universities` | static | All 27 institutions × 16 Pakistan fields, combined CSV export |
+| `/pakistan/universities/[slug]` | static | Per-institution Pakistan row: 16 labelled fields, notes, sources |
+| `/pakistan/documents` | static | Pakistan document checklist — mandatory / conditional / institution-specific |
+| `/pakistan/english` | static | Per-university English comparison (never a shared assumption) |
+| `/pakistan/legalisation` | static | IBCC → HEC → MoFA Apostille → SKVC, confirmed vs needs-confirmation |
+| `/pakistan/eligibility` | static | Independent Pakistan eligibility engine + Aqsa Haq test profile, PDF/CSV export |
 | `/admin/login` | dynamic | Staff sign-in |
 | `/admin` | dynamic | Dashboard, table, research status board |
 
@@ -176,6 +183,40 @@ API:
 | `GET /api/health` | public | Deployment capability probe |
 | `GET /api/narrative` | public | Whether the AI briefing is configured |
 | `POST /api/narrative` | public, rate-limited (8/min/IP) | Counsellor-style briefing for a profile — explains the verdicts, never sets them |
+
+---
+
+## 5b. Pakistan admission guide (`/pakistan`)
+
+A separate, source-verified system for Pakistani applicants — logically independent from the
+Bangladesh data (no Bangladesh requirement is ever copied into it, and the Pakistan engine shares
+no code with the Bangladesh eligibility rules).
+
+- **Country selector** (BD/PK chips in the utility bar) + persistent **"Pakistan admission guide"**
+  nav item on desktop and mobile.
+- **`src/lib/pakistan/`** — `types.ts` (four protocol labels), `sources.ts` (source register with
+  URL/title/priority/date-verified/nationality/level/status), `qualifications.ts` (SSC/Matric,
+  HSSC/Intermediate incl. FA/FSc/ICS/ICom, A-Level, Bachelor, Master, DAE, Alim, study gaps, plus
+  the four published grade floors), `universities.ts` (27 institutions × 16 fields), `content.ts`
+  (document checklist, per-university English rows, legalisation steps), `eligibility.ts`
+  (independent engine).
+- **Four labels everywhere:** Officially Confirmed · University Confirmation Required · Not
+  Published · Under Research. The canonical line appears wherever a requirement is unpublished:
+  *“Pakistan-specific requirement not officially confirmed. Contact the university.”*
+- **Confirmed highlights (17 November 2026):** SKVC's Pakistan row (IBCC+MoFA for SSC/HSSC,
+  HEC+MoFA for degrees); LSU HSSC ≥50% + IBCC/Apostille + HEC/Apostille + 4-year Bachelor's rule;
+  VU 75% / CGPA 3.00 with IBCC→MoFA and HEC→MoFA; VILNIUS TECH 60% + mandatory OMPT (60%/50%)
+  for Pakistani secondary graduates; VMU 60% CGPA + B2 list; MRU's Pakistan row (DAE and
+  Pass-degree exclusions, direct transcripts, OMPT); Kauno kolegija's Pakistan document row; LIK's
+  full process (€100, maths ≥70%, interview, 1 Apr 2027, €4,000/yr); LTVK Enrolment 2027
+  (1 Jan – 30 Apr 2027); KU OMPT-A ≥55% naming Pakistan; Pakistan–Lithuania Apostille in force
+  9 March 2023 (HCCH + MOFA).
+- **Engine verdicts:** Eligible · Conditionally Eligible · Not Eligible · Pending University
+  Confirmation — unknown requirements return pending, never an invented number. The **Aqsa Haq**
+  test profile (Humanities, HSSC 600/1100 = 54.55%) is one click away: conditional at LSU,
+  pending at LIK/LTVK, not eligible where published floors (75/60/60) are unmet.
+- **Exports:** per-institution PDF via print, combined CSV for all 27 rows and for assessment
+  results (spreadsheet-formula-injection safe).
 
 ---
 
@@ -793,7 +834,11 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 ### Queued eligibility features — acceptance checks
 
 `npm run test:eligibility` (bundles `scripts/eligibility-features.check.ts` with the project's own
-esbuild, then runs it in Node). **87/87 pass.**
+esbuild, then runs it in Node). **99/99 pass** (87 Bangladesh checks + 12 Pakistan checks: PK1–PK12
+cover the 27×16 field structure, the four verification labels, official-host sources, the four
+published grade floors, the Aqsa Haq test profile, verified-only failures, the English comparison
+rows, the three document tiers, the legalisation flow, nav + canonical pending line, no Bangladesh
+rule leakage into the Pakistan engine, and the ten priority deep dives).
 
 ### Campus photographs
 

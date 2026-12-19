@@ -588,6 +588,145 @@ rec("K18. The card keeps its photo band above the content and never prints the e
   hasMediaBand && !cardSource.includes("\"university-card-top\""),
   hasMediaBand ? "photo band + body structure intact" : "card structure has drifted from the redesign");
 
+// ── Pakistan admission section ────────────────────────────────────────────
+// The Pakistan database is a separate system: sixteen fields per institution,
+// four verification labels, a source register, and an eligibility engine that
+// must never read the Bangladesh rules. These checks enforce the structure,
+// the labels, the Aqsa Haq test case from the brief, and the pkCanonical
+// pending line.
+
+import { PAKISTAN_SOURCES, PK_VERIFIED_ON } from "../src/lib/pakistan/sources.ts";
+import { PAKISTAN_UNIVERSITIES, getPkUniversity } from "../src/lib/pakistan/universities.ts";
+import { PK_DOCUMENT_CHECKLIST, PK_LEGALISATION_STEPS, pkEnglishRows } from "../src/lib/pakistan/content.ts";
+import { AQSA_HAQ, AQSA_TARGETS, assessPkProfile, assessPkUniversity } from "../src/lib/pakistan/eligibility.ts";
+import { PK_GRADE_FLOORS, AQSA_HSSC } from "../src/lib/pakistan/qualifications.ts";
+
+const PK_FIELDS = [
+  "academicRequirements", "subjectRequirements", "secondaryDocuments", "higherEducationDocuments",
+  "attestationChain", "legalisation", "englishRequirements", "mathematicsTest",
+  "interviewOrAssessment", "applicationWindow", "applicationFee", "tuition",
+  "recognitionPath", "translation", "additionalConditions", "publishedSummary",
+] as const;
+
+rec("PK1. 27 institutions × 16 requirement fields, each with value + status",
+  PAKISTAN_UNIVERSITIES.length === 27 &&
+    PAKISTAN_UNIVERSITIES.every((u) =>
+      PK_FIELDS.every((k) => {
+        const field = (u as unknown as Record<string, unknown>)[k];
+        return field && typeof field === "object" && typeof (field as { value?: unknown }).value === "string" && typeof (field as { status?: unknown }).status === "string";
+      }),
+    ),
+  `${PAKISTAN_UNIVERSITIES.length} institutions, ${PK_FIELDS.length} fields each`);
+
+const PK_LABELS = ["Officially Confirmed", "University Confirmation Required", "Not Published", "Under Research"];
+const pkAllStatuses = PAKISTAN_UNIVERSITIES.flatMap((u) => PK_FIELDS.map((k) => (u as unknown as Record<string, { status: string }>)[k].status));
+rec("PK2. Every field carries one of the four protocol labels, and all four are used",
+  pkAllStatuses.every((s) => PK_LABELS.includes(s)) && PK_LABELS.every((l) => pkAllStatuses.includes(l)),
+  `${new Set(pkAllStatuses).size} distinct labels in use`);
+
+const pkSourceProblems: string[] = [];
+const PK_ALLOWED_HOSTS = [".lt", ".eu", ".tech", ".edu", "hcch.net", "mofa.gov.pk"];
+for (const u of PAKISTAN_UNIVERSITIES) {
+  for (const key of u.sources) if (!PAKISTAN_SOURCES[key]) pkSourceProblems.push(`${u.slug}:${key}`);
+  for (const k of PK_FIELDS) {
+    const src = (u as unknown as Record<string, { source?: string }>)[k].source;
+    if (src && !PAKISTAN_SOURCES[src]) pkSourceProblems.push(`${u.slug}:${k}:${src}`);
+  }
+}
+for (const s of Object.values(PAKISTAN_SOURCES)) {
+  if (!s.url || !s.title || !s.verifiedOn || s.nationality !== "Pakistan" || !PK_LABELS.includes(s.status)) pkSourceProblems.push(`meta:${s.key}`);
+  if (!PK_ALLOWED_HOSTS.some((h) => s.url.includes(h))) pkSourceProblems.push(`host:${s.key}:${s.url}`);
+}
+rec("PK3. Source register: URL, title, date, nationality, status — official hosts only",
+  pkSourceProblems.length === 0 && PK_VERIFIED_ON === "17 November 2026",
+  pkSourceProblems.length ? pkSourceProblems.join(", ") : `${Object.keys(PAKISTAN_SOURCES).length} sources, all official`);
+
+rec("PK4. Published grade floors match the sources (LSU 50 · VU 75/3.00 · VT 60 · VMU 60)",
+  PK_GRADE_FLOORS["lithuanian-sports-university"]?.bachelorPercent === 50 &&
+    PK_GRADE_FLOORS["vilnius-university"]?.bachelorPercent === 75 &&
+    PK_GRADE_FLOORS["vilnius-university"]?.masterCgpa === 3.0 &&
+    PK_GRADE_FLOORS["vilnius-tech"]?.bachelorPercent === 60 &&
+    PK_GRADE_FLOORS["vytautas-magnus-university"]?.bachelorPercent === 60 &&
+    Object.keys(PK_GRADE_FLOORS).length === 4,
+  "exactly four institutions publish a floor; no invented numbers");
+
+const pkAqsa = assessPkProfile(AQSA_HAQ, AQSA_TARGETS);
+const pkAqsaBySlug = Object.fromEntries(pkAqsa.map((a) => [a.slug, a]));
+rec("PK5. Aqsa Haq (600/1100 = 54.55%): LSU conditional, LIK and LTVK pending — never auto-eligible",
+  AQSA_HSSC.percent === 54.55 &&
+    pkAqsaBySlug["lithuanian-sports-university"]?.verdict === "Conditionally Eligible" &&
+    pkAqsaBySlug["lithuanian-engineering-college"]?.verdict === "Pending University Confirmation" &&
+    pkAqsaBySlug["lithuania-business-college"]?.verdict === "Pending University Confirmation" &&
+    pkAqsa.every((a) => a.verdict !== "Eligible"),
+  pkAqsa.map((a) => `${a.slug.split("-")[0]}: ${a.verdict}`).join(" · "));
+
+const pkAqsaAll = assessPkProfile(AQSA_HAQ);
+const pkVuFail = pkAqsaAll.find((a) => a.slug === "vilnius-university");
+const pkLsuMet = pkAqsaBySlug["lithuanian-sports-university"]?.met.join(" ") ?? "";
+const pkLikFailed = pkAqsaBySlug["lithuanian-engineering-college"]?.failed ?? [];
+rec("PK6. Verified failures only: Aqsa is Not Eligible at VU (75%) and LSU's 50% is cited, LIK fails nothing",
+  pkVuFail?.verdict === "Not Eligible" &&
+    pkLsuMet.includes("54.55") && pkLsuMet.includes("50") &&
+    pkLikFailed.length === 0,
+  `VU: ${pkVuFail?.verdict}; LSU met cites the floor; LIK failed items: ${pkLikFailed.length}`);
+
+const pkEngRows = pkEnglishRows(PAKISTAN_UNIVERSITIES);
+const pkVuRow = pkEngRows.find((r) => r.slug === "vilnius-university");
+const pkEhuRow = pkEngRows.find((r) => r.slug === "european-humanities-university");
+rec("PK7. English comparison: 27 rows, each its own list — VU 6.0 Bachelor, EHU bands honestly unpublished",
+  pkEngRows.length === 27 &&
+    pkVuRow?.ielts.includes("6.0") &&
+    pkEhuRow?.ielts === "Not published" &&
+    pkEngRows.some((r) => r.status === "Not Published") &&
+    pkEngRows.every((r) => r.status === "Officially Confirmed" || r.status === "Not Published"),
+  `${pkEngRows.length} rows; ${pkEngRows.filter((r) => r.status === "Officially Confirmed").length} published lists; EHU bands honestly "Not published"`);
+
+const pkTiers = new Set(PK_DOCUMENT_CHECKLIST.map((d) => d.tier));
+const pkChainOk = ["ssc", "hssc", "degree", "apostille"].every((id) => {
+  const item = PK_DOCUMENT_CHECKLIST.find((d) => d.id === id);
+  return item && item.status === "Officially Confirmed";
+});
+rec("PK8. Document checklist splits into the three pkTiers and the IBCC/HEC/Apostille chain is confirmed",
+  pkTiers.size === 3 && pkChainOk && PK_DOCUMENT_CHECKLIST.length >= 15,
+  `${PK_DOCUMENT_CHECKLIST.length} items across ${pkTiers.size} pkTiers`);
+
+const pkConfirmedSteps = PK_LEGALISATION_STEPS.filter((s) => s.status === "Officially Confirmed");
+rec("PK9. Legalisation flow: Pakistan Apostille in force 9 March 2023, ≥5 confirmed steps, pending items labelled",
+  JSON.stringify(PK_LEGALISATION_STEPS).includes("9 March 2023") &&
+    pkConfirmedSteps.length >= 5 &&
+    PK_LEGALISATION_STEPS.some((s) => s.status === "Under Research"),
+  `${pkConfirmedSteps.length} confirmed / ${PK_LEGALISATION_STEPS.length} steps`);
+
+const pkShellSource = readFileSync("src/components/site-shell.tsx", "utf8");
+const pkPages = ["page.tsx", "documents/page.tsx", "legalisation/page.tsx", "universities/page.tsx", "eligibility/page.tsx"]
+  .map((p) => { try { return readFileSync(`src/app/pakistan/${p}`, "utf8"); } catch { return ""; } });
+const pkCanonical = "Pakistan-specific requirement not officially confirmed. Contact the university.";
+rec("PK10. Nav carries the Pakistan guide + country switch, and the pkCanonical pending line is on the pages",
+  pkShellSource.includes("Pakistan admission guide") && pkShellSource.includes('href="/pakistan"') &&
+    pkShellSource.includes("country-chip") &&
+    pkPages.filter((html) => html.includes(pkCanonical)).length >= 3,
+  `nav + switch present; pkCanonical line on ${pkPages.filter((html) => html.includes(pkCanonical)).length}/5 pages`);
+
+const pkLibNames = ["sources", "qualifications", "universities", "content", "eligibility", "index"];
+const pkBdImports = pkLibNames.filter((name) => {
+  try {
+    const src = readFileSync(`src/lib/pakistan/${name}.ts`, "utf8");
+    return /from "\.\.\/eligibility"|from "\.\.\/research".*entryRules|entryRules/.test(src) && name !== "content";
+  } catch { return false; }
+});
+rec("PK11. The Pakistan engine never reads the Bangladesh rules",
+  pkBdImports.length === 0,
+  pkBdImports.length ? `leaking: ${pkBdImports.join(", ")}` : "no entryRules / BD eligibility imports in the Pakistan lib");
+
+const pkPriorityCount = PAKISTAN_UNIVERSITIES.filter((u) => u.priority).length;
+const pkLsuRow = getPkUniversity("lithuanian-sports-university");
+rec("PK12. The ten priority deep dives exist and LSU's row is fully confirmed",
+  pkPriorityCount === 10 && pkLsuRow?.status === "Officially Confirmed" &&
+    pkLsuRow.academicRequirements.value.includes("50%") &&
+    pkLsuRow.attestationChain.value.includes("IBCC") &&
+    assessPkUniversity(AQSA_HAQ, pkLsuRow).verdict === "Conditionally Eligible",
+  `${pkPriorityCount} priority institutions; LSU row confirmed`);
+
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);
 if (failed.length) {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight, Heart, MapPin, Menu, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "./brand-logo";
 import { useEffect, useState } from "react";
@@ -20,6 +21,8 @@ function getSavedCount() {
 
 export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: number }) {
   const [savedCount, setSavedCount] = useState(initialCount);
+  const pathname = usePathname() ?? "/";
+  const isPakistan = pathname.startsWith("/pakistan");
 
   useEffect(() => {
     const sync = () => setSavedCount(getSavedCount());
@@ -36,7 +39,14 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
     <>
       <div className="utility-bar">
         <div className="container utility-inner">
-          <span><span className="utility-dot" /> Source-led admission intelligence for Bangladesh</span>
+          <span className="utility-left">
+            <span className="country-switch" aria-label="Country section">
+              <Link href="/" className={`country-chip${isPakistan ? "" : " country-chip-active"}`} aria-current={isPakistan ? undefined : "page"}>BD</Link>
+              <Link href="/pakistan" className={`country-chip${isPakistan ? " country-chip-active" : ""}`} aria-current={isPakistan ? "page" : undefined}>PK</Link>
+            </span>
+            <span className="utility-dot" />
+            {isPakistan ? "Pakistan admission guide — source-led intelligence" : "Source-led admission intelligence for Bangladesh"}
+          </span>
           <span className="utility-date"><ShieldCheck size={13} strokeWidth={1.8} /> Last researched {VERIFIED_ON}</span>
         </div>
       </div>
@@ -50,6 +60,7 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
             <Link href="/">Overview</Link>
             <Link href="/#universities">Universities</Link>
             <Link href="/#colleges">Colleges</Link>
+            <Link href="/pakistan" className="nav-pakistan">Pakistan admission guide</Link>
             <Link href="/methodology">Our method</Link>
             <Link href="/eligibility">Eligibility</Link>
             <Link href="/apply">Apply</Link>
@@ -59,7 +70,7 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
             <details className="mobile-menu">
               <summary aria-label="Open navigation"><Menu size={22} /></summary>
               <nav aria-label="Mobile navigation">
-                <Link href="/">Overview</Link><Link href="/#universities">Universities</Link><Link href="/#colleges">Colleges</Link><Link href="/methodology">Our method</Link><Link href="/eligibility">Eligibility check</Link><Link href="/apply">Apply for 2027</Link><Link href="/shortlist">Shortlist ({savedCount})</Link>
+                <Link href="/">Overview</Link><Link href="/#universities">Universities</Link><Link href="/#colleges">Colleges</Link><Link href="/pakistan" className="nav-pakistan">Pakistan admission guide</Link><Link href="/methodology">Our method</Link><Link href="/eligibility">Eligibility check</Link><Link href="/apply">Apply for 2027</Link><Link href="/shortlist">Shortlist ({savedCount})</Link>
               </nav>
             </details>
           </div>
