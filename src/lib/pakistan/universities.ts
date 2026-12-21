@@ -35,7 +35,7 @@ const CYCLE: Record<string, [fee: string, deadline: string]> = {
   "kazimieras-simonavicius-university": ["€250", "1 March 2027"],
   "european-humanities-university": ["No application fee published", "23 August 2027"],
   "kauno-kolegija": ["€120", "1 May 2027"],
-  "lithuania-business-college": ["€100", "31 May · cycle pending"],
+  "lithuania-business-college": ["€100", "1 Jan – 30 Apr 2027"],
   "utenos-kolegija": ["€100", "Window closed for 2027 spring"],
   "smk-college": ["€200 non-EU", "1 July · recurring"],
   "vilnius-business-college": ["€200", "1 June · 2027 cycle pending"],

@@ -16,6 +16,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { classifyEnglish, germanyBachelor, germanyMaster, germanyProgrammes, germanyUniversities, parseDeadline, urgencyOf } from "../src/lib/germany/data.ts";
 import { assessGermany, assessMatch, formatGermanGrade, toGermanGrade } from "../src/lib/germany/eligibility.ts";
 import { getInstitution, institutionPhotos, institutions } from "../src/lib/research.ts";
+import { colleges } from "../src/lib/colleges.ts";
 import { buildActionPlan, classifyRequirement, planHeadline } from "../src/lib/action-plan.ts";
 import { verifyNarrative } from "../src/lib/ai-narrative.ts";
 import type { NarrativeInput } from "../src/lib/ai-narrative.ts";
@@ -850,6 +851,27 @@ rec("PK12. The ten priority deep dives exist and LSU's row is fully confirmed",
       dePagesSrc.every((s) => s.includes("no admission or visa guarantee")),
     "switcher in header; disclaimer on 6 hub pages (+ footer note)");
 }
+
+rec("DE13. Lithuania side discovers Germany (nav + footer + home card) and LTVK's stale pending is resolved",
+  (() => {
+    const shell = readFileSync("src/components/site-shell.tsx", "utf8");
+    const home = readFileSync("src/app/page.tsx", "utf8");
+    const shellOk =
+      shell.includes('className="nav-germany"') &&
+      (shell.match(/href="\/germany"/g) ?? []).length >= 3 && // desktop nav + mobile nav + footer
+      shell.includes("Germany 2027/28");
+    const homeOk = home.includes("NEW DESTINATION") && home.includes('href="/germany"');
+    const ltvk = colleges.find((c) => c.slug === "lithuania-business-college");
+    const pkLtvk = getPkUniversity("lithuania-business-college");
+    const dataOk =
+      ltvk?.deadlineSummary === "1 Jan – 30 Apr 2027" &&
+      !readFileSync("src/lib/colleges.ts", "utf8").includes("31 May · cycle pending") &&
+      readFileSync("src/lib/pakistan/universities.ts", "utf8").includes('"lithuania-business-college": ["€100", "1 Jan – 30 Apr 2027"]') &&
+      (pkLtvk?.applicationWindow.value.includes("30 April 2027") ?? false) &&
+      pkLtvk?.applicationWindow.status === "Officially Confirmed";
+    return shellOk && homeOk && dataOk;
+  })(),
+  "nav-germany ×2 + footer link + home card; LTVK window 1 Jan – 30 Apr 2027 confirmed (ltvkEnrol)");
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

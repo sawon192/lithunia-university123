@@ -1263,6 +1263,8 @@ h2{font-size:clamp(36px,4.1vw,55px);line-height:1.12}
 .country-chip-active{background:#e6c078;color:#0c2845}
 .nav-pakistan{color:#e6c078!important;font-weight:700}
 .desktop-nav a.nav-pakistan:hover{color:#f0d49b!important}
+.nav-germany{color:#9cc4e4!important;font-weight:700}
+.desktop-nav a.nav-germany:hover{color:#c4ddf1!important}
 
 @media (max-width:900px){
   .pk-link-grid,.pk-card-grid,.pk-doc-list,.pk-legal-grid,.pk-assessment-list{grid-template-columns:1fr}
