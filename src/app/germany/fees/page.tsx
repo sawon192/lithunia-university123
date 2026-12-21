@@ -17,7 +17,7 @@ export default function GermanFeesPage() {
       <main className="de-page">
         <section className="simple-hero de-hero">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> GERMANY 2027/28 · FEE BREAKDOWN · VERIFIED 2026-12-08</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · FEE BREAKDOWN · VERIFIED 2026-12-08</div>
             <h1>Three kinds of <em>fees.</em></h1>
             <p>
               Tuition, semester contribution and processing fees are different things — this page keeps them apart.

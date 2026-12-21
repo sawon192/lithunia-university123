@@ -1,5 +1,7 @@
 import { SiteHeader } from "@/components/site-shell";
 import { institutions } from "@/lib/research";
+import { GERMANY_PHOTOS } from "@/lib/germany/photos";
+import { germanyUniversities } from "@/lib/germany/data";
 import { ArrowLeft, ArrowUpRight, Camera, ImageOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +10,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Photo credits",
   description:
-    "Every campus photograph used for the Lithuanian universities and colleges in this guide, with the page each picture came from.",
+    "Every campus photograph used for the Lithuanian and German institutions in this guide, with the page each picture came from.",
 };
 
 /**
@@ -117,6 +119,51 @@ export default function CreditsPage() {
               </div>
             </div>
           )}
+
+          <div className="method-labels">
+            <div className="section-kicker">
+              <span>02</span> GERMANY 2027/28
+            </div>
+            <h2>
+              All {Object.keys(GERMANY_PHOTOS).length} <em>German campuses.</em>
+            </h2>
+            <p>
+              The fourteen German cards and profile banners use photographs from Wikimedia Commons/Wikipedia,
+              the institutions&apos; own pages, or public city and cultural portals — never stock-agency
+              previews. Each credit below links to the page the image came from; the Commons file pages
+              record authors and licences.
+            </p>
+          </div>
+
+          <div className="credit-grid">
+            {germanyUniversities
+              .filter((u) => GERMANY_PHOTOS[u.slug])
+              .map((u) => {
+                const photo = GERMANY_PHOTOS[u.slug];
+                return (
+                  <article key={u.slug} className="credit-card">
+                    <div className="credit-thumb">
+                      <Image
+                        src={photo.src}
+                        alt={photo.credit}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 260px"
+                        className="credit-thumb-img"
+                      />
+                    </div>
+                    <div className="credit-body">
+                      <h3>
+                        <Link href={`/germany/universities/${u.slug}`}>{u.shortName}</Link>
+                      </h3>
+                      <p className="credit-caption">{photo.credit}</p>
+                      <a className="credit-source" href={photo.sourceUrl} target="_blank" rel="noopener noreferrer">
+                        {photo.provider} <ArrowUpRight size={13} />
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+          </div>
 
           <div className="method-cta">
             <span>READY TO EXPLORE?</span>

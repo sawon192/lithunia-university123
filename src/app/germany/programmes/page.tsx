@@ -20,7 +20,7 @@ export default function GermanProgrammesPage() {
       <main className="de-page">
         <section className="simple-hero de-hero">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> GERMANY 2027/28 · PROGRAMME REGISTER · VERIFIED {germanyMeta.research_date.toUpperCase()}</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · PROGRAMME REGISTER · VERIFIED {germanyMeta.research_date.toUpperCase()}</div>
             <h1>All 118 <em>programmes.</em></h1>
             <p>
               39 Bachelor&apos;s and 79 Master&apos;s rows from 14 institutions — the university&apos;s own English rule,

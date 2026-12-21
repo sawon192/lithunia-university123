@@ -22,7 +22,7 @@ export default function GermanMethodologyPage() {
       <main className="de-page">
         <section className="simple-hero de-hero">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> GERMANY 2027/28 · RESEARCH PROTOCOL</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · RESEARCH PROTOCOL</div>
             <h1>How Germany is <em>verified.</em></h1>
             <p>
               Same research-desk standard as Lithuania: only primary sources (university pages, anabin, uni-assist,

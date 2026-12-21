@@ -1,8 +1,10 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-shell";
 import { BdStatusChip, GValue, SourceLink, UrgencyBadge } from "@/components/de-badges";
-import { ArrowRight, ArrowUpRight, CalendarClock, Landmark, Languages, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Camera, CalendarClock, Landmark, Languages, ShieldCheck, Wallet } from "lucide-react";
+import { germanyPhoto } from "@/lib/germany/photos";
 import {
   germanyRules,
   germanyUniversities,
@@ -58,7 +60,7 @@ export default async function GermanUniversityPage({ params }: { params: Promise
       <main className="de-page">
         <section className="simple-hero de-hero de-profile-hero">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> GERMANY 2027/28 · INSTITUTION PROFILE · VERIFIED 2026-12-08</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · INSTITUTION PROFILE · VERIFIED 2026-12-08</div>
             <h1>{uni.shortName}<em>.</em></h1>
             <p>
               {uni.name}{uni.state ? ` · ${uni.state}` : ""} · {uni.type || "Public institution"} — {programmes.length} English-taught
@@ -80,6 +82,20 @@ export default async function GermanUniversityPage({ params }: { params: Promise
           <span className="stats-divider" />
           <div><strong>{uni.status.startsWith("Partially") ? "Partial" : "Confirmed"}</strong><span>Research status</span></div>
         </div></div>
+
+        {(() => {
+          const photo = germanyPhoto(uni.slug);
+          if (!photo) return null;
+          return (
+            <div className="de-profile-banner">
+              <Image src={photo.src} alt={`${uni.shortName} campus`} fill sizes="100vw" priority />
+              <span className="de-profile-banner-veil" aria-hidden="true" />
+              <a className="de-profile-banner-credit" href={photo.sourceUrl} target="_blank" rel="noreferrer">
+                <Camera size={12} /> <span>{photo.credit} · {photo.provider}</span>
+              </a>
+            </div>
+          );
+        })()}
 
         <section className="container de-section" id="overview">
           <div className="section-kicker"><span>01</span> OVERVIEW</div>

@@ -6,6 +6,7 @@
  * so cards use the typographic monogram band instead of imagery.
  */
 import Link from "next/link";
+import Image from "next/image";
 import { CSSProperties, useMemo, useState } from "react";
 import { ArrowUpRight, CalendarClock, GraduationCap, MapPin, Search, SlidersHorizontal, Wallet, X } from "lucide-react";
 import type { GermanyUniversity, UniversityFacets } from "@/lib/germany/types";
@@ -16,6 +17,8 @@ export interface GermanyCardData {
   tuitionShort: string;
   contributionShort: string;
   accent: string;
+  /** Campus photo path (credited on /credits); falls back to the monogram band. */
+  photoSrc?: string;
 }
 
 const ACCENTS = ["#123c5f", "#27506b", "#1d4a44", "#3c4a68", "#59422f", "#31556b", "#423b5f"];
@@ -195,8 +198,21 @@ export function GermanyDirectory({ cards }: { cards: GermanyCardData[] }) {
               className="university-card de-card"
               style={{ "--card-accent": c.accent ?? ACCENTS[i % ACCENTS.length] } as CSSProperties}
             >
-              <div className="university-card-media is-plain">
-                <span className="university-card-monogram" aria-hidden="true">{initials(c.uni.shortName)}</span>
+              <div className={`university-card-media${c.photoSrc ? "" : " is-plain"}`}>
+                {c.photoSrc ? (
+                  <>
+                    <Image
+                      src={c.photoSrc}
+                      alt={`${c.uni.shortName} campus`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 420px"
+                      className="university-card-photo-img"
+                    />
+                    <span className="university-card-photo-veil" aria-hidden="true" />
+                  </>
+                ) : (
+                  <span className="university-card-monogram" aria-hidden="true">{initials(c.uni.shortName)}</span>
+                )}
                 <span className="university-card-badge">{c.uni.type || (c.uni.set === "top5" ? "Top-5 pick" : "Public university")}</span>
                 <span className="de-card-band" aria-hidden="true">{c.uni.state ?? c.uni.city}</span>
               </div>

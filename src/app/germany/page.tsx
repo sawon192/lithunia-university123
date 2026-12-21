@@ -22,6 +22,7 @@ import {
   germanyUniversities,
   universityFacets,
 } from "@/lib/germany/data";
+import { germanyPhoto } from "@/lib/germany/photos";
 
 export const metadata = {
   title: "Germany 2027/28 Admission Guide",
@@ -79,6 +80,7 @@ export default function GermanyHubPage() {
       tuitionShort: tuition.length > 46 ? `${tuition.slice(0, 44)}…` : tuition,
       contributionShort: contrib.length > 46 ? `${contrib.slice(0, 44)}…` : contrib,
       accent: ["#123c5f", "#27506b", "#1d4a44", "#3c4a68", "#59422f", "#31556b", "#423b5f"][i % 7],
+      photoSrc: germanyPhoto(uni.slug)?.src,
     };
   });
   const sourceCount = germanySources.length;
@@ -89,7 +91,7 @@ export default function GermanyHubPage() {
       <main className="de-page">
         <section className="simple-hero de-hero">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> GERMANY 2027/28 · VERIFIED {germanyMeta.research_date.toUpperCase()}</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · VERIFIED {germanyMeta.research_date.toUpperCase()}</div>
             <h1>A clearer path to <em>Germany.</em></h1>
             <p>
               Source-verified German admission requirements for Bangladeshi students — the HZB and Studienkolleg reality,

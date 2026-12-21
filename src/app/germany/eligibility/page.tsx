@@ -17,7 +17,7 @@ export default function GermanEligibilityPage() {
       <main className="de-page">
         <section className="simple-hero de-hero">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> GERMANY 2027/28 · ELIGIBILITY ENGINE</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · ELIGIBILITY ENGINE</div>
             <h1>Where do you <em>actually stand?</em></h1>
             <p>
               Enter your Bangladeshi profile once — SSC/HSC, degree and CGPA, English test, German level, experience — and

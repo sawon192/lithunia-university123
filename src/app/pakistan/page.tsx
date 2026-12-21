@@ -61,7 +61,7 @@ export default async function PakistanHubPage() {
       <main className="pk-page">
         <section className="simple-hero pk-hero">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> PAKISTAN ADMISSION GUIDE · {PK_VERIFIED_ON.toUpperCase()}</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-pk" aria-hidden="true" /> PAKISTAN ADMISSION GUIDE · {PK_VERIFIED_ON.toUpperCase()}</div>
             <h1>Lithuania, from <em>Pakistan.</em></h1>
             <p>
               A separate, source-verified requirements system for Pakistani applicants — HSSC and degree rules, the IBCC→MoFA and HEC→MoFA

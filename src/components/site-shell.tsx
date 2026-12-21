@@ -42,13 +42,13 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
         <div className="container utility-inner">
           <span className="utility-left">
             <span className="country-switch" aria-label="Country section">
-              <Link href="/" className={`country-chip${isPakistan ? "" : " country-chip-active"}`} aria-current={isPakistan ? undefined : "page"}>BD</Link>
-              <Link href="/pakistan" className={`country-chip${isPakistan ? " country-chip-active" : ""}`} aria-current={isPakistan ? "page" : undefined}>PK</Link>
+              <Link href="/" className={`country-chip${isPakistan ? "" : " country-chip-active"}`} aria-current={isPakistan ? undefined : "page"}><span className="flag flag-bd" aria-hidden="true" />BD</Link>
+              <Link href="/pakistan" className={`country-chip${isPakistan ? " country-chip-active" : ""}`} aria-current={isPakistan ? "page" : undefined}><span className="flag flag-pk" aria-hidden="true" />PK</Link>
             </span>
             <span className="utility-dot" />
             <span className="destination-switch" aria-label="Destination section">
-              <Link href="/" className={`destination-chip${isGermany ? "" : " destination-chip-active"}`} aria-current={isGermany ? undefined : "page"}>Lithuania 2027</Link>
-              <Link href="/germany" className={`destination-chip${isGermany ? " destination-chip-active" : ""}`} aria-current={isGermany ? "page" : undefined}>Germany 2027/28</Link>
+              <Link href="/" className={`destination-chip${isGermany ? "" : " destination-chip-active"}`} aria-current={isGermany ? undefined : "page"}><span className="flag flag-lt" aria-hidden="true" />Lithuania 2027</Link>
+              <Link href="/germany" className={`destination-chip${isGermany ? " destination-chip-active" : ""}`} aria-current={isGermany ? "page" : undefined}><span className="flag flag-de" aria-hidden="true" />Germany 2027/28</Link>
             </span>
             <span className="utility-dot" />
             {isGermany
@@ -129,7 +129,7 @@ export function SiteFooter() {
       {isGermany && (
         <div className="de-footer-note">
           <div className="container">
-            <strong>Germany 2027/28</strong> — Verified 2026-12-08 · Re-verify Winter 2027/28 dates when universities
+            <strong><span className="flag flag-de" aria-hidden="true" /> Germany 2027/28</strong> — Verified 2026-12-08 · Re-verify Winter 2027/28 dates when universities
             publish them (March–June 2027). Analyst assessment — no admission guarantee.
           </div>
         </div>

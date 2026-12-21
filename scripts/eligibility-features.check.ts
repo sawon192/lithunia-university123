@@ -17,6 +17,7 @@ import { classifyEnglish, germanyBachelor, germanyMaster, germanyProgrammes, ger
 import { assessGermany, assessMatch, formatGermanGrade, toGermanGrade } from "../src/lib/germany/eligibility.ts";
 import { getInstitution, institutionPhotos, institutions } from "../src/lib/research.ts";
 import { colleges } from "../src/lib/colleges.ts";
+import { GERMANY_PHOTOS } from "../src/lib/germany/photos.ts";
 import { buildActionPlan, classifyRequirement, planHeadline } from "../src/lib/action-plan.ts";
 import { verifyNarrative } from "../src/lib/ai-narrative.ts";
 import type { NarrativeInput } from "../src/lib/ai-narrative.ts";
@@ -872,6 +873,43 @@ rec("DE13. Lithuania side discovers Germany (nav + footer + home card) and LTVK'
     return shellOk && homeOk && dataOk;
   })(),
   "nav-germany ×2 + footer link + home card; LTVK window 1 Jan – 30 Apr 2027 confirmed (ltvkEnrol)");
+
+rec("DE14. Every country carries its own CSS flag — BD, PK, LT, DE in the switchers and heroes",
+  (() => {
+    const shell = readFileSync("src/components/site-shell.tsx", "utf8");
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const home = readFileSync("src/app/page.tsx", "utf8");
+    const pk = readFileSync("src/app/pakistan/page.tsx", "utf8");
+    const de = readFileSync("src/app/germany/page.tsx", "utf8");
+    return (
+      ["flag-bd", "flag-pk", "flag-lt", "flag-de"].every((f) => shell.includes(`flag ${f}`)) &&
+      ["flag-lt", "flag-de", "flag-pk", "flag-bd"].every((f) => css.includes(`.flag-${f.split("-")[1]}`)) &&
+      home.includes("flag flag-lt") && pk.includes("flag flag-pk") &&
+      de.includes("flag flag-de") &&
+      (shell.match(/flag flag-/g) ?? []).length >= 5 // 4 switcher chips + footer note
+    );
+  })(),
+  "4 CSS flags in switchers, 3 hero eyebrows, Germany footer note");
+
+rec("DE15. All 14 German institutions have a credited photo, rendered on cards + profile banners",
+  (() => {
+    const slugs = germanyUniversities.map((u) => u.slug);
+    const filesOk = slugs.every((s) => existsSync(`public/images/institutions/germany/${s}.jpg`));
+    const creditsOk = slugs.every((s) => {
+      const p = GERMANY_PHOTOS[s];
+      return p && p.src === `/images/institutions/germany/${s}.jpg` && p.sourceUrl.startsWith("http");
+    });
+    const dir = readFileSync("src/components/germany-directory.tsx", "utf8");
+    const profile = readFileSync("src/app/germany/universities/[slug]/page.tsx", "utf8");
+    const credits = readFileSync("src/app/credits/page.tsx", "utf8");
+    return (
+      filesOk && creditsOk &&
+      dir.includes("university-card-photo-img") && dir.includes("photoSrc") &&
+      profile.includes("de-profile-banner") && profile.includes("germanyPhoto") &&
+      credits.includes("GERMANY_PHOTOS") && credits.includes("German campuses")
+    );
+  })(),
+  "14 jpg files + credit entries (Wikimedia/official/public) + card & banner rendering + /credits section");
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

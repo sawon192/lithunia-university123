@@ -95,7 +95,7 @@ export default function GermanDeadlinesPage() {
       <main className="de-page">
         <section className="simple-hero de-hero">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> GERMANY 2027/28 · DEADLINE CALENDAR · VERIFIED {germanyMeta.research_date.toUpperCase()}</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · DEADLINE CALENDAR · VERIFIED {germanyMeta.research_date.toUpperCase()}</div>
             <h1>Deadlines, with <em>urgency.</em></h1>
             <p>
               Every closing date in the register with a within-60-days badge, the raw published text beside it, and the

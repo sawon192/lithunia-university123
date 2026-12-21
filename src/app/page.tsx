@@ -15,7 +15,7 @@ export default async function HomePage() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="container hero-layout">
             <div className="hero-copy">
-              <div className="eyebrow"><span className="eyebrow-rule" /> THE 2027 / 28 ADMISSIONS EDITION</div>
+              <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-lt" aria-hidden="true" /> THE 2027 / 28 ADMISSIONS EDITION</div>
               <h1 id="hero-title">A clearer path<br />to <em>Lithuania.</em></h1>
               <p className="hero-lead">University admissions, without the guesswork. Verified, source-linked guidance for students applying from Bangladesh.</p>
               <div className="hero-buttons"><a href="#universities" className="button button-gold">Explore universities <ArrowUpRight size={18} /></a><Link href="/apply" className="button button-outline">Apply for 2027 <ArrowRight size={17} /></Link></div>
