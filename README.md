@@ -162,6 +162,13 @@ schemas, and asserts the consent constraint and audit trigger behave correctly.
 | `/pakistan/english` | static | Per-university English comparison (never a shared assumption) |
 | `/pakistan/legalisation` | static | IBCC → HEC → MoFA Apostille → SKVC, confirmed vs needs-confirmation |
 | `/pakistan/eligibility` | static | Independent Pakistan eligibility engine + Aqsa Haq test profile, PDF/CSV export |
+| `/germany` | static | Germany 2027/28 hub — hero, stats, six key facts with official source links, feature cards, 14 institution cards + filters |
+| `/germany/universities/[slug]` | SSG ×14 | Institution profile — overview, programme table, English chips, deadlines, fee breakdown, BD card, entrance & selection A–F, sources |
+| `/germany/programmes` | static | All 118 rows (39 Bachelor + 79 Master) with level toggle + filters |
+| `/germany/eligibility` | static | Germany eligibility engine — HZB/grade/English/selection gates, ordered action plan, four strength groups |
+| `/germany/deadlines` | static | Deadline calendar with urgency badges; early-deadline flags (Fulda, JLU, Paderborn) |
+| `/germany/fees` | static | Tuition vs semester contribution vs processing fees, three categories kept separate |
+| `/germany/methodology` | static | Research protocol, four honesty labels, full source register |
 | `/admin/login` | dynamic | Staff sign-in |
 | `/admin` | dynamic | Dashboard, table, research status board |
 
@@ -217,6 +224,42 @@ no code with the Bangladesh eligibility rules).
   pending at LIK/LTVK, not eligible where published floors (75/60/60) are unmet.
 - **Exports:** per-institution PDF via print, combined CSV for all 27 rows and for assessment
   results (spreadsheet-formula-injection safe).
+
+---
+
+## 5c. Germany 2027/28 edition (`/germany`)
+
+A second destination (Lithuania stays the default), same design language and research-desk honesty
+standards. The dataset **`src/lib/germany/germany-data.json`** is the single source of truth
+(research pass 2026-12-08): 14 institutions, 39 Bachelor's + 79 Master's programmes (118 rows),
+31 register sources, 10 fixed Bangladesh rules.
+
+- **Destination switcher** in the utility bar — `Lithuania 2027 | Germany 2027/28` — plus a
+  Germany-aware header nav, mobile menu and footer note. All Lithuania pages and data are untouched.
+- **Two raw schemas, one normalized model:** compact (`prog/deg/subj/…`) and long
+  (`programme/degree/subject/…`) records map onto `GermanyProgramme` / `GermanyUniversity` in
+  `src/lib/germany/data.ts`; absent values keep their honesty label so the UI renders chips, never
+  invented numbers.
+- **Six key facts with official source links** on the hub: no tuition ≠ free (€280–405 semester
+  contribution), uni-assist €75 + €30 arrival rule, HSC ≠ HZB, APS not required for Bangladesh
+  (scam warning), blocked account €11,904 + Consular Services Portal (embassy page), and the
+  no-apostille legalisation chain — with the embassy's official *suspension* status note.
+- **Eligibility engine** (`src/lib/germany/eligibility.ts`): HZB gate (HSC-only → *Conditional —
+  pathway required* with the Studienkolleg Kurs by stream, never blocked), Master gate (180 vs 240
+  ECTS, Modified Bavarian Formula with an adjustable pass-grade assumption 2.00–2.50, default 2.25,
+  shown next to every conversion), English gate (per-programme minimums, C1 flags, MOI country-list
+  trap "Bangladesh NOT included", Duolingo only where published), selection gate (class A–F with
+  no-written-exam / TestAS-GATE-GRE / portfolio / motivation badges). The report opens with the
+  ordered action plan, then STRONG/GOOD/CONDITIONAL/NOT SUITABLE groups, then "Conditions you
+  cannot change", then the analyst disclaimer.
+- **Pages:** hub (key facts, feature cards, 14 cards + city/level/English/entrance/tuition-free/
+  urgency filters), 14 SSG profiles, the 118-row register with Bachelor/Master toggle, deadline
+  calendar (within-60 badges, early flags for Fulda 15 Jun / JLU 15 Jun / Paderborn 31 May),
+  the three-category fees page, and the methodology/source register.
+- **Honesty locks:** "no regular tuition fee" never renders as "€0"; old deadlines are never shown
+  as current (Winter 2027/28 publishes March–June 2027); MOI is never assumed from English-taught
+  status; conversions are never silent; every footer carries "Analyst assessment — no admission
+  guarantee".
 
 ---
 
@@ -834,11 +877,18 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 ### Queued eligibility features — acceptance checks
 
 `npm run test:eligibility` (bundles `scripts/eligibility-features.check.ts` with the project's own
-esbuild, then runs it in Node). **99/99 pass** (87 Bangladesh checks + 12 Pakistan checks: PK1–PK12
+esbuild, then runs it in Node). **111/111 pass** (87 Bangladesh checks + 12 Pakistan checks: PK1–PK12
 cover the 27×16 field structure, the four verification labels, official-host sources, the four
 published grade floors, the Aqsa Haq test profile, verified-only failures, the English comparison
 rows, the three document tiers, the legalisation flow, nav + canonical pending line, no Bangladesh
-rule leakage into the Pakistan engine, and the ten priority deep dives).
+rule leakage into the Pakistan engine, and the ten priority deep dives; + 12 Germany checks: DE1–DE12
+cover the 14/39+79/31/10 dataset counts, normalization (mapped institutions, unique slugs, source
+URLs), honesty-label survival, HSC-only → Conditional-with-Studienkolleg (never blocked by HZB),
+CGPA 3.70/4.00 → ≈1.5 with the visible pass-grade assumption, IELTS 6.5 meeting 6.0/6.5 but flagged
+short of C1 (7.0), MOI country-list rows showing "Bangladesh NOT included", the report structure
+(action plan → four groups → conditions you cannot change → disclaimer), the seven routes + 14-SSG
+profiles, deadline urgency/early flags, the three fee categories with no €0 tuition, and the
+destination switcher + footer disclaimer).
 
 ### Campus photographs
 

@@ -13,6 +13,8 @@ import { derivedGapYears, disciplineOf, effectiveGapYears, latestPassingYear, ra
 import { QUALIFICATIONS, parseApplication } from "../src/lib/validation.ts";
 import { getEnglishAlternatives } from "../src/lib/english-alternatives.ts";
 import { existsSync, readFileSync } from "node:fs";
+import { classifyEnglish, germanyBachelor, germanyMaster, germanyProgrammes, germanyUniversities, parseDeadline, urgencyOf } from "../src/lib/germany/data.ts";
+import { assessGermany, assessMatch, formatGermanGrade, toGermanGrade } from "../src/lib/germany/eligibility.ts";
 import { getInstitution, institutionPhotos, institutions } from "../src/lib/research.ts";
 import { buildActionPlan, classifyRequirement, planHeadline } from "../src/lib/action-plan.ts";
 import { verifyNarrative } from "../src/lib/ai-narrative.ts";
@@ -726,6 +728,128 @@ rec("PK12. The ten priority deep dives exist and LSU's row is fully confirmed",
     pkLsuRow.attestationChain.value.includes("IBCC") &&
     assessPkUniversity(AQSA_HAQ, pkLsuRow).verdict === "Conditionally Eligible",
   `${pkPriorityCount} priority institutions; LSU row confirmed`);
+
+/* ============================ GERMANY (DE) ============================ */
+{
+  const deData = JSON.parse(readFileSync("src/lib/germany/germany-data.json", "utf8"));
+  const deRawProgrammes = [...deData.programmes_bachelor, ...deData.programmes_master];
+
+  rec("DE1. Dataset counts: 14 institutions, 39+79=118 programmes, 31 sources, 10 rules",
+    deData.universities.length === 14 && deData.programmes_bachelor.length === 39 &&
+      deData.programmes_master.length === 79 && deData.sources.length === 31 &&
+      Object.keys(deData.germany_rules).length === 10,
+    `${deData.universities.length} / ${deData.programmes_bachelor.length}+${deData.programmes_master.length} / ${deData.sources.length} / ${Object.keys(deData.germany_rules).length}`);
+
+  rec("DE2. Normalization: every row has a mapped institution, unique slug and source URL",
+    germanyProgrammes.length === 118 &&
+      germanyProgrammes.every((p) => p.uniId && p.url1) &&
+      new Set(germanyProgrammes.map((p) => p.id)).size === 118 &&
+      germanyUniversities.length === 14,
+    `${new Set(germanyProgrammes.map((p) => p.id)).size} unique slugs`);
+
+  const deHonestyLabels = ["Not Published", "Needs University Confirmation", "Not Yet Published", "Rolling Admission"];
+  const deRawCount = deHonestyLabels.reduce(
+    (n, label) => n + deRawProgrammes.filter((r) => Object.values(r).some((v) => typeof v === "string" && v.includes(label))).length, 0);
+  const deNormCount = deHonestyLabels.reduce(
+    (n, label) => n + germanyProgrammes.filter((p) => Object.values(p).some((v) => typeof v === "string" && v.includes(label))).length, 0);
+  rec("DE3. Honesty labels survive normalization (rendered as chips, never dropped)",
+    deNormCount >= deRawCount && deNormCount > 0,
+    `${deRawCount} raw rows carry labels → ${deNormCount} normalized rows`);
+
+  const deHsc = assessGermany({
+    level: "Bachelor", hscGpa: 4.6, hscGroup: "Science", englishTest: "IELTS", englishScore: 6.5,
+    germanLevel: "None", workYears: 0, passGrade: 2.25,
+  });
+  const deHscBlocked = deHsc.matches.filter((m) => m.strength !== "CONDITIONAL");
+  rec("DE4. HSC-only Bachelor → 'Conditional — pathway required', never blocked by HZB",
+    deHsc.matches.length === 39 &&
+      deHsc.matches.every((m) => (m.pathway ?? "").includes("Studienkolleg")) &&
+      deHscBlocked.every((m) => m.blockers.length > 0) &&
+      deHsc.matches.length - deHscBlocked.length >= 36,
+    `${deHsc.matches.length - deHscBlocked.length}/39 CONDITIONAL with Studienkolleg pathway; ` +
+      `${deHscBlocked.length} carry data-published blockers only (${deHscBlocked.map((m) => m.programme.name).join(", ") || "none"})`);
+
+  const deGrade = toGermanGrade(3.7, 4, 2.25);
+  const deMaster = assessGermany({
+    level: "Master",
+    bdStudy: { degree: "BSc", discipline: "Computer Science", cgpa: 3.7, scale: 4, length: "4-year" },
+    englishTest: "IELTS", englishScore: 6.5, germanLevel: "None", workYears: 0, passGrade: 2.25,
+    subjectInterest: "computer science",
+  });
+  const deConverted = deMaster.matches.filter((m) => m.grade.converted !== undefined);
+  rec("DE5. CGPA 3.70/4.00 (pass 2.25) → German ≈1.5 with visible assumption",
+    Math.abs(deGrade - 1.5142857) < 1e-6 && formatGermanGrade(deGrade) === "1.5" &&
+      deConverted.length > 0 && deConverted.every((m) => formatGermanGrade(m.grade.converted!) === "1.5") &&
+      deMaster.gradeAssumptionText.includes("pass 2.25") &&
+      deMaster.gradeAssumptionText.includes("1 + 3"),
+    `${deConverted.length} matches show ≈1.5; assumption text visible`);
+
+  const deMet60 = deMaster.matches.filter((m) => m.english.met && /minimum 6\.0/.test(m.english.detail));
+  const deMet65 = deMaster.matches.filter((m) => m.english.met && /minimum 6\.5/.test(m.english.detail));
+  const deShortC1 = deMaster.matches.filter((m) => (m.english.shortOf ?? "").includes("C1 (IELTS 7.0)"));
+  rec("DE6. IELTS 6.5 meets 6.0/6.5 programmes but is flagged short of C1 (7.0)",
+    deMet60.length > 0 && deMet65.length > 0 && deShortC1.length > 0,
+    `${deMet60.length}×6.0 + ${deMet65.length}×6.5 met, ${deShortC1.length} flagged C1-short`);
+
+  const deMoiList = germanyProgrammes.filter((p) => classifyEnglish(p).moiCountryList);
+  const deMoiMatch = deMoiList.length > 0 ? assessMatch(deMoiList[0], {
+    level: deMoiList[0].level, englishTest: "IELTS", englishScore: 6.5, germanLevel: "None",
+    workYears: 0, passGrade: 2.25, moiTaught: true,
+  }) : undefined;
+  rec("DE7. MOI country-list programmes show 'Bangladesh NOT included'",
+    deMoiList.length >= 5 && deMoiMatch !== undefined && deMoiMatch.english.moiExcluded &&
+      deMoiMatch.english.detail.includes("Bangladesh NOT included") && !deMoiMatch.english.met,
+    `${deMoiList.length} country-list rows; sample detail: ${deMoiMatch?.english.detail.slice(0, 60)}…`);
+
+  rec("DE8. Report structure: action plan first → 4 groups → conditions you cannot change → disclaimer",
+    deMaster.actionPlan.length === 4 && deMaster.actionPlan[0].title === "Documents first" &&
+      deMaster.groups.length === 4 && deMaster.conditionsYouCannotChange.length >= 3 &&
+      deMaster.disclaimer.includes("no admission or visa guarantee"),
+    `${deMaster.actionPlan.length} steps, ${deMaster.groups.length} groups, ${deMaster.conditionsYouCannotChange.length} unchangeable conditions`);
+
+  const deRouteFiles = [
+    "src/app/germany/page.tsx",
+    "src/app/germany/programmes/page.tsx",
+    "src/app/germany/eligibility/page.tsx",
+    "src/app/germany/deadlines/page.tsx",
+    "src/app/germany/fees/page.tsx",
+    "src/app/germany/methodology/page.tsx",
+    "src/app/germany/universities/[slug]/page.tsx",
+  ];
+  const deProfileSrc = readFileSync("src/app/germany/universities/[slug]/page.tsx", "utf8");
+  rec("DE9. All 7 routes exist and the profile page SSGs 14 institutions",
+    deRouteFiles.every((f) => existsSync(f)) && deProfileSrc.includes("generateStaticParams") &&
+      deProfileSrc.includes("germanyUniversities.map"),
+    `${deRouteFiles.filter((f) => existsSync(f)).length}/7 route files`);
+
+  const deDeadlinesSrc = readFileSync("src/app/germany/deadlines/page.tsx", "utf8");
+  const deSoon = urgencyOf(new Date(Date.now() + 30 * 86400000), new Date());
+  const deParsedJuly = parseDeadline("15 July (uni-assist receipt; international)");
+  const deEarly31May = parseDeadline("31 May (non-EU, foreign degree)");
+  rec("DE10. Urgency badges + early-deadline flags (Fulda 15 Jun, JLU 15 Jun, Paderborn 31 May)",
+    deSoon === "within-60" && deParsedJuly !== null && deParsedJuly.month === 6 &&
+      deEarly31May !== null && deEarly31May.month === 4 &&
+      ["hochschule-fulda", "justus-liebig-university-giessen", "paderborn-university"].every((s) => deDeadlinesSrc.includes(s)) &&
+      deDeadlinesSrc.includes("EARLY"),
+    "within-60 + 15 Jul/31 May parse + 3 early-flag cards");
+
+  const deFeesSrc = readFileSync("src/app/germany/fees/page.tsx", "utf8");
+  const deTuitionValues = germanyUniversities.map((u) => u.tuition);
+  rec("DE11. Fees page keeps tuition / contribution / processing separate; tuition never renders as €0",
+    deFeesSrc.includes("1 · Tuition") && deFeesSrc.includes("2 · Semester contribution") &&
+      deFeesSrc.includes("3 · Application / processing") && !deFeesSrc.includes(">€0<") &&
+      deTuitionValues.every((t) => !/^€0/.test(t)) &&
+      deTuitionValues.some((t) => /no (regular )?tuition/i.test(t)),
+    "3 categories present; no €0 tuition value");
+
+  const deShellSrc = readFileSync("src/components/site-shell.tsx", "utf8");
+  const dePagesSrc = deRouteFiles.map((f) => readFileSync(f, "utf8"));
+  rec("DE12. Destination switcher + Germany nav + footer disclaimer on every Germany page",
+    deShellSrc.includes("Lithuania 2027") && deShellSrc.includes("Germany 2027/28") &&
+      deShellSrc.includes("de-footer-note") && deShellSrc.includes("no admission guarantee") &&
+      dePagesSrc.every((s) => s.includes("no admission or visa guarantee")),
+    "switcher in header; disclaimer on 6 hub pages (+ footer note)");
+}
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

@@ -23,6 +23,7 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
   const [savedCount, setSavedCount] = useState(initialCount);
   const pathname = usePathname() ?? "/";
   const isPakistan = pathname.startsWith("/pakistan");
+  const isGermany = pathname.startsWith("/germany");
 
   useEffect(() => {
     const sync = () => setSavedCount(getSavedCount());
@@ -45,7 +46,16 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
               <Link href="/pakistan" className={`country-chip${isPakistan ? " country-chip-active" : ""}`} aria-current={isPakistan ? "page" : undefined}>PK</Link>
             </span>
             <span className="utility-dot" />
-            {isPakistan ? "Pakistan admission guide — source-led intelligence" : "Source-led admission intelligence for Bangladesh"}
+            <span className="destination-switch" aria-label="Destination section">
+              <Link href="/" className={`destination-chip${isGermany ? "" : " destination-chip-active"}`} aria-current={isGermany ? undefined : "page"}>Lithuania 2027</Link>
+              <Link href="/germany" className={`destination-chip${isGermany ? " destination-chip-active" : ""}`} aria-current={isGermany ? "page" : undefined}>Germany 2027/28</Link>
+            </span>
+            <span className="utility-dot" />
+            {isGermany
+              ? "Germany 2027/28 — source-led intelligence for Bangladesh"
+              : isPakistan
+                ? "Pakistan admission guide — source-led intelligence"
+                : "Source-led admission intelligence for Bangladesh"}
           </span>
           <span className="utility-date"><ShieldCheck size={13} strokeWidth={1.8} /> Last researched {VERIFIED_ON}</span>
         </div>
@@ -57,20 +67,50 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
             <span className="brand-copy"><strong>GO ABROAD <em>BD</em></strong><small>YOUR JOURNEY. OUR GUIDANCE.</small></span>
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
-            <Link href="/">Overview</Link>
-            <Link href="/#universities">Universities</Link>
-            <Link href="/#colleges">Colleges</Link>
-            <Link href="/pakistan" className="nav-pakistan">Pakistan admission guide</Link>
-            <Link href="/methodology">Our method</Link>
-            <Link href="/eligibility">Eligibility</Link>
-            <Link href="/apply">Apply</Link>
+            {isGermany ? (
+              <>
+                <Link href="/germany">Germany overview</Link>
+                <Link href="/germany#universities">Institutions</Link>
+                <Link href="/germany/programmes">Programmes</Link>
+                <Link href="/germany/deadlines">Deadlines</Link>
+                <Link href="/germany/fees">Fees</Link>
+                <Link href="/germany/eligibility">Eligibility</Link>
+                <Link href="/germany/methodology">Our method</Link>
+              </>
+            ) : (
+              <>
+                <Link href="/">Overview</Link>
+                <Link href="/#universities">Universities</Link>
+                <Link href="/#colleges">Colleges</Link>
+                <Link href="/pakistan" className="nav-pakistan">Pakistan admission guide</Link>
+                <Link href="/methodology">Our method</Link>
+                <Link href="/eligibility">Eligibility</Link>
+                <Link href="/apply">Apply</Link>
+              </>
+            )}
           </nav>
           <div className="header-actions">
             <Link href="/shortlist" className="shortlist-link"><Heart size={17} strokeWidth={1.85} /><span>Shortlist</span><span className="shortlist-count">{savedCount}</span></Link>
             <details className="mobile-menu">
               <summary aria-label="Open navigation"><Menu size={22} /></summary>
               <nav aria-label="Mobile navigation">
-                <Link href="/">Overview</Link><Link href="/#universities">Universities</Link><Link href="/#colleges">Colleges</Link><Link href="/pakistan" className="nav-pakistan">Pakistan admission guide</Link><Link href="/methodology">Our method</Link><Link href="/eligibility">Eligibility check</Link><Link href="/apply">Apply for 2027</Link><Link href="/shortlist">Shortlist ({savedCount})</Link>
+                {isGermany ? (
+                  <>
+                    <Link href="/germany">Germany overview</Link>
+                    <Link href="/germany#universities">Institutions</Link>
+                    <Link href="/germany/programmes">Programmes</Link>
+                    <Link href="/germany/deadlines">Deadlines</Link>
+                    <Link href="/germany/fees">Fees</Link>
+                    <Link href="/germany/eligibility">Eligibility check</Link>
+                    <Link href="/germany/methodology">Our method</Link>
+                    <Link href="/">Lithuania 2027</Link>
+                    <Link href="/shortlist">Shortlist ({savedCount})</Link>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/">Overview</Link><Link href="/#universities">Universities</Link><Link href="/#colleges">Colleges</Link><Link href="/pakistan" className="nav-pakistan">Pakistan admission guide</Link><Link href="/methodology">Our method</Link><Link href="/eligibility">Eligibility check</Link><Link href="/apply">Apply for 2027</Link><Link href="/shortlist">Shortlist ({savedCount})</Link>
+                  </>
+                )}
               </nav>
             </details>
           </div>
@@ -81,8 +121,18 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
 }
 
 export function SiteFooter() {
+  const pathname = usePathname() ?? "";
+  const isGermany = pathname.startsWith("/germany");
   return (
     <footer className="site-footer">
+      {isGermany && (
+        <div className="de-footer-note">
+          <div className="container">
+            <strong>Germany 2027/28</strong> — Verified 2026-12-08 · Re-verify Winter 2027/28 dates when universities
+            publish them (March–June 2027). Analyst assessment — no admission guarantee.
+          </div>
+        </div>
+      )}
       <div className="container footer-top">
         <div>
           <div className="footer-brand"><span className="footer-brand-icon footer-brand-logo"><BrandLogo size={34} /></span><span>GO ABROAD BD</span></div>
