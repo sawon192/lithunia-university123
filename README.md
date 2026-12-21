@@ -877,7 +877,7 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 ### Queued eligibility features — acceptance checks
 
 `npm run test:eligibility` (bundles `scripts/eligibility-features.check.ts` with the project's own
-esbuild, then runs it in Node). **111/111 pass** (87 Bangladesh checks + 12 Pakistan checks: PK1–PK12
+esbuild, then runs it in Node). **114/114 pass** (87 Bangladesh checks + 12 Pakistan checks: PK1–PK12
 cover the 27×16 field structure, the four verification labels, official-host sources, the four
 published grade floors, the Aqsa Haq test profile, verified-only failures, the English comparison
 rows, the three document tiers, the legalisation flow, nav + canonical pending line, no Bangladesh
@@ -888,7 +888,9 @@ CGPA 3.70/4.00 → ≈1.5 with the visible pass-grade assumption, IELTS 6.5 meet
 short of C1 (7.0), MOI country-list rows showing "Bangladesh NOT included", the report structure
 (action plan → four groups → conditions you cannot change → disclaimer), the seven routes + 14-SSG
 profiles, deadline urgency/early flags, the three fee categories with no €0 tuition, and the
-destination switcher + footer disclaimer).
+destination switcher + footer disclaimer; + 15 Germany checks: DE1–DE15 add the nav/home
+destination links (A21), the four CSS country flags in the switchers and hero eyebrows, and the
+14 credited German campus photos rendered on cards, profile banners and `/credits`).
 
 ### Campus photographs
 
@@ -901,6 +903,12 @@ entry to each institution:
 ```ts
 type InstitutionPhoto = { src: string; alt: string; credit: string; sourceUrl: string };
 ```
+
+The fourteen German institutions use the same pattern in `GERMANY_PHOTOS`
+(`src/lib/germany/photos.ts`), whose entries add a `provider` field (Wikimedia, official
+university or public portal — never a stock-agency preview). DE15 keeps the registry, the
+files under `public/images/institutions/germany/`, the card/banner rendering and the
+Germany section of `/credits` in lockstep.
 
 Three things follow from that, and K13–K15 guard them:
 
