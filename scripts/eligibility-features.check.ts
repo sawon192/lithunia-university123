@@ -41,11 +41,12 @@ const without = institutions.filter((i) => !requiresOmpt(getOmpt(i.slug)));
 rec("O1. Every institution has an OMPT record", institutions.every((i) => omptBySlug[i.slug] !== undefined),
   `${Object.keys(omptBySlug).length} records / ${institutions.length} institutions`);
 
-rec("O2. With-OMPT set is 6 and Without-OMPT is 21", withOmpt.length === 6 && without.length === 21,
+rec("O2. With-OMPT set is 7 and Without-OMPT is 20 (LIK joined when its 2027 rules published OMPT-B)",
+  withOmpt.length === 7 && without.length === 20,
   `with=${withOmpt.length} without=${without.length} → ${withOmpt.map((i) => i.abbreviation).join(", ")}`);
 
 const silent = institutions.filter((i) => getOmpt(i.slug).status === "unconfirmed");
-rec("O3. Silence is 'unconfirmed', never 'none'", silent.length === 20 && !Object.values(omptBySlug).some((p) => (p.status as string) === "none"),
+rec("O3. Silence is 'unconfirmed', never 'none'", silent.length === 19 && !Object.values(omptBySlug).some((p) => (p.status as string) === "none"),
   `${silent.length} unconfirmed, 0 silently exempt`);
 
 const published = Object.entries(omptBySlug).filter(([, p]) => p.minimumPercent !== undefined);
@@ -179,10 +180,12 @@ rec("D4. A diploma below VBC's published 60% is failed, not waved through",
   vbcLow.academicCheck === "fail" && vbcLow.verdict === "not-eligible",
   "2.2/4.00 = 55% < 60%");
 const likRule = entryRules["lithuanian-engineering-college"]!;
-rec("E1. LIK accepts the British Council EnglishScore at 400",
-  likRule.bachelor.english.tests.englishScore === 400 &&
-  getEnglishAlternatives("lithuanian-engineering-college").alternativeEnglishCertificates.includes("EnglishScore (British Council)"),
-  `EnglishScore ${likRule.bachelor.english.tests.englishScore}, level ${likRule.bachelor.english.cefr}`);
+rec("E1. LIK's 2027 rules publish IELTS 6.0 / TOEFL 72 Test-Centre-only — EnglishScore no longer listed",
+  likRule.bachelor.english.tests.ielts === 6.0 &&
+  likRule.bachelor.english.tests.toefl === 72 &&
+  likRule.bachelor.english.tests.englishScore === undefined &&
+  !getEnglishAlternatives("lithuanian-engineering-college").alternativeEnglishCertificates.includes("EnglishScore (British Council)"),
+  `IELTS ${likRule.bachelor.english.tests.ielts}, TOEFL ${likRule.bachelor.english.tests.toefl}, EnglishScore ${String(likRule.bachelor.english.tests.englishScore)}`);
 /* ── Streams / groups / disciplines ──────────────────────────────────── */
 const allStreams = Object.values(streamOptions).flat();
 rec("S1. Every stream option resolves to a label and a discipline",
@@ -248,8 +251,8 @@ const likPass = assessProfile({ ...base, englishTest: "englishScore" as const, e
   .find((r) => r.institution.slug === "lithuanian-engineering-college");
 const likFail = assessProfile({ ...base, englishTest: "englishScore" as const, englishScore: 380 })
   .find((r) => r.institution.slug === "lithuanian-engineering-college");
-rec("E2. EnglishScore is judged against LIK's published 400, both directions",
-  likPass.englishCheck === "pass" && likFail.englishCheck === "pending",
+rec("E2. EnglishScore at LIK is unknown in both directions — the 2027 page publishes only IELTS/TOEFL",
+  likPass.englishCheck === "unknown" && likFail.englishCheck === "unknown",
   `420 → ${likPass.englishCheck}, 380 → ${likFail.englishCheck}`);
 
 rec("D5. Kauno kolegija's published 4-year Diploma in Engineering route passes",
@@ -302,7 +305,7 @@ rec("P2. No caveat leaks into the ordered steps",
 // cannot deliver — this is the regression guard for that exact mistake.
 const verifiedOnly = strongPlan.steps.reduce((sum, step) => sum + step.unlocks, 0);
 rec("P3. 'Unlocks' never counts an unverified institution",
-  strongRows.filter((r) => r.verdict === "unverified").length === 20 &&
+  strongRows.filter((r) => r.verdict === "unverified").length === 19 &&
   strongPlan.steps.every((step) =>
     step.institutions.every((slug) =>
       step.unlocks === 0 || strongRows.find((r) => r.institution.slug === slug)?.verdict === "conditional")),
@@ -989,6 +992,27 @@ rec("PK14. The one Pakistan record with no sources (LCSS) hides the empty source
     );
   })(),
   "LCSS has 0 sources by design (no intake published) and the profile guards the block");
+
+rec("LIK1. LIK's 2027/2028 details are live everywhere: 31 March deadline, €150 fee, OMPT-B 50, six programmes",
+  (() => {
+    const lt = colleges.find((c) => c.slug === "lithuanian-engineering-college") as any;
+    const pk = getPkUniversity("lithuanian-engineering-college")!;
+    const ompt = getOmpt("lithuanian-engineering-college");
+    return (
+      lt?.deadlineSummary === "31 March 2027" &&
+      lt?.feeSummary === "€150" &&
+      lt?.verifiedOn === "17 November 2026" &&
+      lt?.facts.opening[0].text.includes("portal for 2027/2028 is open") &&
+      lt?.facts.deadline[1].text.includes("31 March 2027") &&
+      ompt.status === "required" && ompt.minimumPercent === 50 && ompt.versions?.includes("B") &&
+      pk.applicationWindow.value.includes("31 March 2027") &&
+      pk.applicationFee.value.includes("€150") &&
+      pk.mathematicsTest.value.includes("OMPT-B") &&
+      pk.publishedSummary.value.includes("31 March 2027") &&
+      getOmpt("lithuanian-engineering-college").note.includes("Bangladesh")
+    );
+  })(),
+  "LT record + PK record + OMPT engine all carry the official 2027 cycle (page + rules PDF checked 17 Nov 2026)");
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

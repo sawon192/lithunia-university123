@@ -45,7 +45,7 @@ const CYCLE: Record<string, [fee: string, deadline: string]> = {
   "panevezys-college": ["€100", "1 July · cycle pending"],
   "alytus-college": ["Via KK €120", "Via KK · 1 May 2027"],
   "siauliai-state-college": ["Amount to confirm", "Spring round opens Oct 2026"],
-  "lithuanian-engineering-college": ["€100", "15 April 2027"],
+  "lithuanian-engineering-college": ["€150", "31 March 2027"],
   "st-ignatius-of-loyola-college": ["€100", "20 May · cycle pending"],
   "kolpingo-kolegija": ["€100", "Not confirmed"],
   "lithuanian-centre-for-social-sciences": ["Not applicable", "Not applicable"],
@@ -259,7 +259,7 @@ const PRIORITY: PkUniversityRequirements[] = [
       "likApply",
     ),
     subjectRequirements: f(
-      "No stream restriction is published. The fourteen professional Bachelor's programmes are in aeronautical, civil, electrical and electronic, mechanical and transport engineering and environmental engineering — programme subject requirements apply.",
+      "No stream restriction is published. The six professional Bachelor's programmes listed for 2027/2028 are Automotive, Electronic, Sustainable Construction, Aircraft Systems Engineering, Land Use Planning and Real Estate Surveying, and Forestry — programme subject requirements apply.",
       C,
       "likApply",
     ),
@@ -275,12 +275,12 @@ const PRIORITY: PkUniversityRequirements[] = [
       "likApply",
     ),
     englishRequirements: f(
-      "Proof of English proficiency is required; published accepted certificates include British Council EnglishScore (400). An interview in English is part of the process.",
+      "CEFR B2 proof of English proficiency: IELTS Academic 6.0 or TOEFL iBT Test Centre Edition 72 (previous scale) / 4.0 (new scale); TOEFL Home Edition is not accepted. Earlier 2026 statements also named PTE/CAE/EnglishScore — those no longer appear on the current page, so confirm anything beyond IELTS/TOEFL with admissions. An interview in English is part of the process. Acceptance here never implies acceptance at another university.",
       C,
       "likApply",
     ),
     mathematicsTest: f(
-      "All candidates must pass LIK's university-designed mathematics examination — passing threshold 70%, held at scheduled times.",
+      "OMPT-B mathematics entrance examination is required for applicants from Pakistan (with Bangladesh and Nepal): minimum 50%, result no more than two years old, at most two attempts per year, verifiable by 31 March 2027. The score replaces the mathematics grade in the competitive score (CS = 0.5M + 0.3F + 0.2A).",
       C,
       "likApply",
     ),
@@ -290,12 +290,12 @@ const PRIORITY: PkUniversityRequirements[] = [
       "likApply",
     ),
     applicationWindow: f(
-      "One intake per year (September). Admission deadline 1 April 2027; studies start 1 October 2027; the 2027/2028 portal opens soon. No spring intake.",
+      "One intake per year (September). Admission deadline 31 March 2027; studies start 1 October 2027; the 2027/2028 portal is open now at apply.lik.tech. No spring intake.",
       C,
       "likApply",
     ),
     applicationFee: f(
-      "€100 application fee by bank transfer (SEB IBAN LT54 7044 0600 0301 1752, reference ID_number_Name_Surname_Application-fee 2026); all bank charges borne by the payer.",
+      "€150 application fee by bank transfer (SEB IBAN LT54 7044 0600 0301 1752, reference ID_number_Name_Surname_Application-fee 2027); all bank charges borne by the payer.",
       C,
       "likApply",
     ),
@@ -306,12 +306,12 @@ const PRIORITY: PkUniversityRequirements[] = [
       "likApply",
     ),
     publishedSummary: f(
-      "LIK publishes its full process — legalised HSSC, €100 fee, maths exam ≥70%, English interview, 1 April 2027 deadline, €4,000 tuition — but no grade floor for Pakistan: the academic minimum is not published.",
+      "LIK publishes its full process — legalised HSSC, €150 fee, OMPT-B ≥50% for Pakistani applicants, English interview, 31 March 2027 deadline, €4,000 tuition — but no Pakistan-specific grade floor: the general 7.5 average is stated only 'depending on the grading system of the applicant's country'.",
       NP,
       "likApply",
     ),
     sources: ["likApply", "skvcPk", "hcchPakistan", "mofaPk"],
-    notes: ["LIK's own mathematics exam is not an OMPT certificate."],
+    notes: ["Since the 2027 admission rules, LIK requires an OMPT-B result (50%) from Pakistani applicants — the earlier university-designed maths exam no longer applies."],
   }),
   rec("lithuania-business-college", "Lithuania Business College (LTVK / LBC)", "LTVK", "College", true, {
     status: NP,

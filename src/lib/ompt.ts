@@ -169,8 +169,11 @@ export const omptBySlug: Record<string, OmptProfile> = {
 
   /* ── Colleges ─────────────────────────────────────────────────────── */
   "lithuanian-engineering-college": {
-    ...silence("LIK's Degree Studies page and its 2026 admission procedure"),
-    alternative: "The college's own mathematics test (70% pass mark) plus a motivational interview in English",
+    status: "required",
+    minimumPercent: 50,
+    versions: ["B"],
+    verifiedOn: ON,
+    note: "LIK's 2027 admission rules require the OMPT-B mathematics entrance examination from applicants who completed secondary education in Pakistan, Bangladesh or Nepal — 50% minimum, result no more than two years old, at most two attempts per year, verifiable by 31 March 2027. The score replaces the mathematics grade in the competitive score (CS = 0.5M + 0.3F + 0.2A). An English motivation interview is still required.",
   },
   "kauno-kolegija": {
     ...silence("Kauno kolegija's admission procedure and programme pages"),

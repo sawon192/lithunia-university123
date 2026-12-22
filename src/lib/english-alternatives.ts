@@ -398,9 +398,9 @@ export const englishAlternativesBySlug: Record<string, EnglishAlternatives> = {
   "lithuanian-engineering-college": {
     moiAccepted: "unconfirmed",
     internalEnglishTest: { available: false },
-    alternativeEnglishCertificates: ["EnglishScore (British Council)"],
+    alternativeEnglishCertificates: [],
     englishRequirementNotes:
-      "CEFR B2. Published scores: Academic IELTS 5.5, Pearson PTE Academic 59, TOEFL 72, CAE 160 and English Score 400 — the British Council EnglishScore certificate is named on the Degree Studies page. A motivational interview in English is required even when a certificate is supplied. The formal 2026 admission-procedure PDF omits EnglishScore, so that acceptance rests on the Degree Studies page.",
+      "CEFR B2. The current Degree Studies page and the 2027 admission rules publish IELTS Academic 6.0 and TOEFL iBT Test Centre Edition 72 (previous scale) / 4.0 (new scale); TOEFL Home Edition is not accepted. A motivational interview in English is required even when a certificate is supplied. Earlier 2026 statements also named PTE 59, CAE 160 and EnglishScore 400 — those no longer appear on the current page, so confirm anything beyond IELTS/TOEFL with admissions.",
     englishRequirementSource: "likDegreeStudies",
     englishRequirementVerifiedAt: ON,
     englishRequirementStatus: "officially_confirmed",
