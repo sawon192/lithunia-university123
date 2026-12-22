@@ -1,8 +1,10 @@
 import { PkStatusBadge } from "@/components/pk-status-badge";
 import { SiteHeader } from "@/components/site-shell";
-import { ArrowLeft, ArrowUpRight, ExternalLink, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Camera, ExternalLink, TriangleAlert } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { institutionPhotos } from "@/lib/research";
 import { getPkSource, PK_VERIFIED_ON } from "@/lib/pakistan/sources";
 import type { PkField } from "@/lib/pakistan/types";
 import { PAKISTAN_UNIVERSITIES, getPkUniversity } from "@/lib/pakistan/universities";
@@ -70,7 +72,7 @@ export default async function PakistanUniversityPage({ params }: { params: Promi
         <section className="simple-hero pk-hero pk-hero-compact">
           <div className="container">
             <div className="eyebrow">
-              <span className="eyebrow-rule" />
+              <span className="eyebrow-rule" /><span className="flag flag-pk" aria-hidden="true" />
               PAKISTAN · {uni.institutionType.toUpperCase()}{uni.priority ? " · PRIORITY DEEP DIVE" : ""}
             </div>
             <h1>{uni.shortName} <em>for Pakistan.</em></h1>
@@ -82,6 +84,27 @@ export default async function PakistanUniversityPage({ params }: { params: Promi
             </div>
           </div>
         </section>
+
+        {institutionPhotos[uni.slug] && (
+          <div className="de-profile-banner">
+            <Image
+              src={institutionPhotos[uni.slug].src}
+              alt={institutionPhotos[uni.slug].alt}
+              fill
+              sizes="100vw"
+              priority
+            />
+            <span className="de-profile-banner-veil" aria-hidden="true" />
+            <a
+              className="de-profile-banner-credit"
+              href={institutionPhotos[uni.slug].sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Camera size={12} /> <span>{institutionPhotos[uni.slug].credit}</span>
+            </a>
+          </div>
+        )}
 
         <section className="container pk-detail">
           {uni.publishedSummary.status !== "Officially Confirmed" && (

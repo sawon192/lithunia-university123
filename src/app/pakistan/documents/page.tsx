@@ -38,7 +38,7 @@ export default async function PakistanDocumentsPage() {
       <main className="pk-page">
         <section className="simple-hero pk-hero pk-hero-compact">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> PAKISTAN · DOCUMENT CHECKLIST</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-pk" aria-hidden="true" /> PAKISTAN · DOCUMENT CHECKLIST</div>
             <h1>Your documents,<br /><em>chain by chain.</em></h1>
             <p>
               Split into mandatory, conditional and institution-specific items — every line with its verification label and source.

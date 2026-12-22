@@ -12,7 +12,7 @@ import { checkOmptResult, exemptProgrammeFor, getOmpt, omptBySlug, omptSummary, 
 import { derivedGapYears, disciplineOf, effectiveGapYears, latestPassingYear, ratioCandidate, streamDiscipline, streamLabel, streamOptions } from "../src/lib/student-profile.ts";
 import { QUALIFICATIONS, parseApplication } from "../src/lib/validation.ts";
 import { getEnglishAlternatives } from "../src/lib/english-alternatives.ts";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { classifyEnglish, germanyBachelor, germanyMaster, germanyProgrammes, germanyUniversities, parseDeadline, urgencyOf } from "../src/lib/germany/data.ts";
 import { assessGermany, assessMatch, formatGermanGrade, toGermanGrade } from "../src/lib/germany/eligibility.ts";
 import { getInstitution, institutionPhotos, institutions } from "../src/lib/research.ts";
@@ -910,6 +910,51 @@ rec("DE15. All 14 German institutions have a credited photo, rendered on cards +
     );
   })(),
   "14 jpg files + credit entries (Wikimedia/official/public) + card & banner rendering + /credits section");
+
+rec("VIS1. Flags reach the desktop nav, mobile nav, footer and homepage destination badge",
+  (() => {
+    const shell = readFileSync("src/components/site-shell.tsx", "utf8");
+    const home = readFileSync("src/app/page.tsx", "utf8");
+    const count = (re: RegExp) => (shell.match(re) ?? []).length;
+    return (
+      count(/flag flag-pk/g) >= 3 &&
+      count(/flag flag-de/g) >= 5 &&
+      count(/flag flag-lt/g) >= 3 &&
+      count(/flag flag-bd/g) >= 1 &&
+      shell.includes('href="/pakistan"><span className="flag flag-pk"') &&
+      home.includes("new-badge") && home.includes("flag flag-de")
+    );
+  })(),
+  "nav (desktop+mobile), footer EXPLORE (+ new PK link), root NEW DESTINATION badge");
+
+rec("VIS2. Every hero eyebrow and LT kicker carries a country flag (LT / PK / DE pages)",
+  (() => {
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name === "page.tsx" ? [`${dir}/${e.name}`] : [],
+      );
+    const pages = walk("src/app");
+    const eyebrowPages = pages.filter((p) => readFileSync(p, "utf8").includes('className="eyebrow"'));
+    const allFlagged = eyebrowPages.length >= 15 && eyebrowPages.every((p) => readFileSync(p, "utf8").includes('className="flag '));
+    const ltKickers = ["src/app/apply/page.tsx", "src/app/methodology/page.tsx", "src/app/shortlist/page.tsx",
+      "src/app/credits/page.tsx", "src/app/eligibility/page.tsx", "src/app/universities/[slug]/page.tsx"];
+    return allFlagged && ltKickers.every((p) => readFileSync(p, "utf8").includes("flag flag-lt"));
+  })(),
+  `${"≥15"} eyebrow pages flagged + 6 LT hero/kicker pages carry flag-lt`);
+
+rec("PK13. Pakistan directory + profiles reuse the credited institution photographs",
+  (() => {
+    const dir = readFileSync("src/app/pakistan/universities/page.tsx", "utf8");
+    const prof = readFileSync("src/app/pakistan/universities/[slug]/page.tsx", "utf8");
+    return (
+      PAKISTAN_UNIVERSITIES.length === 27 &&
+      PAKISTAN_UNIVERSITIES.every((u) => Boolean(institutionPhotos[u.slug])) &&
+      dir.includes("pk-card-media") && dir.includes("pk-row-thumb") && dir.includes("institutionPhotos") &&
+      prof.includes("de-profile-banner") && prof.includes("institutionPhotos[uni.slug].credit") &&
+      prof.includes("institutionPhotos[uni.slug].sourceUrl")
+    );
+  })(),
+  "27/27 photos, priority card + table thumb + profile banner with credit link");
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

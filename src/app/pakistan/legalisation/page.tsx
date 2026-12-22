@@ -23,7 +23,7 @@ export default async function PakistanLegalisationPage() {
       <main className="pk-page">
         <section className="simple-hero pk-hero pk-hero-compact">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> PAKISTAN · DOCUMENT LEGALISATION</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-pk" aria-hidden="true" /> PAKISTAN · DOCUMENT LEGALISATION</div>
             <h1>From IBCC to SKVC —<br /><em>the legalisation chain.</em></h1>
             <p>
               What is confirmed by official sources, and what still needs a university or authority to confirm it. Pakistan has been a

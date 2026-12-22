@@ -21,7 +21,7 @@ export default async function PakistanEnglishPage() {
       <main className="pk-page">
         <section className="simple-hero pk-hero pk-hero-compact">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> PAKISTAN · ENGLISH REQUIREMENTS</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-pk" aria-hidden="true" /> PAKISTAN · ENGLISH REQUIREMENTS</div>
             <h1>One list per university.<br /><em>Never a shared assumption.</em></h1>
             <p>
               Each row below is that institution&apos;s own published list for international applicants. A test accepted at one university

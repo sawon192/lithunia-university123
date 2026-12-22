@@ -16,7 +16,7 @@ export default function EligibilityPage() {
     <main className="eligibility-page">
       <section className="diploma-hero"><div className="container">
         <div className="detail-breadcrumb"><Link href="/">Home</Link><span>/</span><strong>Eligibility check</strong></div>
-        <div className="section-kicker"><span>FREE ASSESSMENT</span> SEPTEMBER 2027 INTAKE</div>
+        <div className="section-kicker"><span className="flag flag-lt" aria-hidden="true" /><span>FREE ASSESSMENT</span> SEPTEMBER 2027 INTAKE</div>
         <h1>Check your eligibility<br /><em>in minutes.</em></h1>
         <p className="diploma-lead">Enter the student&apos;s academic profile and get a full eligibility assessment against every researched Lithuanian university and college — which institutions are eligible, conditionally eligible, not eligible, or need confirmation, with the official source behind every rule.</p>
         <div className="diploma-legend">

@@ -27,7 +27,7 @@ export default function ApplyPage() {
         <section className="simple-hero apply-hero">
           <div className="container">
             <Link href="/" className="simple-back"><ArrowLeft size={16} /> Back to the guide</Link>
-            <div className="section-kicker light-kicker"><span>SEPTEMBER 2027</span> STUDENT APPLICATION</div>
+            <div className="section-kicker light-kicker"><span className="flag flag-lt" aria-hidden="true" /><span>SEPTEMBER 2027</span> STUDENT APPLICATION</div>
             <div className="simple-hero-row">
               <div>
                 <h1>Scan to start your <em>application.</em></h1>

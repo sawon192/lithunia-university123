@@ -34,7 +34,7 @@ export default function CreditsPage() {
             <Link href="/" className="simple-back">
               <ArrowLeft size={16} /> Back to overview
             </Link>
-            <div className="section-kicker light-kicker">
+            <div className="section-kicker light-kicker"><span className="flag flag-lt" aria-hidden="true" />
               <span>IMAGE SOURCES</span> CAMPUS PHOTOGRAPHS
             </div>
             <div className="simple-hero-row">

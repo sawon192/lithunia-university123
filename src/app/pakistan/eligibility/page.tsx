@@ -17,7 +17,7 @@ export default async function PakistanEligibilityPage() {
       <main className="pk-page">
         <section className="simple-hero pk-hero pk-hero-compact">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> PAKISTAN · ELIGIBILITY ASSESSMENT</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-pk" aria-hidden="true" /> PAKISTAN · ELIGIBILITY ASSESSMENT</div>
             <h1>Your profile,<br /><em>checked against published rules.</em></h1>
             <p>
               An engine built only on the Pakistan database. Verified failures return Not Eligible; unpublished requirements return

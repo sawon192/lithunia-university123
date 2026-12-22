@@ -1,7 +1,9 @@
 import { PkStatusBadge } from "@/components/pk-status-badge";
 import { SiteHeader } from "@/components/site-shell";
 import { ArrowUpRight, Download, Sparkles } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+import { institutionPhotos } from "@/lib/research";
 import { PK_VERIFIED_ON } from "@/lib/pakistan/sources";
 import { PAKISTAN_UNIVERSITIES } from "@/lib/pakistan/universities";
 
@@ -67,7 +69,7 @@ export default async function PakistanUniversitiesPage() {
       <main className="pk-page">
         <section className="simple-hero pk-hero pk-hero-compact">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /> PAKISTAN · INSTITUTION DIRECTORY</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-pk" aria-hidden="true" /> PAKISTAN · INSTITUTION DIRECTORY</div>
             <h1>Requirements, <em>institution by institution.</em></h1>
             <p>
               Sixteen research fields per institution, each with its own label: Officially Confirmed, University Confirmation Required,
@@ -94,6 +96,16 @@ export default async function PakistanUniversitiesPage() {
           <div className="pk-card-grid">
             {priority.map((u) => (
               <Link key={u.slug} href={`/pakistan/universities/${u.slug}`} className="pk-card">
+                {institutionPhotos[u.slug] && (
+                  <span className="pk-card-media">
+                    <Image
+                      src={institutionPhotos[u.slug].src}
+                      alt={institutionPhotos[u.slug].alt}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 340px"
+                    />
+                  </span>
+                )}
                 <span className="pk-card-flag"><Sparkles size={12} /> PRIORITY</span>
                 <span className="pk-card-type">{u.institutionType}</span>
                 <h3>{u.shortName}</h3>
@@ -132,8 +144,17 @@ export default async function PakistanUniversitiesPage() {
                 {rest.map((u) => (
                   <tr key={u.slug}>
                     <td>
-                      <strong>{u.shortName}</strong>
-                      <small>{u.name}</small>
+                      <span className="pk-inst-cell">
+                        <span className="pk-row-thumb" aria-hidden="true">
+                          {institutionPhotos[u.slug] && (
+                            <Image src={institutionPhotos[u.slug].src} alt="" fill sizes="72px" />
+                          )}
+                        </span>
+                        <span className="pk-inst-names">
+                          <strong>{u.shortName}</strong>
+                          <small>{u.name}</small>
+                        </span>
+                      </span>
                     </td>
                     <td>{u.institutionType}</td>
                     <td><PkStatusBadge status={u.academicRequirements.status} /></td>
