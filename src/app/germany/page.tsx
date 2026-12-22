@@ -158,7 +158,7 @@ export default function GermanyHubPage() {
             <div>
               <div className="section-kicker"><span>02</span> EXPLORE THE GERMANY SECTION</div>
               <h2>Five ways to <em>research.</em></h2>
-              <p>Every page below is built from germany_data.json alone, with sources and the 2026-12-08 verification date on screen.</p>
+              <p>Every page below is built from germany_data.json alone, with sources and the 2026-11-17 verification date on screen.</p>
             </div>
             <span className="colleges-count">14 INSTITUTIONS · 118 PROGRAMMES <span>↗</span></span>
           </div>

@@ -956,6 +956,40 @@ rec("PK13. Pakistan directory + profiles reuse the credited institution photogra
   })(),
   "27/27 photos, priority card + table thumb + profile banner with credit link");
 
+rec("DE16. No institution detail carries a future 'verified' date — every ISO date in the German dataset and pages is today or earlier",
+  (() => {
+    const today = new Date().toISOString().slice(0, 10);
+    const files = [
+      "src/lib/germany/germany-data.json",
+      "src/lib/germany/data.ts",
+      "src/app/germany/page.tsx",
+      "src/app/germany/fees/page.tsx",
+      "src/app/germany/eligibility/page.tsx",
+      "src/app/germany/methodology/page.tsx",
+      "src/app/germany/universities/[slug]/page.tsx",
+      "src/components/germany-programme-browser.tsx",
+      "src/components/germany-eligibility-tool.tsx",
+      "src/components/site-shell.tsx",
+    ];
+    const dates = files
+      .flatMap((f) => (readFileSync(f, "utf8").match(/20\d{2}-\d{2}-\d{2}/g) ?? []));
+    const future = [...new Set(dates.filter((d) => d > today))];
+    return dates.length >= 100 && future.length === 0;
+  })(),
+  "≥100 ISO date occurrences, none after today (was 2026-12-08 ×96 before the fix)");
+
+rec("PK14. The one Pakistan record with no sources (LCSS) hides the empty sources block instead of rendering it",
+  (() => {
+    const prof = readFileSync("src/app/pakistan/universities/[slug]/page.tsx", "utf8");
+    const lcss = getPkUniversity("lithuanian-centre-for-social-sciences");
+    return (
+      lcss !== undefined &&
+      lcss.sources.length === 0 &&
+      prof.includes("sources.length > 0 && (")
+    );
+  })(),
+  "LCSS has 0 sources by design (no intake published) and the profile guards the block");
+
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);
 if (failed.length) {

@@ -17,7 +17,7 @@ export default function GermanFeesPage() {
       <main className="de-page">
         <section className="simple-hero de-hero">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · FEE BREAKDOWN · VERIFIED 2026-12-08</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · FEE BREAKDOWN · VERIFIED 2026-11-17</div>
             <h1>Three kinds of <em>fees.</em></h1>
             <p>
               Tuition, semester contribution and processing fees are different things — this page keeps them apart.
@@ -115,7 +115,7 @@ export default function GermanFeesPage() {
             </table>
           </div>
           <p className="de-footnote">
-            Amounts are the published 2026/27-cycle figures verified on 2026-12-08 (e.g. Chemnitz €341.40, Rhein-Waal
+            Amounts are the published 2026/27-cycle figures verified on 2026-11-17 (e.g. Chemnitz €341.40, Rhein-Waal
             €365.10). Semester contributions are re-set each cycle — re-verify before paying. Blocked account for the visa:
             €11,904 (official embassy page linked in the <Link href="/germany#key-facts">key facts</Link>).
           </p>

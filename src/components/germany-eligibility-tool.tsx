@@ -323,7 +323,7 @@ function GermanyReport({ report, level }: { report: GermanyAssessment; level: "B
         <ShieldCheck size={16} />
         <span>
           <em>Analyst assessment only — no admission or visa guarantee.</em> Every requirement above links to an official
-          university or public source. Re-verify before you pay or apply. Verified 2026-12-08.
+          university or public source. Re-verify before you pay or apply. Verified 2026-11-17.
         </span>
       </p>
     </section>

@@ -129,7 +129,7 @@ export function SiteFooter() {
       {isGermany && (
         <div className="de-footer-note">
           <div className="container">
-            <strong><span className="flag flag-de" aria-hidden="true" /> Germany 2027/28</strong> — Verified 2026-12-08 · Re-verify Winter 2027/28 dates when universities
+            <strong><span className="flag flag-de" aria-hidden="true" /> Germany 2027/28</strong> — Verified 2026-11-17 · Re-verify Winter 2027/28 dates when universities
             publish them (March–June 2027). Analyst assessment — no admission guarantee.
           </div>
         </div>

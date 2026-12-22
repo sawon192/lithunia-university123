@@ -147,6 +147,7 @@ export default async function PakistanUniversityPage({ params }: { params: Promi
             </div>
           )}
 
+          {sources.length > 0 && (
           <div className="pk-sources-block">
             <h2>Sources for this row</h2>
             <div className="pk-source-list">
@@ -163,6 +164,7 @@ export default async function PakistanUniversityPage({ params }: { params: Promi
             </div>
             <p className="pk-footnote">Source priority: 1 university sites · 2 regulations · 3 international offices · 4 SKVC · 5 HEC · 6 MOFA. The canonical line for anything unpublished: <em>&ldquo;Pakistan-specific requirement not officially confirmed. Contact the university.&rdquo;</em></p>
           </div>
+          )}
         </section>
       </main>
     </>

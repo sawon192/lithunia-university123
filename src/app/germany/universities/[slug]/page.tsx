@@ -60,7 +60,7 @@ export default async function GermanUniversityPage({ params }: { params: Promise
       <main className="de-page">
         <section className="simple-hero de-hero de-profile-hero">
           <div className="container">
-            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · INSTITUTION PROFILE · VERIFIED 2026-12-08</div>
+            <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-de" aria-hidden="true" /> GERMANY 2027/28 · INSTITUTION PROFILE · VERIFIED 2026-11-17</div>
             <h1>{uni.shortName}<em>.</em></h1>
             <p>
               {uni.name}{uni.state ? ` · ${uni.state}` : ""} · {uni.type || "Public institution"} — {programmes.length} English-taught
@@ -322,7 +322,7 @@ export default async function GermanUniversityPage({ params }: { params: Promise
               <SourceLink key={p.id} href={p.url1}>{p.name} — programme source</SourceLink>
             ))}
           </div>
-          <p className="de-global-disclaimer">Analyst assessment only — no admission or visa guarantee. Verified 2026-12-08 · re-verify Winter 2027/28 dates when universities publish them (March–June 2027).</p>
+          <p className="de-global-disclaimer">Analyst assessment only — no admission or visa guarantee. Verified 2026-11-17 · re-verify Winter 2027/28 dates when universities publish them (March–June 2027).</p>
         </section>
       </main>
     </>

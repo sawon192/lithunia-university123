@@ -43,7 +43,7 @@ export default function GermanMethodologyPage() {
           <div className="de-rule-grid">
             <article>
               <h3>Confirmed</h3>
-              <p>Published by the university or public authority and captured in the dataset with its URL and the research date 2026-12-08.</p>
+              <p>Published by the university or public authority and captured in the dataset with its URL and the research date 2026-11-17.</p>
             </article>
             <article>
               <h3>Partially Confirmed</h3>

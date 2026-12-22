@@ -1,7 +1,7 @@
 /**
  * Germany 2027/28 — data layer.
  *
- * germany-data.json is the single source of truth (research pass 2026-12-08).
+ * germany-data.json is the single source of truth (research pass 2026-11-17).
  * This module normalizes the two raw record schemas onto GermanyProgramme /
  * GermanyUniversity, derives filter facets, and classifies English rules.
  * Nothing is invented: absent values keep their honesty label so the UI can

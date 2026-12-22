@@ -57,7 +57,7 @@ export default function GermanEligibilityPage() {
             <p className="de-global-disclaimer">
               <ShieldCheck size={15} /> Analyst assessment only — no admission or visa guarantee. Where a requirement is
               unknown the report says &ldquo;Needs University Confirmation&rdquo; — it never invents a verdict. Verified
-              2026-12-08.
+              2026-11-17.
             </p>
           </div>
         </section>

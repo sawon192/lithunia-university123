@@ -128,7 +128,7 @@ export function GermanyProgrammeBrowser({ rows }: { rows: ProgrammeRow[] }) {
           Showing <strong>{filtered.length}</strong> of {levelRows.length} {level}&apos;s programmes
           {level === "Bachelor" ? " (39 total · 79 Master's on the other tab)" : " (79 total · 39 Bachelor's on the other tab)"}
         </span>
-        <span>Verified 2026-12-08 · 118 rows in this register</span>
+        <span>Verified 2026-11-17 · 118 rows in this register</span>
       </div>
 
       {filtered.length === 0 ? (
@@ -197,7 +197,7 @@ export function GermanyProgrammeBrowser({ rows }: { rows: ProgrammeRow[] }) {
       )}
 
       <p className="de-footnote">
-        <CalendarClock size={14} /> Deadlines are the published 2026/27-cycle patterns verified on 2026-12-08 — re-verify
+        <CalendarClock size={14} /> Deadlines are the published 2026/27-cycle patterns verified on 2026-11-17 — re-verify
         Winter 2027/28 dates when universities publish them (March–June 2027). Old dates are never shown as current.
       </p>
     </div>

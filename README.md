@@ -231,7 +231,7 @@ no code with the Bangladesh eligibility rules).
 
 A second destination (Lithuania stays the default), same design language and research-desk honesty
 standards. The dataset **`src/lib/germany/germany-data.json`** is the single source of truth
-(research pass 2026-12-08): 14 institutions, 39 Bachelor's + 79 Master's programmes (118 rows),
+(research pass 2026-11-17): 14 institutions, 39 Bachelor's + 79 Master's programmes (118 rows),
 31 register sources, 10 fixed Bangladesh rules.
 
 - **Destination switcher** in the utility bar — `Lithuania 2027 | Germany 2027/28` — plus a
@@ -877,20 +877,23 @@ requires `npm run start` on port 3100 and `playwright` installed locally). **11/
 ### Queued eligibility features — acceptance checks
 
 `npm run test:eligibility` (bundles `scripts/eligibility-features.check.ts` with the project's own
-esbuild, then runs it in Node). **114/114 pass** (87 Bangladesh checks + 12 Pakistan checks: PK1–PK12
+esbuild, then runs it in Node). **119/119 pass** (87 Bangladesh checks + 14 Pakistan checks: PK1–PK14
 cover the 27×16 field structure, the four verification labels, official-host sources, the four
 published grade floors, the Aqsa Haq test profile, verified-only failures, the English comparison
 rows, the three document tiers, the legalisation flow, nav + canonical pending line, no Bangladesh
-rule leakage into the Pakistan engine, and the ten priority deep dives; + 12 Germany checks: DE1–DE12
-cover the 14/39+79/31/10 dataset counts, normalization (mapped institutions, unique slugs, source
-URLs), honesty-label survival, HSC-only → Conditional-with-Studienkolleg (never blocked by HZB),
-CGPA 3.70/4.00 → ≈1.5 with the visible pass-grade assumption, IELTS 6.5 meeting 6.0/6.5 but flagged
-short of C1 (7.0), MOI country-list rows showing "Bangladesh NOT included", the report structure
-(action plan → four groups → conditions you cannot change → disclaimer), the seven routes + 14-SSG
-profiles, deadline urgency/early flags, the three fee categories with no €0 tuition, and the
-destination switcher + footer disclaimer; + 15 Germany checks: DE1–DE15 add the nav/home
-destination links (A21), the four CSS country flags in the switchers and hero eyebrows, and the
-14 credited German campus photos rendered on cards, profile banners and `/credits`).
+rule leakage into the Pakistan engine, the ten priority deep dives, the institution-photo reuse on
+Pakistan cards and profiles (PK13), and the hidden empty sources block on the LCSS record (PK14);
++ 16 Germany checks: DE1–DE16 cover the 14/39+79/31/10 dataset counts, normalization (mapped
+institutions, unique slugs, source URLs), honesty-label survival, HSC-only →
+Conditional-with-Studienkolleg (never blocked by HZB), CGPA 3.70/4.00 → ≈1.5 with the visible
+pass-grade assumption, IELTS 6.5 meeting 6.0/6.5 but flagged short of C1 (7.0), MOI country-list
+rows showing "Bangladesh NOT included", the report structure (action plan → four groups →
+conditions you cannot change → disclaimer), the seven routes + 14-SSG profiles, deadline
+urgency/early flags, the three fee categories with no €0 tuition, the destination switcher +
+footer disclaimer, the nav/home destination links (DE13), the four CSS country flags (DE14), the
+14 credited German campus photos on cards, profile banners and `/credits` (DE15), and the rule
+that no institution detail may carry a future verified date (DE16); + 2 visual checks VIS1–VIS2
+for flag coverage across the nav, footer, badge and every hero eyebrow).
 
 ### Campus photographs
 
