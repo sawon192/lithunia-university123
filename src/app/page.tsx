@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/site-shell";
 import { TrustStrip, ContactSection } from "@/components/site-contact-sections";
 import { Testimonials } from "@/components/testimonials";
 import { UniversityDirectory } from "@/components/university-directory";
+import { AnimatedCounter } from "@/components/animated-counter";
 import { collegeCount, institutions, posterNotes, sources, universityCount, VERIFIED_ON } from "@/lib/research";
 import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, CircleHelp, ClipboardCheck, Globe2, GraduationCap, Heart, MapPin, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
 import Image from "next/image";
@@ -15,26 +16,23 @@ export default async function HomePage() {
     <>
       <SiteHeader savedCount={savedSlugs.length} />
       <main>
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="container hero-layout">
-            <div className="hero-copy">
-              <div className="eyebrow"><span className="eyebrow-rule" /><span className="flag flag-lt" aria-hidden="true" /> THE 2027 / 28 ADMISSIONS EDITION</div>
-              <h1 id="hero-title">A clearer path<br />to <em>Lithuania.</em></h1>
-              <p className="hero-lead">University admissions, without the guesswork. Verified, source-linked guidance for students applying from Bangladesh.</p>
-              <div className="hero-buttons"><a href="#universities" className="button button-gold">Explore universities <ArrowUpRight size={18} /></a><Link href="/apply" className="button button-outline">Apply for 2027 <ArrowRight size={17} /></Link></div>
-              <div className="hero-trust"><span className="hero-trust-icon"><ShieldCheck size={20} strokeWidth={1.7} /></span><span><strong>Official sources, clearly cited</strong><small>Last researched {VERIFIED_ON} · Policies checked for Bangladesh</small></span></div>
-            </div>
-            <div className="hero-visual">
-              <Image src="/images/vilnius-old-town.jpg" alt="Historic St. Catherine's Church and the Vilnius skyline in Lithuania" fill priority sizes="(max-width: 850px) 100vw, 50vw" className="hero-image" />
-              <div className="hero-photo-overlay" />
-              <div className="hero-photo-top"><span className="hero-photo-flag"><i /><i /><i /></span> A NEW HORIZON, LITHUANIA</div>
-              <div className="hero-photo-bottom"><span><MapPin size={16} /> VILNIUS OLD TOWN</span><strong>54.6872° N&nbsp; 25.2797° E</strong></div>
-              <div className="hero-float"><span className="hero-float-star">✦</span><span><small>START YOUR JOURNEY</small><strong>September 2027</strong></span></div>
+        <section className="hero hero--fullbleed" aria-labelledby="hero-title">
+          <Image src="/images/institutions/vilnius-university.jpg" alt="The Grand Courtyard of Vilnius University, its arcaded galleries and baroque tower" fill priority sizes="100vw" className="hero-bg-img" />
+          <div className="hero-shade" aria-hidden="true" />
+          <div className="container hero-inner">
+            <div className="eyebrow hero-eyebrow"><span className="eyebrow-rule" /><span className="flag flag-lt" aria-hidden="true" /> THE 2027 / 28 ADMISSIONS EDITION</div>
+            <h1 id="hero-title">A clearer path<br />to <em>Lithuania.</em></h1>
+            <p className="hero-lead">University admissions, without the guesswork. Verified, source-linked guidance for students applying from Bangladesh.</p>
+            <div className="hero-buttons"><a href="#universities" className="button button-royal-solid">Explore universities <ArrowUpRight size={18} aria-hidden="true" /></a><Link href="/apply" className="button-underline">Apply for 2027 <span className="arr" aria-hidden="true">→</span></Link></div>
+            <div className="hero-facts">
+              <div><strong><AnimatedCounter value={institutions.length} /></strong><span>Institutions researched</span></div>
+              <div><strong><AnimatedCounter value={universityCount} /></strong><span>Universities</span></div>
+              <div><strong><AnimatedCounter value={collegeCount} /></strong><span>Colleges</span></div>
+              <p className="hero-trustline"><ShieldCheck size={16} aria-hidden="true" /><span><strong>Official sources, clearly cited</strong> · Last researched {VERIFIED_ON} · Policies checked for Bangladesh</span></p>
             </div>
           </div>
+          <a className="hero-credit" href="https://commons.wikimedia.org/wiki/File:The_Grand_Courtyard_of_Vilnius_University.Lithuania.jpg" target="_blank" rel="noreferrer">Photo: Wikimedia Commons</a>
         </section>
-
-        <div className="stats-strip"><div className="container stats-inner"><div><strong>{institutions.length.toString().padStart(2, "0")}</strong><span>Institutions researched</span></div><span className="stats-divider" /><div><strong>{universityCount}</strong><span>Universities</span></div><span className="stats-divider" /><div><strong>{collegeCount}</strong><span>Colleges</span></div><span className="stats-divider" /><div className="stats-last"><BadgeCheck size={21} /><span>Every important claim<br />links to its source</span></div></div></div>
 
         <TrustStrip />
         <section className="universities-section" id="universities"><div className="container">

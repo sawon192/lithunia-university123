@@ -864,7 +864,7 @@ rec("DE13. Lithuania side discovers Germany (nav + footer + home card) and LTVK'
       // A26: nav links now come from one navLinks array (className carried as
       // data) mapped into desktop + mobile navs; switcher + footer literals remain.
       shell.includes('className: "nav-germany"') &&
-      (shell.match(/navLinks\.map/g) ?? []).length >= 2 &&
+      ((shell.match(/navLinks\.map/g) ?? []).length + (shell.match(/primaryNavLinks\.map/g) ?? []).length) >= 2 &&
       (shell.match(/href:\s*"\/germany"/g) ?? []).length >= 2 && // the two navLinks entries
       (shell.match(/href="\/germany"/g) ?? []).length >= 2 && // switcher chip + footer
       shell.includes("Germany 2027/28");
@@ -931,12 +931,12 @@ rec("VIS1. Flags reach the desktop nav, mobile nav, footer and homepage destinat
       // A26: nav links live in ONE navLinks array mapped into both the
       // desktop nav and the mobile menu — assert the single source survives.
       count(/const navLinks/g) === 1 &&
-      count(/navLinks\.map/g) >= 2 &&
+      (count(/navLinks\.map/g) + count(/primaryNavLinks\.map/g)) >= 2 && count(/const primaryNavLinks/g) === 1 &&
       shell.includes("flag-pk") &&
       home.includes("new-badge") && home.includes("flag flag-de")
     );
   })(),
-  "nav (desktop+mobile from one navLinks source), footer EXPLORE (+ new PK link), root NEW DESTINATION badge");
+  "nav (desktop 5-link primaryNavLinks + mobile full navLinks in one component), footer EXPLORE (+ new PK link), root NEW DESTINATION badge");
 
 rec("VIS2. Every hero eyebrow and LT kicker carries a country flag (LT / PK / DE pages)",
   (() => {
@@ -945,7 +945,7 @@ rec("VIS2. Every hero eyebrow and LT kicker carries a country flag (LT / PK / DE
         e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name === "page.tsx" ? [`${dir}/${e.name}`] : [],
       );
     const pages = walk("src/app");
-    const eyebrowPages = pages.filter((p) => readFileSync(p, "utf8").includes('className="eyebrow"'));
+    const eyebrowPages = pages.filter((p) => /className="eyebrow[\s"]/.test(readFileSync(p, "utf8")));
     const allFlagged = eyebrowPages.length >= 15 && eyebrowPages.every((p) => readFileSync(p, "utf8").includes('className="flag '));
     const ltKickers = ["src/app/apply/page.tsx", "src/app/methodology/page.tsx", "src/app/shortlist/page.tsx",
       "src/app/credits/page.tsx", "src/app/eligibility/page.tsx", "src/app/universities/[slug]/page.tsx"];
@@ -1042,8 +1042,8 @@ rec("ENQ2. Form prefills from shortlist + ?institution=, has honeypot spam trap,
   applyFormSourceA.includes("within the same working day (office hours)"),
   "Prefill + honeypot + approved response-time wording all present in apply-form.tsx");
 
-rec("ENQ3. 'Book free counselling' sits in the header (+ mobile menu) and on profile Quick Facts with institution prefill",
-  pkShellSource.includes("Book free counselling") &&
+rec("ENQ3. 'Free consultation' sits in the header (+ mobile menu); profiles keep 'Book free counselling' on Quick Facts, both prefill the institution",
+  pkShellSource.includes("Free consultation") &&
   pkShellSource.includes("header-cta") &&
   profilePageSourceA.includes("apply?institution=${university.slug}") &&
   profilePageSourceA.includes("Book free counselling"),
@@ -1065,17 +1065,17 @@ const shellSourceD = readFileSync("src/components/site-shell.tsx", "utf8");
 
 rec("DES1. Premium palette tokens are defined once in :root (royal, gold, gold-ink, ivory, warm border)",
   globalsSourceD.includes("--royal:#1238A8") &&
-  globalsSourceD.includes("--gold:#C9A23F") &&
+  globalsSourceD.includes("--gold:#B8912F") &&
   globalsSourceD.includes("--gold-ink:#8C6D1F") &&
   globalsSourceD.includes("--paper:#FAF8F3") &&
   globalsSourceD.includes("--border:#E7E2D6") &&
-  globalsSourceD.includes("--r-card:18px"),
+  globalsSourceD.includes("--r-card:20px"),
   "Spec palette as CSS variables (+ @theme aliases); gold-ink keeps small gold text >= 4.5:1");
 
-rec("DES2. Fraunces + Inter webfonts load via Fontsource and every Georgia heading declaration uses the display token",
-  pkgSourceD.includes("@fontsource-variable/fraunces") &&
+rec("DES2. Cormorant Garamond + Inter webfonts load via Fontsource and every Georgia heading declaration uses the display token",
+  pkgSourceD.includes("@fontsource-variable/cormorant-garamond") &&
   pkgSourceD.includes("@fontsource-variable/inter") &&
-  globalsSourceD.includes("Fraunces Variable") &&
+  globalsSourceD.includes("Cormorant Garamond Variable") &&
   globalsSourceD.includes("Inter Variable") &&
   !globalsSourceD.includes('font-family:Georgia,"Times New Roman",serif'),
   "Variable fonts with font-display swap; Georgia remains only as the fallback inside the token");
@@ -1086,6 +1086,32 @@ rec("DES3. Header is translucent ivory with blur + scroll hairline; focus ring i
   globalsSourceD.includes(".site-header.is-scrolled") &&
   shellSourceD.includes("is-scrolled"),
   "Sticky blurred header gains its hairline + soft shadow only after scrolling");
+
+// --- A28 Round 2 Phase 1: Quiet Luxury hero + header ---
+const homeSourceR = readFileSync("src/app/page.tsx", "utf8");
+const shellSourceR = readFileSync("src/components/site-shell.tsx", "utf8");
+
+rec("DES4. Homepage hero is full-bleed editorial: VU Courtyard photo, navy shade, animated serif counters, all original hero text kept",
+  homeSourceR.includes("hero--fullbleed") &&
+  homeSourceR.includes("/images/institutions/vilnius-university.jpg") &&
+  homeSourceR.includes("AnimatedCounter") &&
+  homeSourceR.includes("A clearer path") &&
+  homeSourceR.includes("Institutions researched") &&
+  homeSourceR.includes("Last researched") &&
+  globalsSourceD.includes(".hero-shade") &&
+  globalsSourceD.includes("aspect-ratio:4/3") &&
+  globalsSourceD.includes(".footer-signoff") &&
+  globalsSourceD.includes(".section-kicker::before"),
+  "85vh photo hero with gold-rule kicker, animated 26/12/14 counters, photo credit retained");
+
+rec("DES5. Header: transparent over the homepage hero, 'Free consultation' CTA, 5-link desktop nav, full-screen mobile menu",
+  shellSourceR.includes("Free consultation") &&
+  shellSourceR.includes("is-home-top") &&
+  shellSourceR.includes("const primaryNavLinks") &&
+  shellSourceR.includes("primaryNavLinks.map") &&
+  globalsSourceD.includes(".site-header.is-home-top") &&
+  globalsSourceD.includes(".mobile-menu[open]>summary"),
+  "Home-top transparency + scroll blur; full nav preserved in the mobile menu");
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

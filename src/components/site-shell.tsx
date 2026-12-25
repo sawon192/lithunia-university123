@@ -80,6 +80,7 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
   const pathname = usePathname() ?? "/";
   const isPakistan = pathname.startsWith("/pakistan");
   const isGermany = pathname.startsWith("/germany");
+  const homeTop = !scrolled && pathname === "/";
   // Single source for both nav copies (desktop + mobile render this same list).
   const navLinks: NavLink[] = isGermany
     ? [
@@ -100,6 +101,23 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
         { href: "/methodology", label: "Our method" },
         { href: "/eligibility", label: "Eligibility" },
         { href: "/apply", label: "Apply" },
+      ];
+  // Desktop shows five primary links; the full list above renders in the
+  // mobile menu. Both derive from this one component (single source).
+  const primaryNavLinks: NavLink[] = isGermany
+    ? [
+        { href: "/germany#universities", label: "Institutions" },
+        { href: "/germany/programmes", label: "Programmes" },
+        { href: "/germany/deadlines", label: "Deadlines" },
+        { href: "/germany/eligibility", label: "Eligibility" },
+        { href: "/", label: "Lithuania 2027", flag: "flag-lt" },
+      ]
+    : [
+        { href: "/#universities", label: "Universities", flag: "flag-lt" },
+        { href: "/eligibility", label: "Eligibility" },
+        { href: "/diploma", label: "Diploma" },
+        { href: "/germany", label: "Germany", flag: "flag-de" },
+        { href: "/pakistan", label: "Pakistan", flag: "flag-pk" },
       ];
 
   useEffect(() => {
@@ -139,14 +157,14 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
           <span className="utility-date"><ShieldCheck size={13} strokeWidth={1.8} /> Last researched {VERIFIED_ON}</span>
         </div>
       </div>
-      <header className={scrolled ? "site-header is-scrolled" : "site-header"}>
+      <header className={`site-header${scrolled ? " is-scrolled" : ""}${homeTop ? " is-home-top" : ""}`}>
         <div className="container header-inner">
           <Link href="/" className="brand" aria-label="Go Abroad BD home">
             <span className="brand-mark brand-mark-logo"><BrandLogo size={48} /></span>
             <span className="brand-copy"><strong>GO ABROAD <em>BD</em></strong><small>YOUR JOURNEY. OUR GUIDANCE.</small></span>
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
-            {navLinks.map((link) => (
+            {primaryNavLinks.map((link) => (
               <Link key={`${link.href}-${link.label}`} href={link.href} className={link.className}>
                 {link.flag ? <span className={`flag ${link.flag}`} aria-hidden="true" /> : null} {link.label}
               </Link>
@@ -154,7 +172,7 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
           </nav>
           <div className="header-actions">
             <Link href="/#universities" className="header-search-link" aria-label="Search institutions"><Search size={19} strokeWidth={1.9} /></Link>
-            <Link href="/apply?intent=counselling" className="header-cta">Book free counselling</Link>
+            <Link href="/apply?intent=counselling" className="header-cta">Free consultation</Link>
             <Link href="/shortlist" className="shortlist-link"><Heart size={17} strokeWidth={1.85} /><span>Shortlist</span><span className="shortlist-count">{savedCount}</span></Link>
             <details className="mobile-menu">
               <summary aria-label="Open navigation"><Menu size={22} /></summary>
@@ -165,7 +183,7 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
                   </Link>
                 ))}
                 {isGermany && <Link href="/"><span className="flag flag-lt" aria-hidden="true" /> Lithuania 2027</Link>}
-                <Link href="/apply?intent=counselling">Book free counselling</Link>
+                <Link href="/apply?intent=counselling">Free consultation</Link>
                 <Link href="/shortlist">Shortlist ({savedCount})</Link>
               </nav>
             </details>
@@ -201,7 +219,8 @@ export function SiteFooter() {
         <div className="footer-links"><span>INFORMATION</span><Link href="/methodology">How we verify</Link><Link href="/credits">Photo credits</Link><Link href="/privacy">Privacy notice</Link><a href="https://studyin.lt/" target="_blank" rel="noreferrer">Study in Lithuania <ArrowUpRight size={14} /></a><a href="https://www.omptest.org/" target="_blank" rel="noreferrer">Official OMPT site <ArrowUpRight size={14} /></a></div>
         <div className="footer-contact"><span>HAVE A QUESTION?</span><p>Speak with the Go Abroad BD team about your next steps.</p><a href={isPakistan ? `https://wa.me/${WA_PAKISTAN}` : `https://wa.me/${WA_BANGLADESH}`} target="_blank" rel="noreferrer"><MapPin size={15} /> {isPakistan ? <>WhatsApp +370 626 16992</> : <>Bangladesh <span className="footer-contact-divider">/</span> WhatsApp +880 1714 640238</>} <ArrowUpRight size={15} /></a></div>
       </div>
-      <div className="container footer-bottom"><span>© {new Date().getFullYear()} Go Abroad BD · Research desk</span><span>Policies change. Always confirm with the institution before payment.</span><span>Photo: <a href="https://www.pexels.com/photo/st-catherine-s-church-in-vilnius-cityscape-28322469/" target="_blank" rel="noreferrer">Mr Alex Photography / Pexels</a></span></div>
+      <div className="container"><p className="footer-signoff">YOUR JOURNEY. OUR GUIDANCE.</p></div>
+      <div className="container footer-bottom"><span>© {new Date().getFullYear()} Go Abroad BD · Research desk</span><span>Policies change. Always confirm with the institution before payment.</span><span>Photo: <a href="https://commons.wikimedia.org/wiki/File:The_Grand_Courtyard_of_Vilnius_University.Lithuania.jpg" target="_blank" rel="noreferrer">Wikimedia Commons</a></span></div>
     </footer>
   );
 }
