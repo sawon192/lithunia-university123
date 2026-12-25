@@ -229,10 +229,10 @@ export type SourceKey = keyof typeof sources;
 export type FactStatus = "published" | "programme" | "earlier" | "unconfirmed" | "conflicting";
 
 export type VerificationStatus =
-  | "Officially Confirmed"
-  | "Published – Programme Specific"
-  | "Previous Intake Information"
-  | "Awaiting Official Confirmation"
+  | "Officially confirmed"
+  | "Programme specific"
+  | "Previous intake / date not fixed"
+  | "Awaiting confirmation"
   | "Conflicting Official Information";
 
 export type Fact = {
@@ -275,10 +275,12 @@ const earlier = (text: string, sourceKeys: SourceKey[]): Fact => fact(text, sour
 
 /** The five research states counsellors are trained to read. */
 export const factStatusLabels: Record<FactStatus, VerificationStatus> = {
-  published: "Officially Confirmed",
-  programme: "Published – Programme Specific",
-  earlier: "Previous Intake Information",
-  unconfirmed: "Awaiting Official Confirmation",
+  published: "Officially confirmed",
+  programme: "Programme specific",
+  earlier: "Previous intake / date not fixed",
+  unconfirmed: "Awaiting confirmation",
+  // Exception kept verbatim: collapsing a genuine conflict into "Awaiting
+  // confirmation" would hide a warning students need to see.
   conflicting: "Conflicting Official Information",
 };
 

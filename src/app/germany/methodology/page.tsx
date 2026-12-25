@@ -7,6 +7,7 @@ export const metadata = {
   title: "Germany Research Methodology — Germany 2027/28",
   description:
     "How the Germany 2027/28 section is verified: the source register, the four honesty labels, what Needs University Confirmation means, and the research date.",
+  openGraph: { title: "Germany Research Methodology — Germany 2027/28", description: "How the Germany 2027/28 section is verified: the source register, the four honesty labels, what Needs University Confirmation means, and the research date.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 export default function GermanMethodologyPage() {

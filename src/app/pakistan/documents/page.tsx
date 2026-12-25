@@ -9,6 +9,7 @@ export const metadata = {
   title: "Pakistan — Document Checklist",
   description:
     "Mandatory, conditional and institution-specific documents for Pakistani applicants to Lithuanian universities: SSC/HSSC chains, IBCC and HEC attestation, MoFA Apostille, sealed transcripts and university extras.",
+  openGraph: { title: "Pakistan — Document Checklist", description: "Mandatory, conditional and institution-specific documents for Pakistani applicants to Lithuanian universities: SSC/HSSC chains, IBCC and HEC attestation, MoFA Apostille, sealed transcripts and university extras.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 const TIERS: { id: PkDocumentTier; title: string; body: string }[] = [

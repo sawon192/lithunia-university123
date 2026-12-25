@@ -8,6 +8,7 @@ export const metadata = {
   title: "All 118 German Programmes — Germany 2027/28",
   description:
     "Every one of the 39 Bachelor's and 79 Master's English-taught programmes across 14 German institutions — English rule, selection class, deadline urgency and fees, filterable.",
+  openGraph: { title: "All 118 German Programmes — Germany 2027/28", description: "Every one of the 39 Bachelor's and 79 Master's English-taught programmes across 14 German institutions — English rule, selection class, deadline urgency and fees, filterable.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 export default function GermanProgrammesPage() {

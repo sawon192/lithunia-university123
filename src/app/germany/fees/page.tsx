@@ -8,6 +8,7 @@ export const metadata = {
   title: "Germany Fees — Tuition vs Semester Contribution vs uni-assist",
   description:
     "Three fee categories kept strictly separate for 14 German institutions: no regular tuition, the €280–405 semester contribution, and uni-assist €75 + €30 processing — plus the REMENA €2,500 exception.",
+  openGraph: { title: "Germany Fees — Tuition vs Semester Contribution vs uni-assist", description: "Three fee categories kept strictly separate for 14 German institutions: no regular tuition, the €280–405 semester contribution, and uni-assist €75 + €30 processing — plus the REMENA €2,500 exception.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 export default function GermanFeesPage() {

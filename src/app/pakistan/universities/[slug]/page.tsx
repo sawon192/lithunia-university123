@@ -16,7 +16,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const uni = getPkUniversity(slug);
-  return { title: uni ? `${uni.shortName} — Pakistan requirements` : "Pakistan requirements" };
+  const title = uni ? `${uni.shortName} — Pakistan requirements` : "Pakistan requirements";
+  const description = uni ? `Source-verified Pakistan admission requirements for ${uni.shortName}: documents, English, maths test, window and fee — each field labelled.` : undefined;
+  return { title, description, openGraph: { title, description, images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] } };
 }
 
 const FIELD_ROWS: { key: keyof import("@/lib/pakistan/types").PkUniversityRequirements; label: string }[] = [

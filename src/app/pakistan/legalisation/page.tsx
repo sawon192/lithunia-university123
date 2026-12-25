@@ -9,6 +9,7 @@ export const metadata = {
   title: "Pakistan — Document Legalisation",
   description:
     "IBCC attestation, HEC attestation, the MoFA Apostille (in force for Pakistan since 9 March 2023), what Lithuanian universities accept, and SKVC recognition — confirmed versus needs-confirmation.",
+  openGraph: { title: "Pakistan — Document Legalisation", description: "IBCC attestation, HEC attestation, the MoFA Apostille (in force for Pakistan since 9 March 2023), what Lithuanian universities accept, and SKVC recognition — confirmed versus needs-confirmation.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 export default async function PakistanLegalisationPage() {

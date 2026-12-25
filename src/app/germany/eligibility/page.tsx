@@ -8,6 +8,7 @@ export const metadata = {
   title: "Germany Eligibility Assessment — Germany 2027/28",
   description:
     "Independent eligibility engine for German admissions: HZB/Studienkolleg pathway gate, Modified Bavarian Formula with visible pass-grade assumptions, English gates with MOI country-list traps, selection class A–F, ordered action plan first.",
+  openGraph: { title: "Germany Eligibility Assessment — Germany 2027/28", description: "Independent eligibility engine for German admissions: HZB/Studienkolleg pathway gate, Modified Bavarian Formula with visible pass-grade assumptions, English gates with MOI country-list traps, selection class A–F, ordered action plan first.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 export default function GermanEligibilityPage() {

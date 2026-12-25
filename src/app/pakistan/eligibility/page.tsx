@@ -8,6 +8,7 @@ export const metadata = {
   title: "Pakistan — Eligibility Check",
   description:
     "Independent Pakistan eligibility engine: SSC/HSSC percentages, streams, degree figures, English test and gap checked against 27 institutions' published Pakistan requirements — Eligible, Conditionally Eligible, Not Eligible or Pending University Confirmation.",
+  openGraph: { title: "Pakistan — Eligibility Check", description: "Independent Pakistan eligibility engine: SSC/HSSC percentages, streams, degree figures, English test and gap checked against 27 institutions' published Pakistan requirements — Eligible, Conditionally Eligible, Not Eligible or Pending University Confirmation.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 export default async function PakistanEligibilityPage() {

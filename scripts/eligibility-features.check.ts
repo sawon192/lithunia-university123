@@ -861,8 +861,12 @@ rec("DE13. Lithuania side discovers Germany (nav + footer + home card) and LTVK'
     const shell = readFileSync("src/components/site-shell.tsx", "utf8");
     const home = readFileSync("src/app/page.tsx", "utf8");
     const shellOk =
-      shell.includes('className="nav-germany"') &&
-      (shell.match(/href="\/germany"/g) ?? []).length >= 3 && // desktop nav + mobile nav + footer
+      // A26: nav links now come from one navLinks array (className carried as
+      // data) mapped into desktop + mobile navs; switcher + footer literals remain.
+      shell.includes('className: "nav-germany"') &&
+      (shell.match(/navLinks\.map/g) ?? []).length >= 2 &&
+      (shell.match(/href:\s*"\/germany"/g) ?? []).length >= 2 && // the two navLinks entries
+      (shell.match(/href="\/germany"/g) ?? []).length >= 2 && // switcher chip + footer
       shell.includes("Germany 2027/28");
     const homeOk = home.includes("NEW DESTINATION") && home.includes('href="/germany"');
     const ltvk = colleges.find((c) => c.slug === "lithuania-business-college");
@@ -920,15 +924,19 @@ rec("VIS1. Flags reach the desktop nav, mobile nav, footer and homepage destinat
     const home = readFileSync("src/app/page.tsx", "utf8");
     const count = (re: RegExp) => (shell.match(re) ?? []).length;
     return (
-      count(/flag flag-pk/g) >= 3 &&
-      count(/flag flag-de/g) >= 5 &&
-      count(/flag flag-lt/g) >= 3 &&
-      count(/flag flag-bd/g) >= 1 &&
-      shell.includes('href="/pakistan"><span className="flag flag-pk"') &&
+      count(/flag-pk/g) >= 3 &&
+      count(/flag-de/g) >= 5 &&
+      count(/flag-lt/g) >= 3 &&
+      count(/flag-bd/g) >= 1 &&
+      // A26: nav links live in ONE navLinks array mapped into both the
+      // desktop nav and the mobile menu — assert the single source survives.
+      count(/const navLinks/g) === 1 &&
+      count(/navLinks\.map/g) >= 2 &&
+      shell.includes("flag-pk") &&
       home.includes("new-badge") && home.includes("flag flag-de")
     );
   })(),
-  "nav (desktop+mobile), footer EXPLORE (+ new PK link), root NEW DESTINATION badge");
+  "nav (desktop+mobile from one navLinks source), footer EXPLORE (+ new PK link), root NEW DESTINATION badge");
 
 rec("VIS2. Every hero eyebrow and LT kicker carries a country flag (LT / PK / DE pages)",
   (() => {

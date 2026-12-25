@@ -11,6 +11,7 @@ export const metadata = {
   title: "Pakistan Admission Guide",
   description:
     "Source-verified Lithuanian admission requirements for Pakistani students: HSSC and degree rules, IBCC/HEC attestation, Apostille, per-university English lists and an independent eligibility engine.",
+  openGraph: { title: "Pakistan Admission Guide", description: "Source-verified Lithuanian admission requirements for Pakistani students: HSSC and degree rules, IBCC/HEC attestation, Apostille, per-university English lists and an independent eligibility engine.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 const LINKS = [

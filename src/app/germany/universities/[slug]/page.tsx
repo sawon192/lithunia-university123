@@ -26,7 +26,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const uni = getGermanUniversity(slug);
-  return { title: uni ? `${uni.shortName} — Germany 2027/28` : "Germany 2027/28" };
+  const title = uni ? `${uni.shortName} — Germany 2027/28` : "Germany 2027/28";
+  const description = uni ? `Source-verified German admission requirements for ${uni.shortName}: HZB pathway, English rules, deadlines and fees for 2027/28.` : undefined;
+  return { title, description, openGraph: { title, description, images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] } };
 }
 
 function deadlineCell(p: GermanyProgramme, today: Date) {

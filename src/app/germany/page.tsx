@@ -28,6 +28,7 @@ export const metadata = {
   title: "Germany 2027/28 Admission Guide",
   description:
     "Source-verified German admission requirements for Bangladeshi students: HZB/Studienkolleg pathways, uni-assist, English rules per programme, deadlines, fees and an independent eligibility engine.",
+  openGraph: { title: "Germany 2027/28 Admission Guide", description: "Source-verified German admission requirements for Bangladeshi students: HZB/Studienkolleg pathways, uni-assist, English rules per programme, deadlines, fees and an independent eligibility engine.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 const LINKS = [

@@ -15,6 +15,7 @@ export const metadata = {
   title: "Germany Deadline Calendar 2027/28",
   description:
     "Winter and Summer 2027/28 application deadlines for 118 German programmes with urgency badges — early foreign-degree deadlines for Fulda, JLU and Paderborn flagged against the standard 15 Jul / 15 Jan pattern.",
+  openGraph: { title: "Germany Deadline Calendar 2027/28", description: "Winter and Summer 2027/28 application deadlines for 118 German programmes with urgency badges — early foreign-degree deadlines for Fulda, JLU and Paderborn flagged against the standard 15 Jul / 15 Jan pattern.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 const EARLY_FLAGS = [

@@ -10,11 +10,31 @@ import { AlertTriangle, CalendarClock, ShieldCheck, XCircle } from "lucide-react
 import type { MatchStrength } from "@/lib/germany/eligibility";
 import { isHonestyLabel } from "@/lib/germany/types";
 
+/** Unified display mapping for honesty labels (owner-approved A26).
+ *  Data values are untouched; "Rolling Admission" is a deadline type, not a
+ *  verification status, so it stays verbatim. Suffixes are preserved. */
+const DE_DISPLAY_MAP: [string, string][] = [
+  ["Needs University Confirmation", "Awaiting confirmation"],
+  ["Not Yet Published", "Not published"],
+  ["Not Published", "Not published"],
+  ["Unconfirmed", "Awaiting confirmation"],
+];
+
+export function deDisplayLabel(v: string): string {
+  for (const [from, to] of DE_DISPLAY_MAP) {
+    if (v === from) return to;
+    if (v.startsWith(`${from} `) || v.startsWith(`${from} (`) || v.startsWith(`${from}:`)) {
+      return to + v.slice(from.length);
+    }
+  }
+  return v;
+}
+
 /** Render a published value; honesty labels become visible chips. */
 export function GValue({ value, fallback = "Not Published" }: { value?: string; fallback?: string }) {
   const v = (value ?? "").trim();
   if (!v || isHonestyLabel(v)) {
-    return <span className="de-chip de-chip-pending">{!v ? fallback : v === "-" ? "Not Published" : v}</span>;
+    return <span className="de-chip de-chip-pending">{deDisplayLabel(!v ? fallback : v === "-" ? "Not Published" : v)}</span>;
   }
   return <span className="de-value">{v}</span>;
 }
@@ -42,7 +62,7 @@ export function StrengthBadge({ strength }: { strength: MatchStrength }) {
 
 export function UrgencyBadge({ urgency, label }: { urgency: string; label?: string }) {
   if (urgency === "not-published") {
-    return <span className="de-urgency de-urgency-pending"><AlertTriangle size={11} /> Needs University Confirmation</span>;
+    return <span className="de-urgency de-urgency-pending"><AlertTriangle size={11} /> Awaiting confirmation</span>;
   }
   if (urgency === "closed") {
     return <span className="de-urgency de-urgency-closed"><XCircle size={11} /> Passed — next cycle date shown</span>;

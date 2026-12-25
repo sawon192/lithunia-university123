@@ -10,6 +10,7 @@ export const metadata = {
   title: "Pakistan — English Requirements by University",
   description:
     "IELTS, PTE, TOEFL, Duolingo, EnglishScore, MOI and internal-test rules for each Lithuanian institution — one list per university, never a shared assumption.",
+  openGraph: { title: "Pakistan — English Requirements by University", description: "IELTS, PTE, TOEFL, Duolingo, EnglishScore, MOI and internal-test rules for each Lithuanian institution — one list per university, never a shared assumption.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 export default async function PakistanEnglishPage() {

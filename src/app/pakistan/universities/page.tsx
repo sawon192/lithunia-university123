@@ -11,6 +11,7 @@ export const metadata = {
   title: "Pakistan — University Requirements",
   description:
     "All 27 Lithuanian institutions with their Pakistan-specific requirements: grade floors, document chains, English lists, maths tests, windows and fees — each field labelled with its verification status.",
+  openGraph: { title: "Pakistan — University Requirements", description: "All 27 Lithuanian institutions with their Pakistan-specific requirements: grade floors, document chains, English lists, maths tests, windows and fees — each field labelled with its verification status.", images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "GO ABROAD BD" }] },
 };
 
 function csvCell(value: string): string {
