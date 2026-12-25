@@ -1058,6 +1058,35 @@ rec("ENQ4. No invented trust data: testimonials empty by design; contact email/a
   contactSourceA.includes("37062616992"),
   "Only the two published WhatsApp numbers ship; everything else waits for owner-provided values");
 
+// --- A28 Phase 1: premium design tokens ---
+const globalsSourceD = readFileSync("src/app/globals.css", "utf8");
+const pkgSourceD = readFileSync("package.json", "utf8");
+const shellSourceD = readFileSync("src/components/site-shell.tsx", "utf8");
+
+rec("DES1. Premium palette tokens are defined once in :root (royal, gold, gold-ink, ivory, warm border)",
+  globalsSourceD.includes("--royal:#1238A8") &&
+  globalsSourceD.includes("--gold:#C9A23F") &&
+  globalsSourceD.includes("--gold-ink:#8C6D1F") &&
+  globalsSourceD.includes("--paper:#FAF8F3") &&
+  globalsSourceD.includes("--border:#E7E2D6") &&
+  globalsSourceD.includes("--r-card:18px"),
+  "Spec palette as CSS variables (+ @theme aliases); gold-ink keeps small gold text >= 4.5:1");
+
+rec("DES2. Fraunces + Inter webfonts load via Fontsource and every Georgia heading declaration uses the display token",
+  pkgSourceD.includes("@fontsource-variable/fraunces") &&
+  pkgSourceD.includes("@fontsource-variable/inter") &&
+  globalsSourceD.includes("Fraunces Variable") &&
+  globalsSourceD.includes("Inter Variable") &&
+  !globalsSourceD.includes('font-family:Georgia,"Times New Roman",serif'),
+  "Variable fonts with font-display swap; Georgia remains only as the fallback inside the token");
+
+rec("DES3. Header is translucent ivory with blur + scroll hairline; focus ring is 2px royal (gold on navy footer)",
+  globalsSourceD.includes("backdrop-filter:blur(12px)") &&
+  globalsSourceD.includes("outline:2px solid var(--royal)") &&
+  globalsSourceD.includes(".site-header.is-scrolled") &&
+  shellSourceD.includes("is-scrolled"),
+  "Sticky blurred header gains its hairline + soft shadow only after scrolling");
+
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);
 if (failed.length) {

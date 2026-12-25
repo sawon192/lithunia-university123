@@ -70,6 +70,13 @@ type NavLink = { href: string; label: string; flag?: string; className?: string 
 
 export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: number }) {
   const [savedCount, setSavedCount] = useState(initialCount);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const pathname = usePathname() ?? "/";
   const isPakistan = pathname.startsWith("/pakistan");
   const isGermany = pathname.startsWith("/germany");
@@ -132,7 +139,7 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
           <span className="utility-date"><ShieldCheck size={13} strokeWidth={1.8} /> Last researched {VERIFIED_ON}</span>
         </div>
       </div>
-      <header className="site-header">
+      <header className={scrolled ? "site-header is-scrolled" : "site-header"}>
         <div className="container header-inner">
           <Link href="/" className="brand" aria-label="Go Abroad BD home">
             <span className="brand-mark brand-mark-logo"><BrandLogo size={48} /></span>
