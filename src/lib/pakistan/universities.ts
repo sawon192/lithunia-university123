@@ -2,7 +2,7 @@ import { getEnglishAlternatives, getStandardScores } from "../english-alternativ
 import type { PkField, PkUniversityRequirements, PkVerificationStatus } from "./types";
 
 /**
- * Pakistan requirements database — all 27 institutions, sixteen requirement
+ * Pakistan requirements database — all 26 institutions, sixteen requirement
  * fields each. Deep-dive records (priority) quote the university's own
  * Pakistan row; everything else states only what has actually been verified
  * and labels the rest "Under Research" or "Not Published".
@@ -20,7 +20,7 @@ const UR = "Under Research" as const;
 const f = (value: string, status: PkVerificationStatus, source?: string): PkField =>
   source ? { value, status, source } : { value, status };
 
-/* Published application cycle — nationality-neutral facts for all 27. */
+/* Published application cycle — nationality-neutral facts for all 26. */
 const CYCLE: Record<string, [fee: string, deadline: string]> = {
   "vilnius-university": ["€100", "1 May 2027"],
   "vilnius-tech": ["€100 + €200", "2027 date pending"],
@@ -43,7 +43,6 @@ const CYCLE: Record<string, [fee: string, deadline: string]> = {
   "vilniaus-kolegija": ["€100", "31 March · cycle pending"],
   "klaipeda-state-college": ["€120", "Opens Dec 2026 / Jan 2027"],
   "panevezys-college": ["€100", "1 July · cycle pending"],
-  "alytus-college": ["Via KK €120", "Via KK · 1 May 2027"],
   "siauliai-state-college": ["Amount to confirm", "Spring round opens Oct 2026"],
   "lithuanian-engineering-college": ["€150", "31 March 2027"],
   "st-ignatius-of-loyola-college": ["€100", "20 May · cycle pending"],
@@ -701,14 +700,6 @@ const REST: PkUniversityRequirements[] = [
   rec("vilniaus-kolegija", "Vilniaus kolegija (VIKO)", "VIKO", "College", false, {}),
   rec("klaipeda-state-college", "Klaipėdos valstybinė kolegija (KVK)", "KVK", "College", false, {}),
   rec("panevezys-college", "Panevėžio kolegija", "PK", "College", false, {}),
-  rec("alytus-college", "Alytus College (Alytus Faculty of Kauno kolegija)", "Alytus", "College", false, {
-    publishedSummary: f(
-      "Alytus admits through Kauno kolegija's cycle (fee and1 May 2027 window via KK). No Pakistan-specific row has been verified — confirm with KK admissions.",
-      UR,
-      "kkCountry",
-    ),
-    sources: ["kkCountry", "skvcPk", "hcchPakistan"],
-  }),
   rec("siauliai-state-college", "Šiaulių valstybinė kolegija", "Šiauliai", "College", false, {}),
   rec("st-ignatius-of-loyola-college", "St. Ignatius of Loyola College", "St. Ignatius", "College", false, {}),
   rec("kolpingo-kolegija", "Kolpingo kolegija", "Kolpingas", "College", false, {}),

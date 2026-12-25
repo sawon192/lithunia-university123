@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-shell";
 import { UniversityDirectory } from "@/components/university-directory";
 import { ShareShortlist } from "@/components/share-shortlist";
@@ -11,5 +12,5 @@ export default function ShortlistPage() {
   const slugs: string[] = [];
   return <><SiteHeader /><main className="simple-page"><section className="simple-hero"><div className="container"><Link href="/#universities" className="simple-back"><ArrowLeft size={16} /> All universities</Link><div className="section-kicker light-kicker"><span className="flag flag-lt" aria-hidden="true" /><span>YOUR DESK</span> SAVED RESEARCH</div><div className="simple-hero-row"><div><h1>Your <em>shortlist.</em></h1><p>Keep the universities you want to revisit together. Compare their verified requirements before taking the next step.</p></div><div className="simple-hero-icon"><Heart size={49} strokeWidth={1.15} /></div></div></div></section><section className="container shortlist-content"><div className="shortlist-tip"><ShieldCheck size={19} /><p>Saved universities are kept in this browser. Use “Share this shortlist” to create a permanent server-side link that opens on any device. Your saved list does not change admissions rules; always follow the university&apos;s live source pages.</p></div>
           <ShareShortlist />
-          <UniversityDirectory initialSavedSlugs={slugs} shortlistOnly /></section></main></>;
+          <Suspense fallback={null}><UniversityDirectory initialSavedSlugs={slugs} shortlistOnly /></Suspense></section></main></>;
 }

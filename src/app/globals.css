@@ -1607,3 +1607,48 @@ h2{font-size:clamp(36px,4.1vw,55px);line-height:1.12}
   .wa-float .wa-label{display:none}
   .btt-button{bottom:86px}
 }
+
+/* === A26 Phase 2: homepage discovery (sort, chips, sheet, notes accordion, tools row) === */
+.directory-sort{display:inline-flex;align-items:center;gap:8px;border:1px solid #d5dde4;border-radius:8px;padding:0 10px;min-height:44px;background:#fff;color:#5b7186}
+.directory-sort select{border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:#1d3a56;min-height:44px;cursor:pointer}
+.directory-active-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.active-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid #c9a45c;background:#fdf6e7;color:#6d4f16;font-size:12.5px;font-weight:700;cursor:pointer}
+.active-chip:hover{background:#f7ead0}
+.active-chip-clear{min-height:36px;padding:7px 10px;border:0;background:none;color:#8a5a12;font-size:12.5px;font-weight:800;cursor:pointer;text-decoration:underline}
+.mobile-filters-btn{display:none}
+.mobile-filters-close{display:none}
+.directory-showmore{display:flex;justify-content:center;margin:22px 0 4px}
+.tools-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;grid-column:1/-1;width:100%}
+.tool-card{display:flex;flex-direction:column;gap:5px;border:1px solid #e2e7ec;border-radius:10px;padding:18px;background:#fff;text-decoration:none;color:#17334f;min-height:44px}
+.tool-card:hover{border-color:#c9a45c}
+.tool-card-icon{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;background:#f4eee1;color:#9a742f}
+.tool-card strong{font-size:15px}
+.tool-card small{font-size:12px;color:#758695;line-height:1.5}
+.notes-group-title{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:22px;color:#15344f;margin:30px 0 12px}
+.notes-list{display:flex;flex-direction:column;gap:10px}
+.notes-item{border:1px solid #e2e7ec;border-radius:10px;background:#fff}
+.notes-item>summary{display:flex;align-items:center;gap:14px;min-height:52px;padding:12px 18px;cursor:pointer;list-style:none}
+.notes-item>summary::-webkit-details-marker{display:none}
+.notes-item>summary::after{content:"+";margin-left:auto;font-size:22px;color:#9a742f;font-weight:400}
+.notes-item[open]>summary::after{content:"–"}
+.notes-item-title{font-family:Georgia,"Times New Roman",serif;font-size:18px;color:#15344f}
+.notes-item-body{padding:2px 18px 18px 52px;color:#3d556e;font-size:14px;line-height:1.65}
+.notes-item-body a{color:#8a5a12;font-weight:700;text-decoration:none}
+.notes-item-body a:hover{text-decoration:underline}
+@media(max-width:880px){
+  .mobile-filters-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:10px 16px;border:1px solid #d5dde4;border-radius:8px;background:#fff;color:#1d3a56;font-size:13px;font-weight:700;cursor:pointer}
+  .directory-filter-groups{display:none}
+  .directory-filter-groups.is-open{display:block;position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:80vh;overflow-y:auto;background:#fff;border-top:2px solid #c9a45c;border-radius:16px 16px 0 0;padding:14px 18px 26px;box-shadow:0 -14px 44px rgba(15,40,70,.28)}
+  .directory-filter-groups.is-open .mobile-filters-close{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:1px solid #d5dde4;background:#fff;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;color:#1d3a56;cursor:pointer;margin-bottom:10px}
+  .tools-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:650px){
+  .hero-copy{padding:30px 0 22px}
+  .hero h1{font-size:clamp(40px,10vw,54px)}
+  .hero-visual{min-height:190px}
+  .hero-float{bottom:44px}
+  .stats-inner{padding-top:16px;padding-bottom:16px}
+  .notes-item-body{padding-left:18px}
+  .notes-item>summary{flex-wrap:wrap}
+}
+

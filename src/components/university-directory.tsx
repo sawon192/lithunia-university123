@@ -2,10 +2,11 @@
 
 import type { Institution } from "@/lib/research";
 import { collegeCount, institutions, statusLabels, universityCount } from "@/lib/research";
-import { ArrowRight, ArrowUpRight, Calculator, CalendarClock, Check, Globe2, Languages, MapPin, Search, SlidersHorizontal, Sparkles, Wallet, X } from "lucide-react";
+import { ArrowRight, ArrowUpDown, ArrowUpRight, Calculator, CalendarClock, Check, Globe2, Languages, MapPin, Search, SlidersHorizontal, Sparkles, Wallet, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { CSSProperties } from "react";
 import { BookmarkButton } from "./bookmark-button";
 import { englishAlternativeLabels, hasEnglishAlternative } from "@/lib/english-alternatives";
@@ -111,6 +112,39 @@ function readShortlist(): string[] {
 }
 
 type Filter = "all" | "university" | "college" | "dates" | "ompt" | "saved";
+type SortKey = "az" | "deadline" | "fee";
+
+/** Sort key for a free-text deadline summary. Uses the LAST full date in the
+ *  string (the closing date of a range); anything without a full date sorts
+ *  last — an unpublished deadline is never given an invented date. */
+const MONTH_INDEX: Record<string, number> = {
+  january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+  july: 6, august: 7, september: 8, october: 9, november: 10, december: 11,
+};
+
+function deadlineSortKey(summary: string): number {
+  const full: number[] = [];
+  for (const m of summary.matchAll(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/g)) {
+    const mo = MONTH_INDEX[m[2].toLowerCase()];
+    if (mo !== undefined) full.push(new Date(Number(m[3]), mo, Number(m[1])).getTime());
+  }
+  if (full.length) return Math.max(...full);
+  const monthYear: number[] = [];
+  for (const m of summary.matchAll(/([A-Za-z]+)\s+(\d{4})/g)) {
+    const mo = MONTH_INDEX[m[1].toLowerCase()];
+    if (mo !== undefined) monthYear.push(new Date(Number(m[2]), mo, 1).getTime());
+  }
+  if (monthYear.length) return Math.max(...monthYear);
+  return Number.POSITIVE_INFINITY;
+}
+
+/** Sort key for a free-text fee summary: first € amount, else last. */
+function feeSortKey(summary: string): number {
+  const m = summary.match(/€\s*([\d][\d.,]*)/);
+  if (!m) return Number.POSITIVE_INFINITY;
+  const v = Number.parseFloat(m[1].replace(/,/g, ""));
+  return Number.isFinite(v) ? v : Number.POSITIVE_INFINITY;
+}
 /** OMPT with/without filter. "with" = the institution publishes an obligation. */
 type OmptFilter = "all" | "with" | "without";
 export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = false }: { initialSavedSlugs?: string[]; shortlistOnly?: boolean }) {
@@ -126,12 +160,52 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
       window.removeEventListener("storage", sync);
     };
   }, []);
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>(shortlistOnly ? "saved" : "all");
-  const [city, setCity] = useState("all");
-  const [englishFilters, setEnglishFilters] = useState<EnglishAlternativeKey[]>([]);
-  const [omptFilter, setOmptFilter] = useState<OmptFilter>("all");
-  const cities = ["Vilnius", "Kaunas", "Klaipėda", "Panevėžys", "Šiauliai", "Utena", "Alytus"];
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const param = (key: string) => (shortlistOnly ? "" : searchParams?.get(key) ?? "");
+  const [query, setQuery] = useState(() => param("q"));
+  const [filter, setFilter] = useState<Filter>(() => {
+    const t = param("type");
+    return (["all", "university", "college", "dates", "ompt", "saved"] as Filter[]).includes(t as Filter)
+      ? (t as Filter)
+      : shortlistOnly ? "saved" : "all";
+  });
+  const [city, setCity] = useState(() => param("city") || "all");
+  const [englishFilters, setEnglishFilters] = useState<EnglishAlternativeKey[]>(() =>
+    param("english").split(",").filter((k): k is EnglishAlternativeKey => (["moi", "internal", "certificate"] as string[]).includes(k)));
+  const [omptFilter, setOmptFilter] = useState<OmptFilter>(() => {
+    const o = param("ompt");
+    return o === "with" || o === "without" ? o : "all";
+  });
+  const [sortKey, setSortKey] = useState<SortKey>(() => {
+    const v = param("sort");
+    return v === "deadline" || v === "fee" ? v : "az";
+  });
+  const [visibleState, setVisibleState] = useState<{ sig: string; count: number }>({ sig: "", count: 12 });
+  const filterSig = [query, filter, city, englishFilters.join(","), omptFilter, sortKey].join("|");
+  const visibleCount = visibleState.sig === filterSig ? visibleState.count : 12;
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const cities = ["Vilnius", "Kaunas", "Klaipėda", "Panevėžys", "Šiauliai", "Utena"];
+
+  // Keep filters/search/sort in the URL so the browser Back button works and
+  // a filtered view can be shared. Skipped on first render (state was parsed
+  // FROM the URL) and on the shortlist page.
+  const urlSyncedOnce = useRef(false);
+  useEffect(() => {
+    if (shortlistOnly) return;
+    if (!urlSyncedOnce.current) { urlSyncedOnce.current = true; return; }
+    const sp = new URLSearchParams();
+    if (query) sp.set("q", query);
+    if (filter !== "all") sp.set("type", filter);
+    if (city !== "all") sp.set("city", city);
+    if (englishFilters.length) sp.set("english", englishFilters.join(","));
+    if (omptFilter !== "all") sp.set("ompt", omptFilter);
+    if (sortKey !== "az") sp.set("sort", sortKey);
+    const qs = sp.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [query, filter, city, englishFilters, omptFilter, sortKey, shortlistOnly, pathname, router]);
+
 
   // Pre-compute how many institutions each English option matches, so the
   // counsellor can see the size of a choice before applying it.
@@ -163,11 +237,15 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
     const matchesCity = city === "all" || institution.city.includes(city);
     const matchesFilter = shortlistOnly || filter === "saved"
       ? savedSlugs.includes(institution.slug)
-      : filter === "dates"
-        ? institution.status === "dates"
-        : filter === "ompt"
-          ? requiresOmpt(getOmpt(institution.slug))
-          : true;
+      : filter === "university"
+        ? institution.category === "university"
+        : filter === "college"
+          ? institution.category === "college"
+          : filter === "dates"
+            ? institution.status === "dates"
+            : filter === "ompt"
+              ? requiresOmpt(getOmpt(institution.slug))
+              : true;
     // OR within the English Test Alternatives group: selecting two options
     // widens the result set, and the option set is combined with every other filter (AND).
     const matchesEnglish =
@@ -181,11 +259,32 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
     setSavedSlugs((current) => saved ? [...new Set([...current, slug])] : current.filter((item) => item !== slug));
   }
 
-  function reset() { setQuery(""); setFilter(shortlistOnly ? "saved" : "all"); setCity("all"); setEnglishFilters([]); setOmptFilter("all"); }
+  function reset() { setQuery(""); setFilter(shortlistOnly ? "saved" : "all"); setCity("all"); setEnglishFilters([]); setOmptFilter("all"); setSortKey("az"); }
 
   function toggleEnglish(key: EnglishAlternativeKey) {
     setEnglishFilters((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
   }
+  const sorted = useMemo(() => {
+    const list = [...filtered];
+    if (sortKey === "deadline") list.sort((a, b) => deadlineSortKey(a.deadlineSummary) - deadlineSortKey(b.deadlineSummary) || a.name.localeCompare(b.name));
+    else if (sortKey === "fee") list.sort((a, b) => feeSortKey(a.feeSummary) - feeSortKey(b.feeSummary) || a.name.localeCompare(b.name));
+    else list.sort((a, b) => a.name.localeCompare(b.name));
+    return list;
+  }, [filtered, sortKey]);
+  const visible = shortlistOnly ? sorted : sorted.slice(0, visibleCount);
+
+  const filterTabLabels: Record<Filter, string> = {
+    all: "All institutions", university: "Universities", college: "Colleges",
+    dates: "2027 dates live", ompt: "Entrance test noted", saved: "Saved",
+  };
+  const activeChips: { label: string; clear: () => void }[] = [];
+  if (query) activeChips.push({ label: `Search: ${query}`, clear: () => setQuery("") });
+  if (!shortlistOnly && filter !== "all") activeChips.push({ label: filterTabLabels[filter], clear: () => setFilter("all") });
+  if (city !== "all") activeChips.push({ label: `City: ${city}`, clear: () => setCity("all") });
+  for (const key of englishFilters) activeChips.push({ label: englishAlternativeLabels[key], clear: () => toggleEnglish(key) });
+  if (omptFilter !== "all") activeChips.push({ label: omptFilter === "with" ? "With OMPT" : "Without OMPT", clear: () => setOmptFilter("all") });
+  const activeFilterCount = (city !== "all" ? 1 : 0) + (!shortlistOnly && filter !== "all" ? 1 : 0) + englishFilters.length + (omptFilter !== "all" ? 1 : 0);
+
   const total = institutions.length;
 
   return (
@@ -199,9 +298,21 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
         <button type="button" className={filter === "saved" ? "active" : ""} onClick={() => setFilter("saved")}>Saved <span>{savedSlugs.length}</span></button>
       </div>}
       <div className="directory-toolbar">
-        <label className="directory-search"><Search size={19} strokeWidth={1.8} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search university, city or subject..." aria-label="Search universities" />{query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={16} /></button>}</label>
+        <label className="directory-search"><Search size={19} strokeWidth={1.8} /><input type="search" id="institution-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search university, city or subject..." aria-label="Search universities" />{query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={16} /></button>}</label>
         <label className="directory-city"><SlidersHorizontal size={17} strokeWidth={1.8} /><span className="sr-only">Filter by city</span><select value={city} onChange={(event) => setCity(event.target.value)}><option value="all">All cities</option>{cities.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+        <label className="directory-sort"><ArrowUpDown size={16} strokeWidth={1.9} /><span className="sr-only">Sort institutions</span><select value={sortKey} onChange={(event) => setSortKey(event.target.value as SortKey)} aria-label="Sort institutions"><option value="az">Sort: A–Z</option><option value="deadline">Nearest deadline</option><option value="fee">Lowest fee</option></select></label>
+        <button type="button" className="mobile-filters-btn" onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen}><SlidersHorizontal size={16} strokeWidth={1.9} /> Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</button>
       </div>
+      {activeChips.length > 0 && (
+        <div className="directory-active-chips" aria-label="Active filters">
+          {activeChips.map((chip) => (
+            <button key={chip.label} type="button" className="active-chip" onClick={chip.clear} aria-label={`Remove filter ${chip.label}`}>{chip.label} <X size={13} /></button>
+          ))}
+          <button type="button" className="active-chip-clear" onClick={reset}>Clear all</button>
+        </div>
+      )}
+      <div className={`directory-filter-groups${filtersOpen ? " is-open" : ""}`}>
+        <button type="button" className="mobile-filters-close" onClick={() => setFiltersOpen(false)}>Close filters <X size={16} /></button>
       <fieldset className="english-filter">
         <legend className="english-filter-legend"><Globe2 size={15} strokeWidth={1.9} /> English Test Alternatives</legend>
         <p className="english-filter-intro">
@@ -274,9 +385,10 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
               </>}
         </div>
       </fieldset>
+      </div>
 
-      <div className="directory-result-line"><span><strong>{filtered.length.toString().padStart(2, "0")}</strong> {shortlistOnly ? "saved institutions" : filter === "college" ? "colleges found" : "institutions found"}{englishFilters.length > 0 ? " · English alternatives" : ""}{omptFilter !== "all" ? ` · ${omptFilter === "with" ? "with" : "without"} OMPT` : ""}</span><span>Official-source research · {institutions.length} institutions</span></div>
-      {filtered.length ? <div className="university-grid">{filtered.map((institution) => <InstitutionCard key={institution.slug} institution={institution} saved={savedSlugs.includes(institution.slug)} onSavedChange={(saved) => handleSaved(institution.slug, saved)} />)}</div> : <div className="directory-empty"><div className="empty-symbol">✦</div><h3>{shortlistOnly || filter === "saved" ? "Your shortlist is waiting." : "No institutions match those filters."}</h3><p>{shortlistOnly || filter === "saved" ? "Explore universities and colleges, then tap the heart to keep your research in one place." : "Try another search term or clear your filters to see all institutions."}</p>{shortlistOnly || filter === "saved" ? <Link href="/#universities" className="button button-navy">Browse all institutions <ArrowRight size={17} /></Link> : <button type="button" className="button button-navy" onClick={reset}>Clear filters <ArrowRight size={17} /></button>}</div>}
+      <div className="directory-result-line"><span>{shortlistOnly ? <><strong>{filtered.length}</strong> saved institutions</> : <>Showing <strong>{filtered.length}</strong> of {total} institutions</>}{" "}{englishFilters.length > 0 ? " · English alternatives" : ""}{omptFilter !== "all" ? ` · ${omptFilter === "with" ? "with" : "without"} OMPT` : ""}</span><span>Official-source research · {institutions.length} institutions</span></div>
+      {filtered.length ? <><div className="university-grid">{visible.map((institution) => <InstitutionCard key={institution.slug} institution={institution} saved={savedSlugs.includes(institution.slug)} onSavedChange={(saved) => handleSaved(institution.slug, saved)} />)}</div>{!shortlistOnly && visible.length < sorted.length && <div className="directory-showmore"><button type="button" className="button button-navy" onClick={() => setVisibleState({ sig: filterSig, count: visibleCount + 12 })}>Show more ({sorted.length - visible.length})</button></div>}</> : <div className="directory-empty"><div className="empty-symbol">✦</div><h3>{shortlistOnly || filter === "saved" ? "Your shortlist is waiting." : "No institutions match those filters."}</h3><p>{shortlistOnly || filter === "saved" ? "Explore universities and colleges, then tap the heart to keep your research in one place." : "Try another search term or clear your filters to see all institutions."}</p>{shortlistOnly || filter === "saved" ? <Link href="/#universities" className="button button-navy">Browse all institutions <ArrowRight size={17} /></Link> : <button type="button" className="button button-navy" onClick={reset}>Clear filters <ArrowRight size={17} /></button>}</div>}
     </div>
   );
 }

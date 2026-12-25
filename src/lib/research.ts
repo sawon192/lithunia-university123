@@ -1689,7 +1689,7 @@ export const posterNotes: { title: string; body: string; slug?: string; source?:
   {
     title: "Alytus College no longer admits independently",
     body: "Kauno kolegija confirms that Alytus Higher Education Institution was reorganised and studies began at its Alytus Faculty from July 2024. Apply through Kauno kolegija.",
-    slug: "alytus-college",
+    slug: "kauno-kolegija",
     source: "alytus",
   },
   {

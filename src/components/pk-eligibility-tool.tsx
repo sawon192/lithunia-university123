@@ -265,7 +265,7 @@ export function PkEligibilityTool() {
           <Field label="Study gap (years)" name="gapYears" value={form.gapYears} onChange={update} type="number" placeholder="e.g. 2" />
         </div>
         <div className="pk-form-actions">
-          <button type="submit" className="button button-gold">Assess against all 27 institutions</button>
+          <button type="submit" className="button button-gold">Assess against all 26 institutions</button>
           <button type="button" className="button button-outline" onClick={() => { setForm(EMPTY_FORM); setProfile(null); setShowReport(false); }}>
             Reset
           </button>

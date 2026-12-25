@@ -449,15 +449,6 @@ export const entryRules: Record<string, InstitutionRule> = {
     conditions: ["Email the admissions coordinator before paying anything"],
     notes: ["English groups may be combined or retimed if few students enrol."],
   },
-  "alytus-college": {
-    slug: "alytus-college", levels: ["Bachelor"],
-    bachelor: {
-      grade: { metric: "ratio", min: 0.5, note: "Kauno kolegija rules apply through the Alytus Faculty: at least 50% GPA (SKVC country rules), HSC GPA ≥3.50 for Bangladesh, 4-year Diploma in Engineering accepted for engineering programmes, competitive score ≥3.2 for non-state-funded places.", status: "published" },
-      english: { tests: { ielts: 5.5, toefl: 75, pte: 59, englishScore: 400 }, moi: "not-accepted", note: "Kauno kolegija's English rules apply: IELTS 5.5 / TOEFL 75 / PTE 59 / EnglishScore 400; MOI letters expressly not accepted (own €45 test available).", status: "published" },
-    },
-    conditions: ["Key competence test (score ≥3)", "Motivation interview", "Apply through Kauno kolegija — no separate Alytus application"],
-    notes: [],
-  },
   "lithuanian-engineering-college": {
     slug: "lithuanian-engineering-college", levels: ["Bachelor"],
     bachelor: {

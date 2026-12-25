@@ -187,7 +187,6 @@ export const omptBySlug: Record<string, OmptProfile> = {
   "vilniaus-kolegija": { ...silence("VIKO's admission, fees and application pages") },
   "klaipeda-state-college": { ...silence("KVK's admission and programme pages"), alternative: "Competitive-score weighting (biology, a science subject and English grades)" },
   "panevezys-college": { ...silence("Panevėžio kolegija's admission pages") },
-  "alytus-college": { ...silence("the applicable Kauno kolegija procedure") },
   "siauliai-state-college": { ...silence("the college's admission page") },
   "st-ignatius-of-loyola-college": { ...silence("the college's admission pages and rules"), alternative: "Document assessment, exam average and a motivational interview" },
   "kolpingo-kolegija": { ...silence("Kolpingo kolegija's admission information") },

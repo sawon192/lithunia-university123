@@ -57,7 +57,6 @@ const ENGLISH_FLOORS: Record<string, { bachelor: EngFloor; master?: EngFloor }> 
   "vilnius-business-college": { bachelor: { IELTS: 5.5, TOEFL: 60 } },
   "vilniaus-kolegija": { bachelor: { IELTS: 5.5, TOEFL: 72 } },
   "klaipeda-state-college": { bachelor: { IELTS: 4.5, TOEFL: 42 } },
-  "alytus-college": { bachelor: { IELTS: 5.5, TOEFL: 75, PTE: 59 } },
   "lithuanian-engineering-college": { bachelor: { EnglishScore: 400 } },
   "lithuania-business-college": { bachelor: { EnglishScore: 400 } },
   "kazimieras-simonavicius-university": { bachelor: { EnglishScore: 400 } },

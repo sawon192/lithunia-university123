@@ -378,23 +378,6 @@ export const englishAlternativesBySlug: Record<string, EnglishAlternatives> = {
     englishRequirementVerifiedAt: ON,
     englishRequirementStatus: "not_officially_confirmed",
   },
-  "alytus-college": {
-    moiAccepted: "not_accepted",
-    moiConditions:
-      "Alytus is now a faculty of Kauno kolegija, so Kauno kolegija's rule applies: MOI letters are expressly not accepted.",
-    internalEnglishTest: {
-      available: true,
-      name: "Cambridge English Placement Test (via Kauno kolegija)",
-      fee: "€45",
-      format: "Cambridge placement test during the admission period",
-      minimumLevel: "CEFR B2",
-    },
-    alternativeEnglishCertificates: ["EnglishScore (British Council)"],
-    englishRequirementNotes: "Kauno kolegija's requirements apply: IELTS 5.5+, TOEFL 75+, PTE 59+ or EnglishScore 400+.",
-    englishRequirementSource: "kkApply",
-    englishRequirementVerifiedAt: ON,
-    englishRequirementStatus: "officially_confirmed",
-  },
   "lithuanian-engineering-college": {
     moiAccepted: "unconfirmed",
     internalEnglishTest: { available: false },
@@ -497,7 +480,6 @@ export const standardScoresBySlug: Record<string, StandardScores> = {
   "vilniaus-kolegija": { ielts: "5.5–6.0 (2-year validity)", pte: NP, toefl: "72–94 (2-year validity)" },
   "klaipeda-state-college": { ielts: "4.5–5.0", pte: "40.8", toefl: "42–71 iBT" },
   "panevezys-college": { ielts: NP25, pte: NP, toefl: NP25 },
-  "alytus-college": { ielts: "5.5+", pte: "59+", toefl: "75+" },
   "siauliai-state-college": { ielts: NP, pte: NP, toefl: NP },
   "st-ignatius-of-loyola-college": { ielts: NP25, pte: NP, toefl: NP25 },
   "kolpingo-kolegija": { ielts: NP, pte: NP, toefl: NP },

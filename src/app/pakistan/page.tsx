@@ -71,7 +71,7 @@ export default async function PakistanHubPage() {
             </p>
             <div className="hero-buttons">
               <Link href="/pakistan/eligibility" className="button button-gold">Check eligibility <ArrowRight size={17} /></Link>
-              <Link href="/pakistan/universities" className="button button-outline">Browse 27 institutions <ArrowUpRight size={16} /></Link>
+              <Link href="/pakistan/universities" className="button button-outline">Browse 26 institutions <ArrowUpRight size={16} /></Link>
             </div>
           </div>
         </section>

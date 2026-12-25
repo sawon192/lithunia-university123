@@ -41,12 +41,12 @@ const without = institutions.filter((i) => !requiresOmpt(getOmpt(i.slug)));
 rec("O1. Every institution has an OMPT record", institutions.every((i) => omptBySlug[i.slug] !== undefined),
   `${Object.keys(omptBySlug).length} records / ${institutions.length} institutions`);
 
-rec("O2. With-OMPT set is 7 and Without-OMPT is 20 (LIK joined when its 2027 rules published OMPT-B)",
-  withOmpt.length === 7 && without.length === 20,
+rec("O2. With-OMPT set is 7 and Without-OMPT is 19 (LIK joined 2027; Alytus merged into Kauno kolegija in A26)",
+  withOmpt.length === 7 && without.length === 19,
   `with=${withOmpt.length} without=${without.length} → ${withOmpt.map((i) => i.abbreviation).join(", ")}`);
 
 const silent = institutions.filter((i) => getOmpt(i.slug).status === "unconfirmed");
-rec("O3. Silence is 'unconfirmed', never 'none'", silent.length === 19 && !Object.values(omptBySlug).some((p) => (p.status as string) === "none"),
+rec("O3. Silence is 'unconfirmed', never 'none'", silent.length === 18 && !Object.values(omptBySlug).some((p) => (p.status as string) === "none"),
   `${silent.length} unconfirmed, 0 silently exempt`);
 
 const published = Object.entries(omptBySlug).filter(([, p]) => p.minimumPercent !== undefined);
@@ -305,7 +305,7 @@ rec("P2. No caveat leaks into the ordered steps",
 // cannot deliver — this is the regression guard for that exact mistake.
 const verifiedOnly = strongPlan.steps.reduce((sum, step) => sum + step.unlocks, 0);
 rec("P3. 'Unlocks' never counts an unverified institution",
-  strongRows.filter((r) => r.verdict === "unverified").length === 19 &&
+  strongRows.filter((r) => r.verdict === "unverified").length === 18 &&
   strongPlan.steps.every((step) =>
     step.institutions.every((slug) =>
       step.unlocks === 0 || strongRows.find((r) => r.institution.slug === slug)?.verdict === "conditional")),
@@ -615,8 +615,8 @@ const PK_FIELDS = [
   "recognitionPath", "translation", "additionalConditions", "publishedSummary",
 ] as const;
 
-rec("PK1. 27 institutions × 16 requirement fields, each with value + status",
-  PAKISTAN_UNIVERSITIES.length === 27 &&
+rec("PK1. 26 institutions × 16 requirement fields, each with value + status (Alytus merged into Kauno in A26)",
+  PAKISTAN_UNIVERSITIES.length === 26 &&
     PAKISTAN_UNIVERSITIES.every((u) =>
       PK_FIELDS.every((k) => {
         const field = (u as unknown as Record<string, unknown>)[k];
@@ -680,8 +680,8 @@ rec("PK6. Verified failures only: Aqsa is Not Eligible at VU (75%) and LSU's 50%
 const pkEngRows = pkEnglishRows(PAKISTAN_UNIVERSITIES);
 const pkVuRow = pkEngRows.find((r) => r.slug === "vilnius-university");
 const pkEhuRow = pkEngRows.find((r) => r.slug === "european-humanities-university");
-rec("PK7. English comparison: 27 rows, each its own list — VU 6.0 Bachelor, EHU bands honestly unpublished",
-  pkEngRows.length === 27 &&
+rec("PK7. English comparison: 26 rows, each its own list — VU 6.0 Bachelor, EHU bands honestly unpublished",
+  pkEngRows.length === 26 &&
     pkVuRow?.ielts.includes("6.0") &&
     pkEhuRow?.ielts === "Not published" &&
     pkEngRows.some((r) => r.status === "Not Published") &&
@@ -958,14 +958,14 @@ rec("PK13. Pakistan directory + profiles reuse the credited institution photogra
     const dir = readFileSync("src/app/pakistan/universities/page.tsx", "utf8");
     const prof = readFileSync("src/app/pakistan/universities/[slug]/page.tsx", "utf8");
     return (
-      PAKISTAN_UNIVERSITIES.length === 27 &&
+      PAKISTAN_UNIVERSITIES.length === 26 &&
       PAKISTAN_UNIVERSITIES.every((u) => Boolean(institutionPhotos[u.slug])) &&
       dir.includes("pk-card-media") && dir.includes("pk-row-thumb") && dir.includes("institutionPhotos") &&
       prof.includes("de-profile-banner") && prof.includes("institutionPhotos[uni.slug].credit") &&
       prof.includes("institutionPhotos[uni.slug].sourceUrl")
     );
   })(),
-  "27/27 photos, priority card + table thumb + profile banner with credit link");
+  "26/26 photos, priority card + table thumb + profile banner with credit link");
 
 rec("DE16. No institution detail carries a future 'verified' date — every ISO date in the German dataset and pages is today or earlier",
   (() => {

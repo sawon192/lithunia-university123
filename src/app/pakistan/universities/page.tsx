@@ -168,7 +168,7 @@ export default async function PakistanUniversitiesPage() {
               </tbody>
             </table>
           </div>
-          <p className="pk-footnote">Verified {PK_VERIFIED_ON}. Export includes all 27 institutions and every source key. The canonical line applies wherever a field is unpublished: <em>&ldquo;Pakistan-specific requirement not officially confirmed. Contact the university.&rdquo;</em></p>
+          <p className="pk-footnote">Verified {PK_VERIFIED_ON}. Export includes all 26 institutions and every source key. The canonical line applies wherever a field is unpublished: <em>&ldquo;Pakistan-specific requirement not officially confirmed. Contact the university.&rdquo;</em></p>
         </section>
       </main>
     </>

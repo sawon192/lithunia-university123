@@ -28,7 +28,7 @@ export const colleges: CollegeProfile[] = [
     ],
     eligibility: "Yes in principle: Kauno kolegija lists Bangladesh among applicant nationalities and applies a 60% GPA minimum (current application page; the 2026 procedure PDF said 50%) with SKVC country requirements, plus its key competence test and B2 English evidence.",
     bestFor: ["International Business · business applicants", "Software Systems · IT and maths background", "Tourism and Hotel Management · service-sector interest"],
-    importantNotes: [fact("MOI letters are expressly not accepted, so plan for IELTS/TOEFL/PTE or the college's €45 test.", ["kkApply"]), fact("Fashion Design requires a portfolio, creative assignment and motivation interview — check Annex 3 of the admission procedure before applying.", ["kkFashion", "kkRules"])],
+    importantNotes: [fact("Alytus College merged into Kauno kolegija in 2024 and is now its Alytus Faculty — do not submit a separate 'Alytus College' application; Kauno kolegija's admission office handles Alytus faculty applicants, including Organizational Management at Alytus (3 years, 180 ECTS, €2,900/year in 2027).", ["alytusMerger", "kkAlytusProgramme", "kkApply"]), fact("MOI letters are expressly not accepted, so plan for IELTS/TOEFL/PTE or the college's €45 test.", ["kkApply"]), fact("Fashion Design requires a portfolio, creative assignment and motivation interview — check Annex 3 of the admission procedure before applying.", ["kkFashion", "kkRules"])],
     diplomaCgpa: {
       diploma: "accepted",
       diplomaSummary: "4-year Diploma in Engineering \u00b7 3.50 HSC GPA",
@@ -40,7 +40,7 @@ export const colleges: CollegeProfile[] = [
         fact("A Diploma in Engineering is routed to engineering programmes specifically — it is not a general substitute for the HSC in business or health programmes, where the HSC GPA 3.50 rule is the published route.", ["kkCountry"]),
       ],
     },
-    officialLinks: ["kkApply", "kkRules", "kkCountry", "kkFees", "kkProgrammes"],
+    officialLinks: ["kkApply", "kkRules", "kkCountry", "kkFees", "kkProgrammes", "alytusMerger", "kkAlytusProgramme"],
   },
   {
     slug: "lithuania-business-college", name: "Lithuania Business College (LTVK / LBC)", abbreviation: "LBC", city: "Klaipėda", accent: "#7a6f9b", initial: "LB", area: "Business · IT · Tourism", category: "college", status: "partial",
@@ -320,38 +320,6 @@ export const colleges: CollegeProfile[] = [
       ],
     },
     officialLinks: ["pankoApply", "pankoFees", "pankoRules", "pankoWelcome"],
-  },
-  {
-    slug: "alytus-college", name: "Alytus College — now the Alytus Faculty of Kauno kolegija", abbreviation: "AF KK", city: "Alytus", accent: "#5f8f7a", initial: "AL", area: "Business · Management", category: "college", status: "partial",
-    description: "The poster lists Alytus College separately, but Kauno kolegija confirms it was reorganised into Kauno kolegija's Alytus Faculty in 2024, so applications now run through Kauno kolegija.",
-    feeSummary: "Via KK €120", deadlineSummary: "Via KK · 1 May 2027",
-    facts: {
-      fee: [fact("Admission now follows Kauno kolegija's procedure, so the applicable application fee is Kauno kolegija's €120 non-refundable registration fee, invoiced after pre-approval.", ["alytusMerger", "kkApply"])],
-      opening: [fact("Applications follow Kauno kolegija's institutional admission period, now labelled for the autumn 2027 semester: 1 December to 1 June for EU/EEA applicants and until 1 May for non-EU/EEA applicants, with a single annual autumn intake.", ["kkApply"])],
-      deadline: [fact("For autumn 2027 entry the non-EU/EEA deadline is 1 May 2027 and the EU/EEA deadline is 1 June 2027, because the Alytus faculty has no separate admission procedure.", ["kkApply"]), pending("a Bangladesh-specific deadline beyond the institutional 1 May cut-off.", ["kkApply"])],
-      academic: [fact("Kauno kolegija's published rules apply: a minimum 60% GPA in secondary education on the current application page (the 2026 procedure PDF stated 50%), with SKVC country requirements, a key competence test score of at least 3, a motivation interview and a competitive score of at least 3.2.", ["kkApply", "kkRules"]), pending("a Bangladesh-specific HSC requirement additional to Kauno kolegija's published rules.", ["kkCountry"])],
-      english: [fact("Kauno kolegija's English requirements apply: IELTS 5.5+, TOEFL 75+, PTE 59+ or EnglishScore 400+, with its own €45 test available, and MOI letters expressly not accepted.", ["kkApply"])],
-      tuition: [fact("The autumn 2027 application page prices Organization Management (Alytus Faculty) at €2,900 per year. The older English fee annex listed Business Management at the Alytus campus at €2,750 and the Lithuanian schedule listed €2,281, so confirm the invoiced amount for your intake.", ["kkApply", "kkRules", "kkFees"]), pending("additional mandatory academic charges beyond the published 2027 tuition.", ["kkApply"])],
-      programmes: [fact("The Alytus faculty's English-taught offer includes Organizational Management (3 years, 180 ECTS, professional bachelor in business management), and Kauno kolegija's fee annex also names Business Management in English at the Alytus campus.", ["kkAlytusProgramme", "kkRules"]), fact("Kauno kolegija states that after reorganisation, studies began at the Alytus Faculty from July 2024, and its strategy confirms the merger of Alytus Higher Education Institution into Kauno kolegija.", ["alytusMerger"])],
-      ompt: [pending("No OMPT requirement is mentioned in Kauno kolegija's admission procedure, which is the procedure now applicable to Alytus applicants.", ["kkRules"])],
-    },
-    featuredProgrammes: [
-      { name: "Organizational Management", level: "Bachelor", duration: "3 years", language: "English", intake: "Autumn · via KK", tuition: "€2,900 / year · 2027", source: "kkApply" },
-    ],
-    eligibility: "Treat this as a Kauno kolegija application: the same 60% GPA floor (current page; 50% in the 2026 procedure), key competence test, B2 English and document rules apply.",
-    bestFor: ["Organizational Management · applicants wanting a smaller regional campus"],
-    importantNotes: [fact("Do not submit a separate 'Alytus College' application — Kauno kolegija is the legal institution and its admission office handles Alytus faculty applicants.", ["alytusMerger"]), fact("Fees published in Lithuanian and in the English annex differ, so confirm the exact annual amount for the intake you apply to.", ["kkFees", "kkRules"])],
-    diplomaCgpa: {
-      diploma: "accepted",
-      diplomaSummary: "4-year Diploma in Engineering \u00b7 3.50 HSC GPA",
-      cgpaSummary: "HSC GPA \u2265 3.50 \u00b7 60% GPA general floor",
-      facts: [
-        fact("Alytus College merged into Kauno kolegija and is now its Alytus Faculty, so Kauno kolegija's country-specific rules govern it — including the statement that a 4-year Diploma in Engineering qualification makes an applicant from Bangladesh eligible for admission to higher education in engineering.", ["alytusMerger", "kkCountry"]),
-        fact("The Bangladesh document set is the HSC and SSC certificates with both transcripts, attested by the Bangladesh Ministry of Foreign Affairs and Ministry of Education, with an HSC GPA of at least 3.50. The general floor of a 60% GPA on the current application page (the 2026 procedure PDF stated 50%), a key competence test score of at least 3 and a competitive score of at least 3.2 also applies.", ["kkCountry", "kkApply", "kkRules"]),
-        pending("whether the Alytus Faculty's own programme list includes an engineering programme a Diploma holder can actually use — confirm the programme, not just the eligibility, before applying.", ["kkAlytusProgramme"]),
-      ],
-    },
-    officialLinks: ["alytusMerger", "kkApply", "kkRules", "kkAlytusProgramme"],
   },
   {
     slug: "siauliai-state-college", name: "Šiaulių valstybinė kolegija / Higher Education Institution", abbreviation: "ŠVK", city: "Šiauliai", accent: "#7a6a4f", initial: "ŠV", area: "Business · IT · Nursing", category: "college", status: "partial",
