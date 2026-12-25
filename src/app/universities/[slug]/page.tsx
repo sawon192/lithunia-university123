@@ -2,7 +2,12 @@ import { BookmarkButton } from "@/components/bookmark-button";
 import { EnglishAlternativesProfile } from "@/components/english-alternatives-profile";
 import { OmptPanel } from "@/components/ompt-panel";
 import { ProfileAccordionControls } from "@/components/profile-accordion-controls";
-import { SiteHeader, WA_BANGLADESH } from "@/components/site-shell";
+import { SiteHeader } from "@/components/site-shell";
+
+// Bangladesh WhatsApp number — mirrors WA_BANGLADESH in site-shell.tsx.
+// Defined locally (not imported) because a client-module export used in a
+// server-component template serialises as a server-action reference.
+const WA_BANGLADESH_NUMBER = "8801714640238";
 import { getInstitution, researchSections, sources, institutions, statusLabels, VERIFIED_ON, factStatusLabels, verificationRank, getResearchFreshness, sectionsNeedingUpdate, diplomaRouteLabels } from "@/lib/research";
 import type { Fact, Institution, SourceKey } from "@/lib/research";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Check, Clock3, ExternalLink, FileCheck2, GraduationCap, Heart, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
@@ -97,7 +102,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
         <div className="quick-facts-actions">
           <BookmarkButton slug={university.slug} initialSaved={saved} variant="full" />
           <Link href="/eligibility" className="button button-outline">Check my eligibility</Link>
-          <a className="button button-gold" href={`https://wa.me/${WA_BANGLADESH}?text=${encodeURIComponent(`Hello Go Abroad BD, I am researching ${university.name} for September 2027.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={17} /> WhatsApp us</a>
+          <a className="button button-gold" href={`https://wa.me/${WA_BANGLADESH_NUMBER}?text=${encodeURIComponent(`Hello Go Abroad BD, I am researching ${university.name} for September 2027.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={17} /> WhatsApp us</a>
         </div>
       </div></section>
 
