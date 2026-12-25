@@ -30,6 +30,40 @@ type EnglishRow = { testType: string; score: string; testDate: string };
 
 type PreferenceRow = { universitySlug: string; universityName: string; programmeName: string; level: string; subjectArea: string };
 
+/**
+ * Initial preference rows: ?institution=<slug> (profile counselling buttons)
+ * first, then the browser shortlist — so students never re-type choices.
+ * Safe as a useState initializer: preferences render only at step 4, so the
+ * server-rendered step-0 HTML is identical either way (no hydration drift).
+ */
+function initialPreferences(universities: Option[]): PreferenceRow[] {
+  const blank = (): PreferenceRow => ({ universitySlug: "", universityName: "", programmeName: "", level: "Bachelor", subjectArea: "" });
+  if (typeof window === "undefined") return [blank(), blank()];
+  try {
+    const slugs: string[] = [];
+    const fromLink = new URLSearchParams(window.location.search).get("institution");
+    if (fromLink) slugs.push(fromLink);
+    const raw = window.localStorage.getItem("go-abroad-bd-shortlist");
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (const value of parsed) {
+          if (typeof value === "string" && !slugs.includes(value)) slugs.push(value);
+        }
+      }
+    }
+    const rows = slugs
+      .flatMap((slug) => {
+        const match = universities.find((item) => item.slug === slug);
+        return match ? [{ universitySlug: match.slug, universityName: match.name, programmeName: "", level: "Bachelor", subjectArea: "" }] : [];
+      })
+      .slice(0, 6);
+    return rows.length ? rows : [blank(), blank()];
+  } catch {
+    return [blank(), blank()];
+  }
+}
+
 const QUALIFICATIONS = ["SSC", "O-Level", "HSC", "A-Level", "Alim", "Fazil", "Diploma", "Diploma in Engineering", "Bachelors", "BBA", "BSc", "BEng", "LLB", "MBBS", "Masters", "MBA", "MSc", "Other"];
 
 /** Suggested groups per qualification — the field stays free text, these are datalist hints. */
@@ -109,14 +143,12 @@ export function ApplyForm({ universities, subjects }: { universities: Option[]; 
   const [contact, setContact] = useState({ email: "", mobile: "", whatsapp: "", altContact: "" });
   const [education, setEducation] = useState<EducationRow[]>([emptyEducation("HSC"), emptyEducation("SSC")]);
   const [english, setEnglish] = useState<EnglishRow[]>([{ testType: "IELTS", score: "", testDate: "" }]);
-  const [preferences, setPreferences] = useState<PreferenceRow[]>([
-    { universitySlug: "", universityName: "", programmeName: "", level: "Bachelor", subjectArea: "" },
-    { universitySlug: "", universityName: "", programmeName: "", level: "Bachelor", subjectArea: "" },
-  ]);
+  const [preferences, setPreferences] = useState<PreferenceRow[]>(() => initialPreferences(universities));
   const [background, setBackground] = useState({ studyGap: "", visaRefusal: "", comments: "", referralSource: "" });
   const [consent, setConsent] = useState({ consentData: false, consentContact: false, consentStorage: false });
   const [files, setFiles] = useState<Record<string, File | null>>({});
   const [uploaded, setUploaded] = useState<Record<string, string>>({});
+  const [honeypot, setHoneypot] = useState("");
 
   const canContinue = useMemo(() => {
     if (step === 0) return personal.fullName.trim().length > 2;
@@ -147,6 +179,15 @@ export function ApplyForm({ universities, subjects }: { universities: Option[]; 
     setBusy(true);
     setError(null);
     setFieldErrors({});
+
+    // Honeypot: bots fill the invisible field; humans never see it. Pretend
+    // success silently so scripts learn nothing, and save nothing.
+    if (honeypot.trim()) {
+      setSubmission({ reference: "—", id: "" });
+      setStep(8);
+      setBusy(false);
+      return;
+    }
 
     const payload = {
       ...personal,
@@ -205,6 +246,11 @@ export function ApplyForm({ universities, subjects }: { universities: Option[]; 
 
   return (
     <div className="apply-card">
+      <div className="hp-field" aria-hidden="true">
+        <label>Leave this field empty
+          <input type="text" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+        </label>
+      </div>
       <ol className="apply-steps" aria-label="Application progress">
         {STEPS.map((label, index) => (
           <li key={label} className={index === step ? "is-current" : index < step ? "is-done" : ""}>
@@ -628,7 +674,7 @@ function Confirmation({
       </div>
 
       <p className="apply-inline-note">
-        Keep this reference. Our counsellors will contact you within two working days using the details above.
+        Thank you — a counsellor will contact you within the same working day (office hours) using the details above. Keep this reference and quote it whenever you contact us.
       </p>
     </div>
   );

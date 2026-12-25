@@ -1022,6 +1022,42 @@ rec("LIK1. LIK's 2027/2028 details are live everywhere: 31 March deadline, €15
   })(),
   "LT record + PK record + OMPT engine all carry the official 2027 cycle (page + rules PDF checked 17 Nov 2026)");
 
+// --- A27 Phase A: enquiries & trust ---
+const applyPageSourceA = readFileSync("src/app/apply/page.tsx", "utf8");
+const applyFormSourceA = readFileSync("src/components/apply-form.tsx", "utf8");
+const profilePageSourceA = readFileSync("src/app/universities/[slug]/page.tsx", "utf8");
+const contactSourceA = readFileSync("src/lib/site-contact.ts", "utf8");
+const testimonialsSourceA = readFileSync("src/lib/testimonials.ts", "utf8");
+
+rec("ENQ1. /apply is form-first (ApplyForm mounted) and the LeadsNimble poster path is preserved below it",
+  applyPageSourceA.includes("<ApplyForm") &&
+  applyPageSourceA.includes("app.leadsnimble.com/go-abroad-bd/f/admission-inquiry-online") &&
+  applyPageSourceA.includes("admission-poster-web.png"),
+  "QR-first replaced by on-site form; printed-poster QR + fallback link unchanged");
+
+rec("ENQ2. Form prefills from shortlist + ?institution=, has honeypot spam trap, and thanks within the same working day",
+  applyFormSourceA.includes("go-abroad-bd-shortlist") &&
+  applyFormSourceA.includes('get("institution")') &&
+  applyFormSourceA.includes("hp-field") &&
+  applyFormSourceA.includes("within the same working day (office hours)"),
+  "Prefill + honeypot + approved response-time wording all present in apply-form.tsx");
+
+rec("ENQ3. 'Book free counselling' sits in the header (+ mobile menu) and on profile Quick Facts with institution prefill",
+  pkShellSource.includes("Book free counselling") &&
+  pkShellSource.includes("header-cta") &&
+  profilePageSourceA.includes("apply?institution=${university.slug}") &&
+  profilePageSourceA.includes("Book free counselling"),
+  "Header CTA and Quick Facts CTA both route to the form with the institution prefilled");
+
+rec("ENQ4. No invented trust data: testimonials empty by design; contact email/address/hours null until owner provides them",
+  /TESTIMONIALS: Testimonial\[\] = \[\];/.test(testimonialsSourceA) &&
+  contactSourceA.includes("email: null") &&
+  contactSourceA.includes("address: null") &&
+  contactSourceA.includes("openingHours: null") &&
+  contactSourceA.includes("8801714640238") &&
+  contactSourceA.includes("37062616992"),
+  "Only the two published WhatsApp numbers ship; everything else waits for owner-provided values");
+
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);
 if (failed.length) {

@@ -147,6 +147,7 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
           </nav>
           <div className="header-actions">
             <Link href="/#universities" className="header-search-link" aria-label="Search institutions"><Search size={19} strokeWidth={1.9} /></Link>
+            <Link href="/apply?intent=counselling" className="header-cta">Book free counselling</Link>
             <Link href="/shortlist" className="shortlist-link"><Heart size={17} strokeWidth={1.85} /><span>Shortlist</span><span className="shortlist-count">{savedCount}</span></Link>
             <details className="mobile-menu">
               <summary aria-label="Open navigation"><Menu size={22} /></summary>
@@ -157,6 +158,7 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
                   </Link>
                 ))}
                 {isGermany && <Link href="/"><span className="flag flag-lt" aria-hidden="true" /> Lithuania 2027</Link>}
+                <Link href="/apply?intent=counselling">Book free counselling</Link>
                 <Link href="/shortlist">Shortlist ({savedCount})</Link>
               </nav>
             </details>

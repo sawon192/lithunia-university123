@@ -590,7 +590,7 @@ silently fills an OMPT obligation.
 `src/lib/eligibility.ts` (engine), `src/components/eligibility-tool.tsx` (form + report),
 `src/components/ompt-panel.tsx` (profile panel), `src/components/university-directory.tsx`
 (with/without filter + chips), `src/app/globals.css` (`.ompt-*`, `.el-row*`, `.el-gap-*`, `.el-tally`),
-`scripts/eligibility-features.check.ts` (80 acceptance checks), `src/lib/action-plan.ts` (the ordered plan).
+`scripts/eligibility-features.check.ts` (124 acceptance checks), `src/lib/action-plan.ts` (the ordered plan).
 
 ---
 
@@ -821,7 +821,7 @@ npm run start       # serve the production build
 npm run lint        # eslint
 npm run typecheck   # tsc --noEmit
 npm run check:db    # run migrations against embedded Postgres
-npm run test:eligibility  # 60 checks over the OMPT table, open profiles, streams, the action plan and the AI guard rails
+npm run test:eligibility  # 124 checks over the OMPT table, open profiles, streams, the action plan and the AI guard rails
 npm run verify      # typecheck + lint + build
 ```
 

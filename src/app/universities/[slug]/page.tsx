@@ -103,6 +103,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
           <BookmarkButton slug={university.slug} initialSaved={saved} variant="full" />
           <Link href="/eligibility" className="button button-outline">Check my eligibility</Link>
           <a className="button button-gold" href={`https://wa.me/${WA_BANGLADESH_NUMBER}?text=${encodeURIComponent(`Hello Go Abroad BD, I am researching ${university.name} for September 2027.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={17} /> WhatsApp us</a>
+          <Link href={`/apply?institution=${university.slug}`} className="button button-navy">Book free counselling</Link>
         </div>
       </div></section>
 

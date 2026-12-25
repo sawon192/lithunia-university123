@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-shell";
+import { TrustStrip, ContactSection } from "@/components/site-contact-sections";
+import { Testimonials } from "@/components/testimonials";
 import { UniversityDirectory } from "@/components/university-directory";
 import { collegeCount, institutions, posterNotes, sources, universityCount, VERIFIED_ON } from "@/lib/research";
 import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, CircleHelp, ClipboardCheck, Globe2, GraduationCap, Heart, MapPin, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
@@ -34,6 +36,7 @@ export default async function HomePage() {
 
         <div className="stats-strip"><div className="container stats-inner"><div><strong>{institutions.length.toString().padStart(2, "0")}</strong><span>Institutions researched</span></div><span className="stats-divider" /><div><strong>{universityCount}</strong><span>Universities</span></div><span className="stats-divider" /><div><strong>{collegeCount}</strong><span>Colleges</span></div><span className="stats-divider" /><div className="stats-last"><BadgeCheck size={21} /><span>Every important claim<br />links to its source</span></div></div></div>
 
+        <TrustStrip />
         <section className="universities-section" id="universities"><div className="container">
           <div className="section-heading-row"><div><div className="section-kicker"><span>01</span> EXPLORE THE UNIVERSITIES</div><h2>Find the right <em>institution.</em></h2><p>Every university and college named on the Lithuania 2027 poster, researched separately. Search and compare what matters most to a Bangladeshi applicant.</p></div><div className="section-heading-side"><span className="tiny-spark">✳</span><span>RESEARCHED, NOT GUESSED<br />{VERIFIED_ON.toUpperCase()}</span></div></div>
           <Suspense fallback={null}>
@@ -58,6 +61,7 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <Testimonials />
         <section className="pathway-section" id="colleges"><div className="container">
           <div className="section-heading-row pathway-heading"><div><div className="section-kicker"><span>03</span> IMPORTANT NOTES</div><h2>Important notes<br /><em>before you apply.</em></h2></div><p>Requirements can change not just by university, but by your qualification, chosen degree and programme. We researched every name on the poster — three entries needed correcting before any student application is based on them.</p></div>
           <h3 className="notes-group-title">Three things worth checking first</h3>
@@ -87,6 +91,7 @@ export default async function HomePage() {
           <div className="colleges-footnote"><p>The remaining {institutions.length - posterNotes.length} institutions are listed under their own profiles. Where a college has not yet published its 2027 intake dates, that is stated on its profile rather than filled in with an assumption.</p></div>
         </div></section>
 
+        <ContactSection />
         <section className="closing-banner"><div className="container closing-inner"><div><div className="section-kicker light-kicker"><span>04</span> RESEARCH WITH CLARITY</div><h2>From question marks<br />to <em>next steps.</em></h2><p>Save promising universities, compare their official requirements, and revisit live sources before submitting an application or paying a fee.</p><div className="closing-buttons"><Link href="/shortlist" className="button button-gold">View your shortlist <ArrowUpRight size={17} /></Link><Link href="/methodology" className="closing-text-link">Our research method <ArrowRight size={17} /></Link></div></div><div className="closing-graphic" aria-hidden="true"><div className="closing-orbit orbit-one" /><div className="closing-orbit orbit-two" /><div className="closing-orbit orbit-three" /><div className="closing-center"><GraduationCap size={55} strokeWidth={1.1} /><span>YOUR NEXT<br />CHAPTER</span></div><span className="orbit-star orbit-star-one">✦</span><span className="orbit-star orbit-star-two">✳</span></div></div></section>
         <div className="bottom-caveat container"><CircleHelp size={17} /><p>This guide is research support, not an offer of admission. University pages and programme rules take precedence. <Link href="/methodology">Understand how the information was verified <ArrowDown size={14} /></Link></p></div>
       </main>
