@@ -865,8 +865,8 @@ rec("DE13. Lithuania side discovers Germany (nav + footer + home card) and LTVK'
       // data) mapped into desktop + mobile navs; switcher + footer literals remain.
       shell.includes('className: "nav-germany"') &&
       ((shell.match(/navLinks\.map/g) ?? []).length + (shell.match(/primaryNavLinks\.map/g) ?? []).length) >= 2 &&
-      (shell.match(/href:\s*"\/germany"/g) ?? []).length >= 2 && // the two navLinks entries
-      (shell.match(/href="\/germany"/g) ?? []).length >= 2 && // switcher chip + footer
+      (shell.match(/href:\s*"\/germany"/g) ?? []).length >= 2 && // navLinks entry + Guides dropdown entry (A29: utility switcher removed)
+      (shell.match(/href="\/germany"/g) ?? []).length >= 1 && // footer link (Guides renders from guidesLinks)
       shell.includes("Germany 2027/28");
     const homeOk = home.includes("NEW DESTINATION") && home.includes('href="/germany"');
     const ltvk = colleges.find((c) => c.slug === "lithuania-business-college");
@@ -1090,28 +1090,45 @@ rec("DES3. Header is translucent ivory with blur + scroll hairline; focus ring i
 // --- A28 Round 2 Phase 1: Quiet Luxury hero + header ---
 const homeSourceR = readFileSync("src/app/page.tsx", "utf8");
 const shellSourceR = readFileSync("src/components/site-shell.tsx", "utf8");
+const directorySourceR = readFileSync("src/components/university-directory.tsx", "utf8");
 
-rec("DES4. Homepage hero is full-bleed editorial: VU Courtyard photo, navy shade, animated serif counters, all original hero text kept",
+rec("DES4. Homepage hero (A29 Step 2a): spec eyebrow/buttons/single trust line, VU Courtyard photo, animated counters, no TrustStrip duplicate",
   homeSourceR.includes("hero--fullbleed") &&
   homeSourceR.includes("/images/institutions/vilnius-university.jpg") &&
   homeSourceR.includes("AnimatedCounter") &&
   homeSourceR.includes("A clearer path") &&
   homeSourceR.includes("Institutions researched") &&
-  homeSourceR.includes("Last researched") &&
+  homeSourceR.includes("STUDY IN LITHUANIA") &&
+  homeSourceR.includes("Find your institution") &&
+  homeSourceR.includes("Check eligibility") &&
+  homeSourceR.includes("Verified from official sources") &&
+  homeSourceR.includes("Updated 17 Nov 2026") &&
+  !homeSourceR.includes("Last researched") &&
+  !homeSourceR.includes("<TrustStrip") &&
+  directorySourceR.includes("finder-chip") &&
+  directorySourceR.includes("Open now") &&
+  directorySourceR.includes("No OMPT published") &&
+  directorySourceR.includes("Diploma OK") &&
+  directorySourceR.includes("card-stretched-link") &&
+  directorySourceR.includes("View all") &&
   globalsSourceD.includes(".hero-shade") &&
   globalsSourceD.includes("aspect-ratio:4/3") &&
   globalsSourceD.includes(".footer-signoff") &&
   globalsSourceD.includes(".section-kicker::before"),
-  "85vh photo hero with gold-rule kicker, animated 26/12/14 counters, photo credit retained");
+  "90vh photo hero; trust line appears once (hero only); 26/12/14 counters + photo credit retained");
 
-rec("DES5. Header: transparent over the homepage hero, 'Free consultation' CTA, 5-link desktop nav, full-screen mobile menu",
+rec("DES5. Header (A29 Step 2a): transparent over hero, 3 links + Guides dropdown, BD/PK switch, 'Free consultation', no utility bar, full-screen mobile menu",
   shellSourceR.includes("Free consultation") &&
   shellSourceR.includes("is-home-top") &&
   shellSourceR.includes("const primaryNavLinks") &&
   shellSourceR.includes("primaryNavLinks.map") &&
+  shellSourceR.includes("guidesLinks") &&
+  shellSourceR.includes("header-country-switch") &&
+  shellSourceR.includes("header-wa-link") &&
+  !shellSourceR.includes("utility-bar") &&
   globalsSourceD.includes(".site-header.is-home-top") &&
   globalsSourceD.includes(".mobile-menu[open]>summary"),
-  "Home-top transparency + scroll blur; full nav preserved in the mobile menu");
+  "Home-top transparency + scroll blur; utility bar removed (BD/PK moved into header); full nav preserved in the mobile menu");
 
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

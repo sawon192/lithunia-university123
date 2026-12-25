@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUp, ArrowUpRight, Heart, MapPin, Menu, MessageCircle, Search, ShieldCheck } from "lucide-react";
+import { ArrowUp, ArrowUpRight, ChevronDown, MapPin, Menu, MessageCircle } from "lucide-react";
 import { BrandLogo } from "./brand-logo";
 import { useEffect, useState } from "react";
-import { VERIFIED_ON } from "@/lib/research";
 
 const STORAGE_KEY = "go-abroad-bd-shortlist";
 const CHANGE_EVENT = "go-abroad-bd-shortlist-updated";
@@ -102,8 +101,9 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
         { href: "/eligibility", label: "Eligibility" },
         { href: "/apply", label: "Apply" },
       ];
-  // Desktop shows five primary links; the full list above renders in the
-  // mobile menu. Both derive from this one component (single source).
+  // Desktop (Lithuania/Pakistan side): three direct links + a Guides
+  // dropdown = four choices. The full list above renders in the mobile
+  // menu. Both derive from this one component (single source).
   const primaryNavLinks: NavLink[] = isGermany
     ? [
         { href: "/germany#universities", label: "Institutions" },
@@ -114,11 +114,17 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
       ]
     : [
         { href: "/#universities", label: "Universities", flag: "flag-lt" },
+        { href: "/?type=college#universities", label: "Colleges" },
         { href: "/eligibility", label: "Eligibility" },
-        { href: "/diploma", label: "Diploma" },
-        { href: "/germany", label: "Germany", flag: "flag-de" },
-        { href: "/pakistan", label: "Pakistan", flag: "flag-pk" },
       ];
+  // Everything else lives under Guides so the header stays to four choices.
+  const guidesLinks: NavLink[] = [
+    { href: "/diploma", label: "Diploma & CGPA" },
+    { href: "/?english=moi,internal,certificate#universities", label: "English rules" },
+    { href: "/pakistan", label: "Pakistan", flag: "flag-pk" },
+    { href: "/germany", label: "Germany", flag: "flag-de" },
+    { href: "/methodology", label: "Our method" },
+  ];
 
   useEffect(() => {
     const sync = () => setSavedCount(getSavedCount());
@@ -133,35 +139,11 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
 
   return (
     <>
-      <div className="utility-bar">
-        <div className="container utility-inner">
-          <span className="utility-left">
-            <span className="switch-label">I&rsquo;m from:</span>
-            <span className="country-switch" aria-label="Country section">
-              <Link href="/" className={`country-chip${isPakistan ? "" : " country-chip-active"}`} aria-current={isPakistan ? undefined : "page"}><span className="flag flag-bd" aria-hidden="true" />BD</Link>
-              <Link href="/pakistan" className={`country-chip${isPakistan ? " country-chip-active" : ""}`} aria-current={isPakistan ? "page" : undefined}><span className="flag flag-pk" aria-hidden="true" />PK</Link>
-            </span>
-            <span className="utility-dot" />
-            <span className="switch-label">Destination:</span>
-            <span className="destination-switch" aria-label="Destination section">
-              <Link href="/" className={`destination-chip${isGermany ? "" : " destination-chip-active"}`} aria-current={isGermany ? undefined : "page"}><span className="flag flag-lt" aria-hidden="true" />Lithuania 2027</Link>
-              <Link href="/germany" className={`destination-chip${isGermany ? " destination-chip-active" : ""}`} aria-current={isGermany ? "page" : undefined}><span className="flag flag-de" aria-hidden="true" />Germany 2027/28</Link>
-            </span>
-            <span className="utility-dot" />
-            <span className="utility-tagline">{isGermany
-              ? "Germany 2027/28 — source-led intelligence for Bangladesh"
-              : isPakistan
-                ? "Pakistan admission guide — source-led intelligence"
-                : "Source-led admission intelligence for Bangladesh"}</span>
-          </span>
-          <span className="utility-date"><ShieldCheck size={13} strokeWidth={1.8} /> Last researched {VERIFIED_ON}</span>
-        </div>
-      </div>
       <header className={`site-header${scrolled ? " is-scrolled" : ""}${homeTop ? " is-home-top" : ""}`}>
         <div className="container header-inner">
           <Link href="/" className="brand" aria-label="Go Abroad BD home">
             <span className="brand-mark brand-mark-logo"><BrandLogo size={48} /></span>
-            <span className="brand-copy"><strong>GO ABROAD <em>BD</em></strong><small>YOUR JOURNEY. OUR GUIDANCE.</small></span>
+            <span className="brand-copy"><strong>GO ABROAD <em>BD</em></strong></span>
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
             {primaryNavLinks.map((link) => (
@@ -169,14 +151,32 @@ export function SiteHeader({ savedCount: initialCount = 0 }: { savedCount?: numb
                 {link.flag ? <span className={`flag ${link.flag}`} aria-hidden="true" /> : null} {link.label}
               </Link>
             ))}
+            {!isGermany && (
+              <details className="guides-menu">
+                <summary aria-label="Guides">Guides <ChevronDown size={14} strokeWidth={2} aria-hidden="true" /></summary>
+                <div className="guides-panel">
+                  {guidesLinks.map((link) => (
+                    <Link key={`${link.href}-${link.label}`} href={link.href} className={link.className} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>
+                      {link.flag ? <span className={`flag ${link.flag}`} aria-hidden="true" /> : null} {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            )}
           </nav>
           <div className="header-actions">
-            <Link href="/#universities" className="header-search-link" aria-label="Search institutions"><Search size={19} strokeWidth={1.9} /></Link>
+            <span className="country-switch header-country-switch" aria-label="Country section">
+              <Link href="/" className={`country-chip${isPakistan ? "" : " country-chip-active"}`} aria-current={isPakistan ? undefined : "page"}><span className="flag flag-bd" aria-hidden="true" />BD</Link>
+              <Link href="/pakistan" className={`country-chip${isPakistan ? " country-chip-active" : ""}`} aria-current={isPakistan ? "page" : undefined}><span className="flag flag-pk" aria-hidden="true" />PK</Link>
+            </span>
             <Link href="/apply?intent=counselling" className="header-cta">Free consultation</Link>
-            <Link href="/shortlist" className="shortlist-link"><Heart size={17} strokeWidth={1.85} /><span>Shortlist</span><span className="shortlist-count">{savedCount}</span></Link>
+            <a className="header-wa-link" href={isPakistan ? `https://wa.me/${WA_PAKISTAN}` : `https://wa.me/${WA_BANGLADESH}`} target="_blank" rel="noreferrer" aria-label={isPakistan ? "Message us on WhatsApp about Pakistan admissions" : "Message the Bangladesh office on WhatsApp"}><MessageCircle size={20} strokeWidth={1.8} aria-hidden="true" /></a>
             <details className="mobile-menu">
               <summary aria-label="Open navigation"><Menu size={22} /></summary>
               <nav aria-label="Mobile navigation">
+                <span className="switch-label">Country</span>
+                <Link href="/" className={isPakistan ? "" : "country-chip-active"} aria-current={isPakistan ? undefined : "page"}><span className="flag flag-bd" aria-hidden="true" /> Bangladesh (BD)</Link>
+                <Link href="/pakistan" className={isPakistan ? "country-chip-active" : ""} aria-current={isPakistan ? "page" : undefined}><span className="flag flag-pk" aria-hidden="true" /> Pakistan (PK)</Link>
                 {navLinks.map((link) => (
                   <Link key={`${link.href}-${link.label}`} href={link.href} className={link.className}>
                     {link.flag ? <span className={`flag ${link.flag}`} aria-hidden="true" /> : null} {link.label}

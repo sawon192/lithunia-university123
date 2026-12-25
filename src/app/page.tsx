@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-shell";
-import { TrustStrip, ContactSection } from "@/components/site-contact-sections";
+import { ContactSection } from "@/components/site-contact-sections";
 import { Testimonials } from "@/components/testimonials";
 import { UniversityDirectory } from "@/components/university-directory";
 import { AnimatedCounter } from "@/components/animated-counter";
-import { collegeCount, institutions, posterNotes, sources, universityCount, VERIFIED_ON } from "@/lib/research";
+import { collegeCount, institutions, posterNotes, sources, universityCount } from "@/lib/research";
 import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, CircleHelp, ClipboardCheck, Globe2, GraduationCap, Heart, MapPin, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,23 +20,22 @@ export default async function HomePage() {
           <Image src="/images/institutions/vilnius-university.jpg" alt="The Grand Courtyard of Vilnius University, its arcaded galleries and baroque tower" fill priority sizes="100vw" className="hero-bg-img" />
           <div className="hero-shade" aria-hidden="true" />
           <div className="container hero-inner">
-            <div className="eyebrow hero-eyebrow"><span className="eyebrow-rule" /><span className="flag flag-lt" aria-hidden="true" /> THE 2027 / 28 ADMISSIONS EDITION</div>
+            <div className="eyebrow hero-eyebrow"><span className="eyebrow-rule" /> STUDY IN LITHUANIA · SEPTEMBER 2027</div>
             <h1 id="hero-title">A clearer path<br />to <em>Lithuania.</em></h1>
             <p className="hero-lead">University admissions, without the guesswork. Verified, source-linked guidance for students applying from Bangladesh.</p>
-            <div className="hero-buttons"><a href="#universities" className="button button-royal-solid">Explore universities <ArrowUpRight size={18} aria-hidden="true" /></a><Link href="/apply" className="button-underline">Apply for 2027 <span className="arr" aria-hidden="true">→</span></Link></div>
+            <div className="hero-buttons"><a href="#universities" className="button button-royal-solid">Find your institution <ArrowUpRight size={18} aria-hidden="true" /></a><Link href="/eligibility" className="button-underline">Check eligibility <span className="arr" aria-hidden="true">→</span></Link></div>
             <div className="hero-facts">
               <div><strong><AnimatedCounter value={institutions.length} /></strong><span>Institutions researched</span></div>
               <div><strong><AnimatedCounter value={universityCount} /></strong><span>Universities</span></div>
               <div><strong><AnimatedCounter value={collegeCount} /></strong><span>Colleges</span></div>
-              <p className="hero-trustline"><ShieldCheck size={16} aria-hidden="true" /><span><strong>Official sources, clearly cited</strong> · Last researched {VERIFIED_ON} · Policies checked for Bangladesh</span></p>
+              <p className="hero-trustline"><ShieldCheck size={16} aria-hidden="true" /><span><strong>Verified from official sources</strong> · Updated 17 Nov 2026</span></p>
             </div>
           </div>
           <a className="hero-credit" href="https://commons.wikimedia.org/wiki/File:The_Grand_Courtyard_of_Vilnius_University.Lithuania.jpg" target="_blank" rel="noreferrer">Photo: Wikimedia Commons</a>
         </section>
 
-        <TrustStrip />
         <section className="universities-section" id="universities"><div className="container">
-          <div className="section-heading-row"><div><div className="section-kicker"><span>01</span> EXPLORE THE UNIVERSITIES</div><h2>Find the right <em>institution.</em></h2><p>Every university and college named on the Lithuania 2027 poster, researched separately. Search and compare what matters most to a Bangladeshi applicant.</p></div><div className="section-heading-side"><span className="tiny-spark">✳</span><span>RESEARCHED, NOT GUESSED<br />{VERIFIED_ON.toUpperCase()}</span></div></div>
+          <div className="section-heading-row"><div><div className="section-kicker"><span>01</span><span className="flag flag-lt" aria-hidden="true" /> FIND YOUR INSTITUTION</div><h2>Where will you <em>study?</em></h2><p>Every university and college named on the Lithuania 2027 poster, researched separately. Search and compare what matters most to a Bangladeshi applicant.</p></div></div>
           <Suspense fallback={null}>
             <UniversityDirectory initialSavedSlugs={savedSlugs} />
           </Suspense>

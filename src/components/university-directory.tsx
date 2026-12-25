@@ -1,8 +1,8 @@
 "use client";
 
 import type { Institution } from "@/lib/research";
-import { collegeCount, diplomaRouteLabels, institutions, statusLabels, universityCount } from "@/lib/research";
-import { ArrowRight, ArrowUpDown, ArrowUpRight, Calculator, CalendarClock, Check, Globe2, Languages, MapPin, Search, SlidersHorizontal, Sparkles, Wallet, X } from "lucide-react";
+import { diplomaRouteLabels, institutions, statusLabels } from "@/lib/research";
+import { ArrowRight, ArrowUpDown, Calculator, CalendarClock, Check, Globe2, MapPin, Search, SlidersHorizontal, Sparkles, Wallet, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -15,8 +15,6 @@ import { getOmpt, requiresOmpt } from "@/lib/ompt";
 import type { OmptStatus } from "@/lib/ompt";
 
 export function InstitutionCard({ institution, saved, onSavedChange, compareSelected = false, compareDisabled = false, onCompareToggle }: { institution: Institution; saved: boolean; onSavedChange?: (saved: boolean) => void; compareSelected?: boolean; compareDisabled?: boolean; onCompareToggle?: (slug: string) => void }) {
-  const ompt = getOmpt(institution.slug);
-  const englishChips = englishChipList(institution);
   return (
     <article className="university-card" style={{ "--card-accent": institution.accent } as CSSProperties}>
       <div className={`university-card-media${institution.photo ? "" : " is-plain"}`}>
@@ -46,62 +44,29 @@ export function InstitutionCard({ institution, saved, onSavedChange, compareSele
       </div>
 
       <div className="university-card-body">
-        <div className="card-identity">
-          <span className="card-location"><MapPin size={12} strokeWidth={2.4} /> {institution.city}</span>
-          <span className="card-identity-sep" aria-hidden="true" />
-          <span className="card-area">{institution.area}</span>
-          <span className={`research-status status-${institution.status}`}><span className="status-light" />{statusLabels[institution.status]}</span>
-        </div>
+        <p className="card-meta"><MapPin size={12} strokeWidth={2.2} aria-hidden="true" /> {institution.city} · {institution.category === "college" ? "College" : "University"}</p>
 
-        <h3><Link href={`/universities/${institution.slug}`}>{institution.name}</Link></h3>
-        <p className="card-description">{institution.description}</p>
+        <h3><Link className="card-stretched-link" href={`/universities/${institution.slug}`}>{institution.name}</Link></h3>
 
-        <div className="card-facts">
+        <div className="card-facts card-facts-three">
           <div className="card-fact">
-            <span className="card-fact-label"><Wallet size={12} strokeWidth={2.2} /> Application fee</span>
+            <span className="card-fact-label"><Wallet size={12} strokeWidth={2.2} aria-hidden="true" /> Application fee</span>
             <strong>{institution.feeSummary}</strong>
           </div>
           <div className="card-fact">
-            <span className="card-fact-label"><CalendarClock size={12} strokeWidth={2.2} /> BD deadline</span>
+            <span className="card-fact-label"><CalendarClock size={12} strokeWidth={2.2} aria-hidden="true" /> BD deadline</span>
             <strong>{institution.deadlineSummary}</strong>
+          </div>
+          <div className="card-fact">
+            <span className="card-fact-label"><Globe2 size={12} strokeWidth={2.2} aria-hidden="true" /> English</span>
+            <strong>{englishText(institution)}</strong>
           </div>
         </div>
 
-        <div className="card-fit">
-          <span className="card-fit-label"><Languages size={12} strokeWidth={2.2} /> English</span>
-          <div className="card-fit-chips">{englishChips}</div>
-        </div>
-      </div>
-
-      <div className={`card-footer card-footer-${ompt.status}`}>
-        <span className="card-footer-summary"><span className="card-footer-dot" />{institution.omptSummary}</span>
-        <Link href={`/universities/${institution.slug}`}>View research <ArrowUpRight size={16} /></Link>
+        <span className={`research-status status-${institution.status}`}><span className="status-light" />{statusLabels[institution.status]}</span>
       </div>
     </article>
   );
-}
-
-/**
- * The English-evidence line on a card.
- * An institution that has published none of the three alternatives shows one
- * plain "not confirmed" chip instead of three absences, so the card never reads
- * as a list of missing data.
- */
-function englishChipList(institution: Institution) {
-  const chips: { key: string; label: string; tone: string }[] = [];
-  const { english } = institution;
-  if (english.moiAccepted === "accepted") chips.push({ key: "moi-a", label: "MOI accepted", tone: "is-accepted" });
-  if (english.moiAccepted === "conditional") chips.push({ key: "moi-c", label: "MOI conditional", tone: "is-conditional" });
-  if (english.moiAccepted === "not_accepted") chips.push({ key: "moi-n", label: "No MOI waiver", tone: "is-no" });
-  if (english.internalEnglishTest.available) chips.push({ key: "internal", label: "Own English test", tone: "is-internal" });
-  if (english.alternativeEnglishCertificates.length > 0) {
-    const count = english.alternativeEnglishCertificates.length;
-    chips.push({ key: "alt", label: `${count} alternative certificate${count === 1 ? "" : "s"}`, tone: "is-alternative" });
-  }
-  if (chips.length === 0) {
-    return <span className="eng-chip is-unknown">No English alternative published</span>;
-  }
-  return chips.map((chip) => <span key={chip.key} className={`eng-chip ${chip.tone}`}>{chip.label}</span>);
 }
 
 /** Tuition shown in compare: the range across the profile's featured
@@ -214,13 +179,16 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
     const o = param("ompt");
     return o === "with" || o === "without" ? o : "all";
   });
+  // "Diploma OK" quick chip: only institutions whose published diploma route
+  // is accepted or conditional — never unconfirmed or excluded ones.
+  const [diplomaOnly, setDiplomaOnly] = useState(() => param("diploma") === "1");
   const [sortKey, setSortKey] = useState<SortKey>(() => {
     const v = param("sort");
     return v === "deadline" || v === "fee" ? v : "az";
   });
-  const [visibleState, setVisibleState] = useState<{ sig: string; count: number }>({ sig: "", count: 12 });
-  const filterSig = [query, filter, city, englishFilters.join(","), omptFilter, sortKey].join("|");
-  const visibleCount = visibleState.sig === filterSig ? visibleState.count : 12;
+  const [visibleState, setVisibleState] = useState<{ sig: string; count: number }>({ sig: "", count: 6 });
+  const filterSig = [query, filter, city, englishFilters.join(","), omptFilter, diplomaOnly ? "1" : "0", sortKey].join("|");
+  const visibleCount = visibleState.sig === filterSig ? visibleState.count : 6;
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -244,10 +212,11 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
     if (city !== "all") sp.set("city", city);
     if (englishFilters.length) sp.set("english", englishFilters.join(","));
     if (omptFilter !== "all") sp.set("ompt", omptFilter);
+    if (diplomaOnly) sp.set("diploma", "1");
     if (sortKey !== "az") sp.set("sort", sortKey);
     const qs = sp.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }, [query, filter, city, englishFilters, omptFilter, sortKey, shortlistOnly, pathname, router]);
+  }, [query, filter, city, englishFilters, omptFilter, diplomaOnly, sortKey, shortlistOnly, pathname, router]);
 
 
   // Pre-compute how many institutions each English option matches, so the
@@ -295,14 +264,16 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
       englishFilters.length === 0 || englishFilters.some((key) => hasEnglishAlternative(institution.english, key));
     const matchesOmpt =
       omptFilter === "all" || (omptFilter === "with") === requiresOmpt(getOmpt(institution.slug));
-    return matchesSearch && matchesCity && matchesFilter && matchesEnglish && matchesOmpt;
-  }), [query, filter, city, savedSlugs, shortlistOnly, englishFilters, omptFilter]);
+    const matchesDiploma =
+      !diplomaOnly || institution.diplomaCgpa.diploma === "accepted" || institution.diplomaCgpa.diploma === "conditional";
+    return matchesSearch && matchesCity && matchesFilter && matchesEnglish && matchesOmpt && matchesDiploma;
+  }), [query, filter, city, savedSlugs, shortlistOnly, englishFilters, omptFilter, diplomaOnly]);
 
   function handleSaved(slug: string, saved: boolean) {
     setSavedSlugs((current) => saved ? [...new Set([...current, slug])] : current.filter((item) => item !== slug));
   }
 
-  function reset() { setQuery(""); setFilter(shortlistOnly ? "saved" : "all"); setCity("all"); setEnglishFilters([]); setOmptFilter("all"); setSortKey("az"); }
+  function reset() { setQuery(""); setFilter(shortlistOnly ? "saved" : "all"); setCity("all"); setEnglishFilters([]); setOmptFilter("all"); setDiplomaOnly(false); setSortKey("az"); }
 
   function toggleEnglish(key: EnglishAlternativeKey) {
     setEnglishFilters((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
@@ -318,33 +289,33 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
 
   const filterTabLabels: Record<Filter, string> = {
     all: "All institutions", university: "Universities", college: "Colleges",
-    dates: "2027 dates live", ompt: "Entrance test noted", saved: "Saved",
+    dates: "Open now · 2027 dates published", ompt: "Entrance test noted", saved: "Saved",
   };
   const activeChips: { label: string; clear: () => void }[] = [];
   if (query) activeChips.push({ label: `Search: ${query}`, clear: () => setQuery("") });
   if (!shortlistOnly && filter !== "all") activeChips.push({ label: filterTabLabels[filter], clear: () => setFilter("all") });
   if (city !== "all") activeChips.push({ label: `City: ${city}`, clear: () => setCity("all") });
   for (const key of englishFilters) activeChips.push({ label: englishAlternativeLabels[key], clear: () => toggleEnglish(key) });
-  if (omptFilter !== "all") activeChips.push({ label: omptFilter === "with" ? "With OMPT" : "Without OMPT", clear: () => setOmptFilter("all") });
-  const activeFilterCount = (city !== "all" ? 1 : 0) + (!shortlistOnly && filter !== "all" ? 1 : 0) + englishFilters.length + (omptFilter !== "all" ? 1 : 0);
-
-  const total = institutions.length;
+  if (omptFilter !== "all") activeChips.push({ label: omptFilter === "with" ? "With OMPT" : "No OMPT published", clear: () => setOmptFilter("all") });
+  if (diplomaOnly) activeChips.push({ label: "Diploma OK", clear: () => setDiplomaOnly(false) });
+  const activeFilterCount = (city !== "all" ? 1 : 0) + (!shortlistOnly && filter !== "all" ? 1 : 0) + englishFilters.length + (omptFilter !== "all" ? 1 : 0) + (diplomaOnly ? 1 : 0);
 
   return (
     <div className="directory">
-      {!shortlistOnly && <div className="directory-tabs" role="group" aria-label="Filter universities">
-        <button type="button" className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>All institutions <span>{total.toString().padStart(2, "0")}</span></button>
-        <button type="button" className={filter === "university" ? "active" : ""} onClick={() => setFilter("university")}>Universities <span>{universityCount}</span></button>
-        <button type="button" className={filter === "college" ? "active" : ""} onClick={() => setFilter("college")}>Colleges <span>{collegeCount}</span></button>
-        <button type="button" className={filter === "dates" ? "active" : ""} onClick={() => setFilter("dates")}>2027 dates live</button>
-        <button type="button" className={filter === "ompt" ? "active" : ""} onClick={() => setFilter("ompt")}>Entrance test noted</button>
-        <button type="button" className={filter === "saved" ? "active" : ""} onClick={() => setFilter("saved")}>Saved <span>{savedSlugs.length}</span></button>
-      </div>}
+      {!shortlistOnly && (
+        <div className="finder-chips" role="group" aria-label="Quick filters">
+          <button type="button" className={`finder-chip${filter === "all" && omptFilter === "all" && !diplomaOnly ? " is-active" : ""}`} aria-pressed={filter === "all" && omptFilter === "all" && !diplomaOnly} onClick={() => { setFilter("all"); setOmptFilter("all"); setDiplomaOnly(false); }}>All</button>
+          <button type="button" className={`finder-chip${filter === "university" ? " is-active" : ""}`} aria-pressed={filter === "university"} onClick={() => setFilter(filter === "university" ? "all" : "university")}>University</button>
+          <button type="button" className={`finder-chip${filter === "college" ? " is-active" : ""}`} aria-pressed={filter === "college"} onClick={() => setFilter(filter === "college" ? "all" : "college")}>College</button>
+          <button type="button" className={`finder-chip${filter === "dates" ? " is-active" : ""}`} aria-pressed={filter === "dates"} aria-label="Open now — 2027 dates published" onClick={() => setFilter(filter === "dates" ? "all" : "dates")}>Open now</button>
+          <button type="button" className={`finder-chip${omptFilter === "without" ? " is-active" : ""}`} aria-pressed={omptFilter === "without"} aria-label="No OMPT published" onClick={() => setOmptFilter(omptFilter === "without" ? "all" : "without")}>No OMPT published</button>
+          <button type="button" className={`finder-chip${diplomaOnly ? " is-active" : ""}`} aria-pressed={diplomaOnly} aria-label="Diploma OK — diploma route accepted or conditional" onClick={() => setDiplomaOnly(!diplomaOnly)}>Diploma OK</button>
+        </div>
+      )}
       <div className="directory-toolbar">
-        <label className="directory-search"><Search size={19} strokeWidth={1.8} /><input type="search" id="institution-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search university, city or subject..." aria-label="Search universities" />{query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={16} /></button>}</label>
-        <label className="directory-city"><SlidersHorizontal size={17} strokeWidth={1.8} /><span className="sr-only">Filter by city</span><select value={city} onChange={(event) => setCity(event.target.value)}><option value="all">All cities</option>{cities.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+        <label className="directory-search"><Search size={19} strokeWidth={1.8} /><input type="search" id="institution-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search universities and colleges…" aria-label="Search universities and colleges" />{query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={16} /></button>}</label>
         <label className="directory-sort"><ArrowUpDown size={16} strokeWidth={1.9} /><span className="sr-only">Sort institutions</span><select value={sortKey} onChange={(event) => setSortKey(event.target.value as SortKey)} aria-label="Sort institutions"><option value="az">Sort: A–Z</option><option value="deadline">Nearest deadline</option><option value="fee">Lowest fee</option></select></label>
-        <button type="button" className="mobile-filters-btn" onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen}><SlidersHorizontal size={16} strokeWidth={1.9} /> Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</button>
+        <button type="button" className="mobile-filters-btn finder-filters-btn" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen}><SlidersHorizontal size={16} strokeWidth={1.9} /> Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</button>
       </div>
       {activeChips.length > 0 && (
         <div className="directory-active-chips" aria-label="Active filters">
@@ -356,6 +327,10 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
       )}
       <div className={`directory-filter-groups${filtersOpen ? " is-open" : ""}`}>
         <button type="button" className="mobile-filters-close" onClick={() => setFiltersOpen(false)}>Close filters <X size={16} /></button>
+        <div className="finder-more-row">
+          <label className="directory-city finder-city"><SlidersHorizontal size={17} strokeWidth={1.8} /><span>City</span><select value={city} onChange={(event) => setCity(event.target.value)} aria-label="Filter by city"><option value="all">All cities</option>{cities.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+          {!shortlistOnly && <label className="finder-saved-toggle"><input type="checkbox" checked={filter === "saved"} onChange={(event) => setFilter(event.target.checked ? "saved" : "all")} /> Saved only ({savedSlugs.length})</label>}
+        </div>
       <fieldset className="english-filter">
         <legend className="english-filter-legend"><Globe2 size={15} strokeWidth={1.9} /> English Test Alternatives</legend>
         <p className="english-filter-intro">
@@ -430,7 +405,7 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
       </fieldset>
       </div>
 
-      <div className="directory-result-line"><span>{shortlistOnly ? <><strong>{filtered.length}</strong> saved institutions</> : <>Showing <strong>{filtered.length}</strong> of {total} institutions</>}{" "}{englishFilters.length > 0 ? " · English alternatives" : ""}{omptFilter !== "all" ? ` · ${omptFilter === "with" ? "with" : "without"} OMPT` : ""}</span><span>Official-source research · {institutions.length} institutions</span></div>
+      <div className="directory-result-line"><span>{shortlistOnly ? <><strong>{filtered.length}</strong> saved institutions</> : <>Showing <strong>{visible.length}</strong> of {filtered.length} institutions</>}{" "}{englishFilters.length > 0 ? " · English alternatives" : ""}{omptFilter !== "all" ? ` · ${omptFilter === "with" ? "with" : "without"} OMPT` : ""}</span></div>
       {shortlistOnly && savedSlugs.length > 0 && (
         <div className="compare-bar">
           <span>Tick <strong>Compare</strong> on up to 3 saved institutions, then compare them side by side.</span>
@@ -485,7 +460,7 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
           </div>
         );
       })()}
-      {filtered.length ? <><div className="university-grid">{visible.map((institution) => <InstitutionCard key={institution.slug} institution={institution} saved={savedSlugs.includes(institution.slug)} onSavedChange={(saved) => handleSaved(institution.slug, saved)} compareSelected={compareSlugs.includes(institution.slug)} compareDisabled={!compareSlugs.includes(institution.slug) && compareSlugs.length >= 3} onCompareToggle={shortlistOnly ? toggleCompare : undefined} />)}</div>{!shortlistOnly && visible.length < sorted.length && <div className="directory-showmore"><button type="button" className="button button-navy" onClick={() => setVisibleState({ sig: filterSig, count: visibleCount + 12 })}>Show more ({sorted.length - visible.length})</button></div>}</> : <div className="directory-empty"><div className="empty-symbol">✦</div><h3>{shortlistOnly || filter === "saved" ? "Your shortlist is waiting." : "No institutions match those filters."}</h3><p>{shortlistOnly || filter === "saved" ? "Explore universities and colleges, then tap the heart to keep your research in one place." : "Try another search term or clear your filters to see all institutions."}</p>{shortlistOnly || filter === "saved" ? <Link href="/#universities" className="button button-navy">Browse all institutions <ArrowRight size={17} /></Link> : <button type="button" className="button button-navy" onClick={reset}>Clear filters <ArrowRight size={17} /></button>}</div>}
+      {filtered.length ? <><div className="university-grid">{visible.map((institution) => <InstitutionCard key={institution.slug} institution={institution} saved={savedSlugs.includes(institution.slug)} onSavedChange={(saved) => handleSaved(institution.slug, saved)} compareSelected={compareSlugs.includes(institution.slug)} compareDisabled={!compareSlugs.includes(institution.slug) && compareSlugs.length >= 3} onCompareToggle={shortlistOnly ? toggleCompare : undefined} />)}</div>{!shortlistOnly && visible.length < sorted.length && <div className="directory-showmore"><button type="button" className="button-underline finder-viewall" onClick={() => setVisibleState({ sig: filterSig, count: sorted.length })}>View all {sorted.length} institutions <span className="arr" aria-hidden="true">→</span></button></div>}</> : <div className="directory-empty"><div className="empty-symbol"><Search size={28} strokeWidth={1.6} aria-hidden="true" /></div><h3>{shortlistOnly || filter === "saved" ? "Your shortlist is waiting." : "No institutions match those filters."}</h3><p>{shortlistOnly || filter === "saved" ? "Explore universities and colleges, then tap the heart to keep your research in one place." : "Try another search term or clear your filters to see all institutions."}</p>{shortlistOnly || filter === "saved" ? <Link href="/#universities" className="button button-navy">Browse all institutions <ArrowRight size={17} /></Link> : <button type="button" className="button button-navy" onClick={reset}>Clear filters <ArrowRight size={17} /></button>}</div>}
     </div>
   );
 }
