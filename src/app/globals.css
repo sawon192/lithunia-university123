@@ -1652,3 +1652,32 @@ h2{font-size:clamp(36px,4.1vw,55px);line-height:1.12}
   .notes-item>summary{flex-wrap:wrap}
 }
 
+/* === A26 Phase 3: profile quick facts, accordions, programme cards === */
+.quick-facts{padding:18px 0 2px}
+.quick-facts-card{border:1px solid #e2e7ec;border-radius:12px;background:#fff;padding:18px 20px}
+.quick-facts-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+.quick-facts-grid>div{display:flex;flex-direction:column;gap:3px}
+.quick-facts-grid span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#758695;font-weight:700}
+.quick-facts-grid strong{font-size:14.5px;color:#15344f;line-height:1.45}
+.quick-facts-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.profile-accordion-controls{display:flex;gap:10px;margin:18px 0 4px;flex-wrap:wrap}
+.profile-accordion-controls button{min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid #d5dde4;background:#fff;color:#1d3a56;font-size:13px;font-weight:700;cursor:pointer}
+.detail-legend{display:block}
+.detail-legend summary{cursor:pointer;font-weight:700;color:#15344f;min-height:44px;display:flex;align-items:center}
+.detail-legend-row{display:flex;flex-wrap:wrap;gap:10px 17px;margin-top:8px}
+.table-title-row{cursor:pointer;list-style:none}
+.table-title-row::-webkit-details-marker{display:none}
+.sources-toggle{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;font-weight:700;color:#15344f;font-size:15px}
+.sources-toggle::-webkit-details-marker{display:none}
+.ompt-exempt-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:#8a5a12}
+@media(max-width:880px){.quick-facts-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){
+  .programme-table{min-width:0}
+  .programme-table thead{display:none}
+  .programme-table,.programme-table tbody,.programme-table tr,.programme-table td{display:block;width:100%}
+  .programme-table tr{border:1px solid #e2e7ec;border-radius:10px;padding:10px 14px;margin-bottom:10px;background:#fff}
+  .programme-table td{border:0;padding:4px 0}
+  .programme-table td::before{content:attr(data-label);display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#758695;font-weight:700;margin-bottom:2px}
+  .programme-table td[data-label="Source"]::before{display:none}
+}
+

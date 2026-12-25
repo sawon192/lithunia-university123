@@ -14,9 +14,9 @@ const moiVerdict: Record<MoiStatus, { label: string; className: string }> = {
 const statusCopy: Record<EnglishAlternatives["englishRequirementStatus"], string> = {
   officially_confirmed: "Officially confirmed",
   programme_specific: "Programme specific",
-  previous_intake: "Previous intake",
-  not_officially_confirmed: "Not officially confirmed",
-  conflicting: "Conflicting official information",
+  previous_intake: "Previous intake / date not fixed",
+  not_officially_confirmed: "Awaiting confirmation",
+  conflicting: "Conflicting Official Information",
 };
 
 export function EnglishAlternativesProfile({ institution }: { institution: Institution }) {

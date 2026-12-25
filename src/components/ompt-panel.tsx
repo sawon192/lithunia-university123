@@ -62,10 +62,20 @@ export function OmptPanel({ slug }: { slug: string }) {
             </p>
           )}
           <ul>
-            {ompt.exemptProgrammes.map((programme) => (
+            {ompt.exemptProgrammes.slice(0, 3).map((programme) => (
               <li key={programme}>{programme}</li>
             ))}
           </ul>
+          {ompt.exemptProgrammes.length > 3 && (
+            <details className="ompt-exempt-details">
+              <summary>Show all {ompt.exemptProgrammes.length} exempt programmes</summary>
+              <ul>
+                {ompt.exemptProgrammes.slice(3).map((programme) => (
+                  <li key={programme}>{programme}</li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       )}
 
