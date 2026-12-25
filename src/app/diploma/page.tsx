@@ -1,7 +1,9 @@
 import { SiteHeader } from "@/components/site-shell";
+import { DiplomaBrowser } from "@/components/diploma-browser";
+import type { DiplomaBrowserRow } from "@/components/diploma-browser";
 import { institutions, diplomaRouteLabels, factStatusLabels, sources, VERIFIED_ON } from "@/lib/research";
-import type { Fact, FactStatus, Institution, SourceKey } from "@/lib/research";
-import { ArrowRight, ArrowUpRight, BadgeCheck, ExternalLink, GraduationCap, TriangleAlert } from "lucide-react";
+import type { Fact, FactStatus, Institution } from "@/lib/research";
+import { ArrowRight, ArrowUpRight, BadgeCheck, GraduationCap, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -19,29 +21,29 @@ const worstStatus = (facts: Fact[]): FactStatus => {
   return "published";
 };
 
-function SourcePills({ keys }: { keys?: SourceKey[] }) {
-  const unique = keys ? [...new Set(keys)] : [];
-  if (!unique.length) return null;
-  return <span className="fact-sources">{unique.map((key) => <a key={key} href={sources[key].url} target="_blank" rel="noopener noreferrer" title={sources[key].label}><ExternalLink size={12} /> {sources[key].label}</a>)}</span>;
-}
-
-function DiplomaRow({ item }: { item: Institution }) {
+function toRow(item: Institution): DiplomaBrowserRow {
   const data = item.diplomaCgpa;
   const status = worstStatus(data.facts);
-  return (
-    <tr>
-      <td className="diploma-name"><Link href={`/universities/${item.slug}`}>{item.name} <ArrowUpRight size={14} /></Link><small>{item.city} · {item.area}</small></td>
-      <td><span className={`route-badge route-${data.diploma}`}>{diplomaRouteLabels[data.diploma]}</span><span className="diploma-cell-note">{data.diplomaSummary}</span></td>
-      <td className="diploma-cgpa">{data.cgpaSummary}</td>
-      <td><span className={`fact-status fact-status-${status}`}>{factStatusLabels[status]}</span></td>
-      <td className="diploma-sources"><SourcePills keys={data.facts.flatMap((fact) => fact.sources ?? [])} /></td>
-    </tr>
-  );
+  const uniqueSources = [...new Map(
+    data.facts.flatMap((fact) => fact.sources ?? []).map((key) => [sources[key].url, { label: sources[key].label, url: sources[key].url }]),
+  ).values()];
+  return {
+    slug: item.slug,
+    name: item.name,
+    city: item.city,
+    area: item.area,
+    category: (item.category ?? "university") as DiplomaBrowserRow["category"],
+    diploma: data.diploma,
+    diplomaSummary: data.diplomaSummary,
+    cgpaSummary: data.cgpaSummary,
+    statusLabel: factStatusLabels[status],
+    statusClass: `fact-status fact-status-${status}`,
+    sources: uniqueSources,
+  };
 }
 
 export default function DiplomaGuidePage() {
-  const universityRows = institutions.filter((item) => (item.category ?? "university") === "university");
-  const collegeRows = institutions.filter((item) => item.category === "college");
+  const rows = institutions.map(toRow);
 
   return <>
     <SiteHeader />
@@ -50,11 +52,11 @@ export default function DiplomaGuidePage() {
         <div className="detail-breadcrumb"><Link href="/">Home</Link><span>/</span><strong>Diploma &amp; CGPA guide</strong></div>
         <div className="section-kicker"><span>THE BANGLADESH LENS</span> QUALIFICATION ROUTE GUIDE</div>
         <h1>Diploma background<br /><em>and minimum CGPA.</em></h1>
-        <p className="diploma-lead">Applying with a Diploma-in-Engineering, a college diploma, or checking the lowest published grade? Every institution below is one row: whether a diploma background is accepted, what the published minimum CGPA or grade is, and how official the answer is.</p>
+        <p className="diploma-lead">Applying with a Diploma-in-Engineering, a college diploma, or checking the lowest published grade? Every institution below is one card: whether a diploma background is accepted, what the published minimum CGPA or grade is, and how official the answer is.</p>
         <div className="diploma-legend">
           <span><i className="legend-published" /> Officially confirmed</span>
           <span><i className="legend-programme" /> Programme specific</span>
-          <span><i className="legend-earlier" /> Previous intake</span>
+          <span><i className="legend-earlier" /> Previous intake / date not fixed</span>
           <span><i className="legend-unconfirmed" /> Awaiting confirmation</span>
         </div>
       </div></section>
@@ -69,18 +71,13 @@ export default function DiplomaGuidePage() {
       </div></section>
 
       <section className="diploma-list container">
-        <div className="section-heading-row"><div><div className="section-kicker"><span>01</span> UNIVERSITIES</div><h2>Universities <em>at a glance.</em></h2></div><span className="colleges-count">{universityRows.length} RESEARCHED <span>↗</span></span></div>
-        <div className="diploma-table-wrap"><table className="diploma-table"><thead><tr><th>Institution</th><th>Diploma background</th><th>Minimum CGPA / grade</th><th>Verification</th><th>Sources</th></tr></thead><tbody>{universityRows.map((item) => <DiplomaRow key={item.slug} item={item} />)}</tbody></table></div>
-        <p className="diploma-section-note">Universities publish country tables built on the HSC, so a diploma assessment is a recognition decision there — that is why this block still carries unresolved rows while the college block does not.</p>
-      </section>
-
-      <section className="diploma-list container">
-        <div className="section-heading-row"><div><div className="section-kicker"><span>02</span> COLLEGES</div><h2>Colleges <em>at a glance.</em></h2></div><span className="colleges-count">{collegeRows.length} RESEARCHED <span>↗</span></span></div>
-        <div className="diploma-table-wrap"><table className="diploma-table"><thead><tr><th>Institution</th><th>Diploma background</th><th>Minimum CGPA / grade</th><th>Verification</th><th>Sources</th></tr></thead><tbody>{collegeRows.map((item) => <DiplomaRow key={item.slug} item={item} />)}</tbody></table></div>
+        <div className="section-heading-row"><div><div className="section-kicker"><span>01</span> ALL INSTITUTIONS</div><h2>Every institution, <em>one card.</em></h2></div><span className="colleges-count">{rows.length} RESEARCHED <span>↗</span></span></div>
+        <p className="diploma-section-note">Universities publish country tables built on the HSC, so a diploma assessment is a recognition decision there — that is why university cards still carry unresolved rows while the college cards do not.</p>
+        <DiplomaBrowser rows={rows} routeLabels={diplomaRouteLabels} />
       </section>
 
       <section className="diploma-notes container">
-        <div className="diploma-note"><span className="note-icon"><TriangleAlert size={22} strokeWidth={1.6} /></span><div><strong>How to read this guide</strong><p>Rows restate only what an institution has officially published, reviewed on {VERIFIED_ON}. &quot;Awaiting confirmation&quot; means no official statement was found — it is not a yes and not a no. Never treat this table as an admission guarantee; every row links to the full sourced profile.</p></div></div>
+        <div className="diploma-note"><span className="note-icon"><TriangleAlert size={22} strokeWidth={1.6} /></span><div><strong>How to read this guide</strong><p>Cards restate only what an institution has officially published, reviewed on {VERIFIED_ON}. &quot;Awaiting confirmation&quot; means no official statement was found — it is not a yes and not a no. Never treat this guide as an admission guarantee; every card links to the full sourced profile.</p></div></div>
         <div className="diploma-note"><span className="note-icon"><GraduationCap size={22} strokeWidth={1.6} /></span><div><strong>Diploma in Engineering? Start here</strong><p>Kauno kolegija says outright that a 4-year Diploma in Engineering makes you eligible for admission to higher education in engineering, and SMK lists a college diploma as an entry document. VILNIUS TECH publishes an OMPT route for vocational graduates. MRU explicitly excludes a Diploma in Engineering. Every other college is a conditional route, so ask the counsellor desk to request a written recognition decision before paying any fee.</p><Link href="/eligibility">Run the eligibility check <ArrowRight size={15} /></Link><Link href="/apply">Start an application <ArrowRight size={15} /></Link></div></div>
       </section>
 

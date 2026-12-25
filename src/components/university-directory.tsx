@@ -1,7 +1,7 @@
 "use client";
 
 import type { Institution } from "@/lib/research";
-import { collegeCount, institutions, statusLabels, universityCount } from "@/lib/research";
+import { collegeCount, diplomaRouteLabels, institutions, statusLabels, universityCount } from "@/lib/research";
 import { ArrowRight, ArrowUpDown, ArrowUpRight, Calculator, CalendarClock, Check, Globe2, Languages, MapPin, Search, SlidersHorizontal, Sparkles, Wallet, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +14,7 @@ import type { EnglishAlternativeKey } from "@/lib/english-alternatives";
 import { getOmpt, requiresOmpt } from "@/lib/ompt";
 import type { OmptStatus } from "@/lib/ompt";
 
-export function InstitutionCard({ institution, saved, onSavedChange }: { institution: Institution; saved: boolean; onSavedChange?: (saved: boolean) => void }) {
+export function InstitutionCard({ institution, saved, onSavedChange, compareSelected = false, compareDisabled = false, onCompareToggle }: { institution: Institution; saved: boolean; onSavedChange?: (saved: boolean) => void; compareSelected?: boolean; compareDisabled?: boolean; onCompareToggle?: (slug: string) => void }) {
   const ompt = getOmpt(institution.slug);
   const englishChips = englishChipList(institution);
   return (
@@ -35,6 +35,11 @@ export function InstitutionCard({ institution, saved, onSavedChange }: { institu
           <span className="university-card-monogram" aria-hidden="true">{institution.initial}</span>
         )}
         <span className="university-card-badge">{institution.category === "college" ? "College" : "University"}</span>
+        {onCompareToggle && (
+          <label className={`compare-check${compareSelected ? " is-selected" : ""}`}>
+            <input type="checkbox" checked={compareSelected} disabled={compareDisabled} onChange={() => onCompareToggle(institution.slug)} aria-label={`Compare ${institution.name}`} /> Compare
+          </label>
+        )}
         <span className="university-card-save">
           <BookmarkButton slug={institution.slug} initialSaved={saved} onChange={onSavedChange} />
         </span>
@@ -97,6 +102,37 @@ function englishChipList(institution: Institution) {
     return <span className="eng-chip is-unknown">No English alternative published</span>;
   }
   return chips.map((chip) => <span key={chip.key} className={`eng-chip ${chip.tone}`}>{chip.label}</span>);
+}
+
+/** Tuition shown in compare: the range across the profile's featured
+ *  programmes (derived from their published figures only). */
+function featuredTuitionText(institution: Institution): string {
+  const amounts: number[] = [];
+  for (const programme of institution.featuredProgrammes) {
+    for (const m of programme.tuition.matchAll(/€\s*([\d][\d.,]*)/g)) {
+      const v = Number.parseFloat(m[1].replace(/,/g, ""));
+      if (Number.isFinite(v)) amounts.push(v);
+    }
+  }
+  if (!amounts.length) return "See programme table";
+  const fmt = (n: number) => `€${n.toLocaleString("en-US")}`;
+  const min = Math.min(...amounts);
+  const max = Math.max(...amounts);
+  return min === max ? fmt(min) : `${fmt(min)} – ${fmt(max)} (featured)`;
+}
+
+function englishText(institution: Institution): string {
+  const parts: string[] = [];
+  const { english } = institution;
+  if (english.moiAccepted === "accepted") parts.push("MOI accepted");
+  else if (english.moiAccepted === "conditional") parts.push("MOI conditional");
+  else if (english.moiAccepted === "not_accepted") parts.push("No MOI waiver");
+  if (english.internalEnglishTest.available) parts.push("Own English test");
+  if (english.alternativeEnglishCertificates.length) {
+    const n = english.alternativeEnglishCertificates.length;
+    parts.push(`${n} alternative certificate${n === 1 ? "" : "s"}`);
+  }
+  return parts.length ? parts.join(" · ") : "No English alternative published";
 }
 
 const STORAGE_KEY = "go-abroad-bd-shortlist";
@@ -186,6 +222,13 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
   const filterSig = [query, filter, city, englishFilters.join(","), omptFilter, sortKey].join("|");
   const visibleCount = visibleState.sig === filterSig ? visibleState.count : 12;
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [diffOnly, setDiffOnly] = useState(false);
+  function toggleCompare(slug: string) {
+    setCompareSlugs((current) =>
+      current.includes(slug) ? current.filter((s) => s !== slug) : current.length >= 3 ? current : [...current, slug]);
+  }
   const cities = ["Vilnius", "Kaunas", "Klaipėda", "Panevėžys", "Šiauliai", "Utena"];
 
   // Keep filters/search/sort in the URL so the browser Back button works and
@@ -388,7 +431,61 @@ export function UniversityDirectory({ initialSavedSlugs = [], shortlistOnly = fa
       </div>
 
       <div className="directory-result-line"><span>{shortlistOnly ? <><strong>{filtered.length}</strong> saved institutions</> : <>Showing <strong>{filtered.length}</strong> of {total} institutions</>}{" "}{englishFilters.length > 0 ? " · English alternatives" : ""}{omptFilter !== "all" ? ` · ${omptFilter === "with" ? "with" : "without"} OMPT` : ""}</span><span>Official-source research · {institutions.length} institutions</span></div>
-      {filtered.length ? <><div className="university-grid">{visible.map((institution) => <InstitutionCard key={institution.slug} institution={institution} saved={savedSlugs.includes(institution.slug)} onSavedChange={(saved) => handleSaved(institution.slug, saved)} />)}</div>{!shortlistOnly && visible.length < sorted.length && <div className="directory-showmore"><button type="button" className="button button-navy" onClick={() => setVisibleState({ sig: filterSig, count: visibleCount + 12 })}>Show more ({sorted.length - visible.length})</button></div>}</> : <div className="directory-empty"><div className="empty-symbol">✦</div><h3>{shortlistOnly || filter === "saved" ? "Your shortlist is waiting." : "No institutions match those filters."}</h3><p>{shortlistOnly || filter === "saved" ? "Explore universities and colleges, then tap the heart to keep your research in one place." : "Try another search term or clear your filters to see all institutions."}</p>{shortlistOnly || filter === "saved" ? <Link href="/#universities" className="button button-navy">Browse all institutions <ArrowRight size={17} /></Link> : <button type="button" className="button button-navy" onClick={reset}>Clear filters <ArrowRight size={17} /></button>}</div>}
+      {shortlistOnly && savedSlugs.length > 0 && (
+        <div className="compare-bar">
+          <span>Tick <strong>Compare</strong> on up to 3 saved institutions, then compare them side by side.</span>
+          <button type="button" className="button button-navy" disabled={compareSlugs.length < 2} onClick={() => setCompareOpen((open) => !open)}>
+            {compareOpen ? "Hide comparison" : "Compare"} ({compareSlugs.length}/3)
+          </button>
+        </div>
+      )}
+      {shortlistOnly && compareOpen && compareSlugs.length >= 2 && (() => {
+        const selected = compareSlugs.map((slug) => institutions.find((i) => i.slug === slug)).filter((i): i is Institution => Boolean(i));
+        const rowsData: { label: string; values: string[] }[] = [
+          { label: "Application fee", values: selected.map((i) => i.feeSummary) },
+          { label: "BD deadline", values: selected.map((i) => i.deadlineSummary) },
+          { label: "Tuition (featured)", values: selected.map((i) => featuredTuitionText(i)) },
+          { label: "English rules", values: selected.map((i) => englishText(i)) },
+          { label: "OMPT / entrance test", values: selected.map((i) => i.omptSummary) },
+          { label: "Minimum CGPA / grade", values: selected.map((i) => i.diplomaCgpa.cgpaSummary) },
+          { label: "Diploma route", values: selected.map((i) => diplomaRouteLabels[i.diplomaCgpa.diploma]) },
+          { label: "Research status", values: selected.map((i) => statusLabels[i.status]) },
+        ];
+        const visibleRows = rowsData.filter((row) => !diffOnly || new Set(row.values).size > 1);
+        return (
+          <div className="compare-panel">
+            <div className="compare-panel-head">
+              <h3>Side-by-side <em>comparison.</em></h3>
+              <label className="compare-diff">
+                <input type="checkbox" checked={diffOnly} onChange={(event) => setDiffOnly(event.target.checked)} /> Show differences only
+              </label>
+              <button type="button" className="compare-close" onClick={() => setCompareOpen(false)}>Close</button>
+            </div>
+            <div className="compare-scroll">
+              <table className="compare-table">
+                <thead>
+                  <tr>
+                    <th className="compare-label-col" scope="col"><span className="sr-only">Requirement</span></th>
+                    {selected.map((i) => (
+                      <th key={i.slug} scope="col"><Link href={`/universities/${i.slug}`}>{i.name}</Link><small>{i.city} · {i.category === "college" ? "College" : "University"}</small></th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleRows.map((row) => (
+                    <tr key={row.label}>
+                      <th scope="row">{row.label}</th>
+                      {row.values.map((value, idx) => <td key={idx}>{value}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {visibleRows.length === 0 && <p className="compare-note">No differences between the selected institutions on the compared fields.</p>}
+          </div>
+        );
+      })()}
+      {filtered.length ? <><div className="university-grid">{visible.map((institution) => <InstitutionCard key={institution.slug} institution={institution} saved={savedSlugs.includes(institution.slug)} onSavedChange={(saved) => handleSaved(institution.slug, saved)} compareSelected={compareSlugs.includes(institution.slug)} compareDisabled={!compareSlugs.includes(institution.slug) && compareSlugs.length >= 3} onCompareToggle={shortlistOnly ? toggleCompare : undefined} />)}</div>{!shortlistOnly && visible.length < sorted.length && <div className="directory-showmore"><button type="button" className="button button-navy" onClick={() => setVisibleState({ sig: filterSig, count: visibleCount + 12 })}>Show more ({sorted.length - visible.length})</button></div>}</> : <div className="directory-empty"><div className="empty-symbol">✦</div><h3>{shortlistOnly || filter === "saved" ? "Your shortlist is waiting." : "No institutions match those filters."}</h3><p>{shortlistOnly || filter === "saved" ? "Explore universities and colleges, then tap the heart to keep your research in one place." : "Try another search term or clear your filters to see all institutions."}</p>{shortlistOnly || filter === "saved" ? <Link href="/#universities" className="button button-navy">Browse all institutions <ArrowRight size={17} /></Link> : <button type="button" className="button button-navy" onClick={reset}>Clear filters <ArrowRight size={17} /></button>}</div>}
     </div>
   );
 }

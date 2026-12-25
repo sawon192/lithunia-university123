@@ -86,6 +86,17 @@ export default async function PakistanHubPage() {
           <div><strong>{pkSourceCount()}</strong><span>Official sources recorded</span></div>
         </div></div>
 
+        <nav className="on-this-page" aria-label="On this page"><div className="container">
+          <span>On this page</span>
+          <a href="#explore">Five ways to research</a>
+          <a href="#sources">Source register</a>
+          <Link href="/pakistan/universities">All 26 institutions</Link>
+          <Link href="/pakistan/documents">Documents</Link>
+          <Link href="/pakistan/english">English rules</Link>
+          <Link href="/pakistan/legalisation">Legalisation</Link>
+          <Link href="/pakistan/eligibility">Eligibility</Link>
+        </div></nav>
+
         <section className="welcome-section container">
           <div className="welcome-left">
             <div className="section-kicker"><span>01</span> TWO COUNTRIES, TWO DATABASES</div>
@@ -99,10 +110,10 @@ export default async function PakistanHubPage() {
           <div className="welcome-note">
             <span className="note-icon"><TriangleAlert size={22} strokeWidth={1.6} /></span>
             <div>
-              <strong>The four labels</strong>
+              <strong>The status labels</strong>
               <p>
-                <b>Officially Confirmed</b> — published by the university or authority. <b>University Confirmation Required</b> — ask the
-                institution. <b>Not Published</b> — checked: nothing is published. <b>Under Research</b> — not yet verified. Where a
+                <b>Officially confirmed</b> — published by the university or authority. <b>Awaiting confirmation</b> — ask the
+                institution. <b>Not published</b> — checked: nothing is published. <b>Under Research</b> — not yet verified. Where a
                 requirement is unknown the canonical line appears: <em>&ldquo;Pakistan-specific requirement not officially confirmed.
                 Contact the university.&rdquo;</em>
               </p>
@@ -167,7 +178,7 @@ export default async function PakistanHubPage() {
           </div>
         </section>
 
-        <section className="container pk-sources-section">
+        <section className="container pk-sources-section" id="sources">
           <div className="section-heading-row">
             <div>
               <div className="section-kicker"><span>04</span> SOURCE REGISTER</div>
@@ -176,7 +187,7 @@ export default async function PakistanHubPage() {
             </div>
             <span className="colleges-count">{sources.length} SOURCES <span>↗</span></span>
           </div>
-          <div className="pk-source-list">
+          <details className="page-accordion"><summary>Show all {sources.length} sources</summary><div className="pk-source-list">
             {sources
               .slice()
               .sort((a, b) => a.sourcePriority - b.sourcePriority)
@@ -190,7 +201,7 @@ export default async function PakistanHubPage() {
                   <PkStatusBadge status={s.status} />
                 </a>
               ))}
-          </div>
+          </div></details>
         </section>
       </main>
     </>

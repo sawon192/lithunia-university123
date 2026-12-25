@@ -66,6 +66,12 @@ const number = (value: string) => (value === "" ? undefined : Number(value));
 
 export function EligibilityTool() {
   const [profile, setProfile] = useState<StudentProfile>(initial);
+  const [step, setStep] = useState(1);
+  const STEP_NAMES = ["Study level & country", "Qualifications", "English & entrance tests", "Preferences", "Review"];
+  const goStep = (next: number) => {
+    setStep(Math.min(5, Math.max(1, next)));
+    document.querySelector(".el-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   const [rows, setRows] = useState<Assessment[] | null>(null);
   const [error, setError] = useState("");
 
@@ -151,6 +157,7 @@ export function EligibilityTool() {
     <div className="el-form">
       <div className="el-form-head"><span className="mini-heading"><ClipboardCheck size={17} /> STUDENT PROFILE</span><p>Only details that materially change eligibility are asked. Add any qualification and any entrance assessment — you can leave unknown fields empty, and the engine will mark them as missing conditions instead of guessing.</p></div>
 
+{step === 1 && (<>
       <div className="el-grid">
         <Field label="Intended study level">
           <div className="el-toggle">
@@ -162,6 +169,8 @@ export function EligibilityTool() {
         <Field label="Country of education"><input type="text" value={profile.educationCountry} onChange={(event) => set("educationCountry", event.target.value)} /></Field>
       </div>
 
+</>)}
+{step === 2 && (<>
       <div className="el-section-head">
         <span className="mini-heading"><FileCheck2 size={16} /> QUALIFICATIONS <em>({qualifications.length})</em></span>
         <div className="el-add-row">
@@ -218,6 +227,23 @@ export function EligibilityTool() {
         ))}
       </div>
 
+      <div className="el-gap-card">
+        <div className="el-gap-head"><Calculator size={16} /><strong>Study gap — calculated automatically</strong></div>
+        <p>
+          {autoGap.years === undefined
+            ? <>Add a <strong>passing year</strong> to any qualification and the gap to {INTAKE_LABEL} is worked out here.</>
+            : <>Latest passing year <strong>{latest}</strong> &rarr; {INTAKE_LABEL}, so the study gap is <strong>{autoGap.years} {autoGap.years === 1 ? "year" : "years"}</strong>.</>}
+        </p>
+        <Field label="Override the calculated gap (optional)" note="Leave empty to use the calculated figure. An override never hides a published limit — the report still applies each institution's rule.">
+          <input type="number" min="0" max="30" placeholder={autoGap.years === undefined ? "e.g. 2" : `${autoGap.years}`} value={profile.gapOverride ?? ""} onChange={(event) => set("gapOverride", number(event.target.value))} />
+        </Field>
+        <small className="el-gap-source">
+          {gapInfo.source === "override" ? `Using your override: ${gapInfo.years} years.` : gapInfo.source === "derived" ? "Using the calculated gap from your passing years." : "No gap recorded — institutions with a published gap limit will be marked as needing that detail."}
+        </small>
+      </div>
+
+</>)}
+{step === 3 && (<>
       <div className="el-section-head">
         <span className="mini-heading"><Calculator size={16} /> ENTRANCE ASSESSMENTS <em>({assessments.length})</em></span>
         <div className="el-add-row">
@@ -263,7 +289,6 @@ export function EligibilityTool() {
       </div>
 
       <div className="el-grid">
-        <Field label="Subject / major (optional)"><input type="text" placeholder="e.g. Civil Engineering" value={profile.subject} onChange={(event) => set("subject", event.target.value)} /></Field>
         <Field label="English proficiency">
           <select value={profile.englishTest} onChange={(event) => set("englishTest", event.target.value as StudentProfile["englishTest"])}>
             <option value="none">No test yet</option>
@@ -281,22 +306,10 @@ export function EligibilityTool() {
         )}
       </div>
 
-      <div className="el-gap-card">
-        <div className="el-gap-head"><Calculator size={16} /><strong>Study gap — calculated automatically</strong></div>
-        <p>
-          {autoGap.years === undefined
-            ? <>Add a <strong>passing year</strong> to any qualification and the gap to {INTAKE_LABEL} is worked out here.</>
-            : <>Latest passing year <strong>{latest}</strong> &rarr; {INTAKE_LABEL}, so the study gap is <strong>{autoGap.years} {autoGap.years === 1 ? "year" : "years"}</strong>.</>}
-        </p>
-        <Field label="Override the calculated gap (optional)" note="Leave empty to use the calculated figure. An override never hides a published limit — the report still applies each institution's rule.">
-          <input type="number" min="0" max="30" placeholder={autoGap.years === undefined ? "e.g. 2" : `${autoGap.years}`} value={profile.gapOverride ?? ""} onChange={(event) => set("gapOverride", number(event.target.value))} />
-        </Field>
-        <small className="el-gap-source">
-          {gapInfo.source === "override" ? `Using your override: ${gapInfo.years} years.` : gapInfo.source === "derived" ? "Using the calculated gap from your passing years." : "No gap recorded — institutions with a published gap limit will be marked as needing that detail."}
-        </small>
-      </div>
-
+</>)}
+{step === 4 && (<>
       <div className="el-grid">
+        <Field label="Subject / major (optional)"><input type="text" placeholder="e.g. Civil Engineering" value={profile.subject} onChange={(event) => set("subject", event.target.value)} /></Field>
         <Field label="Preferred subject area"><input type="text" placeholder="e.g. Business, IT, Nursing" value={profile.subject} onChange={(event) => set("subject", event.target.value)} /></Field>
         <Field label="Preferred city">
           <select value={profile.city} onChange={(event) => set("city", event.target.value as StudentProfile["city"])}>
@@ -311,8 +324,35 @@ export function EligibilityTool() {
         </Field>
       </div>
 
+</>)}
+      {step === 5 && (
+        <div className="el-review">
+          <span className="mini-heading">REVIEW YOUR ANSWERS</span>
+          <dl className="el-review-grid">
+            <div><dt>Study level</dt><dd>{profile.level}</dd></div>
+            <div><dt>Country of education</dt><dd>{profile.educationCountry || "Not recorded"}</dd></div>
+            <div><dt>Qualifications</dt><dd>{qualifications.length ? qualifications.map((q) => `${q.type === "other" ? q.label || "Other qualification" : qualificationLabels[q.type]}${typeof q.grade === "number" ? ` — ${q.grade}/${q.maxGrade ?? "?"}` : ""}`).join("; ") : "None added yet"}</dd></div>
+            <div><dt>English</dt><dd>{profile.englishTest === "none" ? "No test yet" : profile.englishTest === "moi" ? "Medium of Instruction only" : `${profile.englishTest}${profile.englishScore !== undefined ? ` — ${profile.englishScore}` : ""}`}</dd></div>
+            <div><dt>Entrance assessments</dt><dd>{assessments.length ? assessments.map((a) => (a.type === "ompt" ? `OMPT${a.version ? `-${a.version}` : ""}${a.scorePercent !== undefined ? ` ${a.scorePercent}%` : ""}` : assessmentLabels[a.type])).join("; ") : "None recorded"}</dd></div>
+            <div><dt>Study gap</dt><dd>{gapInfo.years !== undefined ? `${gapInfo.years} ${gapInfo.years === 1 ? "year" : "years"}` : "Not recorded"}</dd></div>
+            <div><dt>Preferences</dt><dd>{[profile.subject || null, profile.city !== "any" ? profile.city : null, profile.budgetEur ? `tuition up to €${profile.budgetEur}` : null, profile.institutionType !== "any" ? profile.institutionType : null].filter(Boolean).join(" · ") || "No preferences set"}</dd></div>
+          </dl>
+          <p className="el-review-note">Go back to change anything — your answers are kept. Generate the assessment when you are ready; the report uses exactly these answers.</p>
+        </div>
+      )}
       {error && <p className="el-error">{error}</p>}
-      <button type="button" className="button button-gold el-generate" onClick={generate}>Generate assessment <ArrowRight size={17} /></button>
+      <div className="el-wizard-nav">
+        <button type="button" className="button button-outline" onClick={() => goStep(step - 1)} disabled={step === 1}>Back</button>
+        <div className="el-wizard-progress">
+          <span>Step {step} of 5 — {STEP_NAMES[step - 1]}</span>
+          <div className="el-progress-bar" aria-hidden="true"><i style={{ width: `${step * 20}%` }} /></div>
+        </div>
+        {step < 5 ? (
+          <button type="button" className="button button-gold" onClick={() => goStep(step + 1)}>Next <ArrowRight size={17} /></button>
+        ) : (
+          <button type="button" className="button button-gold el-generate" onClick={generate}>Generate assessment <ArrowRight size={17} /></button>
+        )}
+      </div>
     </div>
 
     {rows && <div id="el-report" className="el-report">
@@ -341,8 +381,8 @@ export function EligibilityTool() {
         <div><span>OMPT institutions</span><strong>{omptRequired.length}</strong></div>
       </div>
 
-      {plan && <section className="el-section el-plan">
-        <h3><span>★</span> What to do first</h3>
+      {plan && <details className="el-section el-plan" open><summary className="el-section-summary">
+        <h3><span>★</span> What to do first</h3></summary>
         <p className="el-plan-headline">{planHeadline(plan, conditional.length + unverified.length)}</p>
 
         {plan.steps.length > 0 && <ol className="el-plan-steps">
@@ -372,9 +412,9 @@ export function EligibilityTool() {
           {narrativeState === "unavailable" && <p className="el-narrative-note">The briefing is unavailable right now — everything you need is in the plan above.</p>}
           {narrativeState === "rejected" && <p className="el-narrative-note">The briefing was withheld because it did not match the verified assessment. The plan above is the authoritative answer.</p>}
         </div>
-      </section>}
+      </details>}
 
-      <section className="el-section"><h3><span>A</span> Eligible institutions <em>({eligible.length})</em></h3>
+      <details className="el-section"><summary className="el-section-summary"><h3><span>A</span> Eligible institutions <em>({eligible.length})</em></h3></summary>
         {eligible.length === 0 ? <p className="el-empty">No institution meets every published requirement with the current profile — see sections B and D for realistic routes.</p> :
           <div className="el-table-wrap"><table className="el-table"><thead><tr><th>Institution</th><th>Programme</th><th>Academic requirement</th><th>English requirement</th><th>OMPT</th><th>Tuition</th><th>Status</th></tr></thead><tbody>
             {eligible.map((row) => <tr key={row.institution.slug}>
@@ -387,9 +427,9 @@ export function EligibilityTool() {
               <td><VerdictChip verdict={row.verdict} /></td>
             </tr>)}
           </tbody></table></div>}
-      </section>
+      </details>
 
-      <section className="el-section"><h3><span>B</span> Conditionally eligible <em>({conditional.length})</em></h3>
+      <details className="el-section"><summary className="el-section-summary"><h3><span>B</span> Conditionally eligible <em>({conditional.length})</em></h3></summary>
         {conditional.length === 0 ? <p className="el-empty">Nothing here right now.</p> :
           <div className="el-table-wrap"><table className="el-table"><thead><tr><th>Institution</th><th>Programme</th><th>Missing requirement</th><th>Recommended action</th></tr></thead><tbody>
             {conditional.map((row) => <tr key={row.institution.slug}>
@@ -399,9 +439,9 @@ export function EligibilityTool() {
               <td><ul className="el-mini-list">{row.actions.slice(0, 4).map((item) => <li key={item}>{item}</li>)}</ul></td>
             </tr>)}
           </tbody></table></div>}
-      </section>
+      </details>
 
-      <section className="el-section"><h3><span>C</span> Not eligible <em>({notEligible.length})</em></h3>
+      <details className="el-section"><summary className="el-section-summary"><h3><span>C</span> Not eligible <em>({notEligible.length})</em></h3></summary>
         <div className="el-table-wrap"><table className="el-table"><thead><tr><th>Institution</th><th>Programme</th><th>Reason</th></tr></thead><tbody>
           {notEligible.map((row) => <tr key={row.institution.slug}>
             <td><Link href={`/universities/${row.institution.slug}`}>{row.institution.name}</Link></td>
@@ -409,9 +449,9 @@ export function EligibilityTool() {
             <td><ul className="el-mini-list">{row.reasons.map((item) => <li key={item}>{item}</li>)}{row.reasons.length === 0 && <li>At least one mandatory published requirement is not met.</li>}</ul></td>
           </tr>)}
         </tbody></table></div>
-      </section>
+      </details>
 
-      <section className="el-section"><h3><span>D</span> Unverified options <em>({unverified.length})</em></h3>
+      <details className="el-section"><summary className="el-section-summary"><h3><span>D</span> Unverified options <em>({unverified.length})</em></h3></summary>
         <p className="el-empty">Official information is insufficient for a reliable decision at these institutions — they are not a yes and not a no. Confirm with admissions before applying.</p>
         <div className="el-table-wrap"><table className="el-table"><thead><tr><th>Institution</th><th>Why unverified</th><th>What to confirm</th></tr></thead><tbody>
           {unverified.map((row) => <tr key={row.institution.slug}>
@@ -420,9 +460,9 @@ export function EligibilityTool() {
             <td><ul className="el-mini-list">{row.actions.slice(0, 3).map((item) => <li key={item}>{item}</li>)}{row.missing.slice(0, 2).map((item) => <li key={item}>{item}</li>)}</ul></td>
           </tr>)}
         </tbody></table></div>
-      </section>
+      </details>
 
-      <section className="el-section"><h3><span>E</span> Best matches <em>(top 5)</em></h3>
+      <details className="el-section"><summary className="el-section-summary"><h3><span>E</span> Best matches <em>(top 5)</em></h3></summary>
         <div className="el-best-grid">{top.map((row, index) => (
           <div className="el-best-card" key={row.institution.slug}>
             <span className="el-best-rank">{String(index + 1).padStart(2, "0")}</span>
@@ -440,9 +480,9 @@ export function EligibilityTool() {
             </ul>
           </div>
         ))}</div>
-      </section>
+      </details>
 
-      <section className="el-section"><h3><span>F</span> Application information</h3>
+      <details className="el-section"><summary className="el-section-summary"><h3><span>F</span> Application information</h3></summary>
         <div className="el-table-wrap"><table className="el-table"><thead><tr><th>Institution</th><th>Official links</th><th>Application fee</th><th>Deadline (published)</th></tr></thead><tbody>
           {top.map((row) => <tr key={row.institution.slug}>
             <td><Link href={`/universities/${row.institution.slug}`}>{row.institution.name}</Link></td>
@@ -451,9 +491,9 @@ export function EligibilityTool() {
             <td>{row.institution.deadlineSummary}</td>
           </tr>)}
         </tbody></table></div>
-      </section>
+      </details>
 
-      <section className="el-section el-final"><h3><span>G</span> Final recommendation</h3>
+      <details className="el-section el-final"><summary className="el-section-summary"><h3><span>G</span> Final recommendation</h3></summary>
         <div className="el-final-body">
           <p><strong>Strongest opportunities.</strong> {eligible.length > 0 ? `${eligible.slice(0, 3).map((row) => row.institution.name).join(", ")} meet every published requirement for this profile.` : conditional.length > 0 ? `The most realistic routes are ${top.slice(0, 3).map((row) => row.institution.name).join(", ")} — each needs only the listed conditions to be met.` : "No strong match is available with the current profile; consider broadening the subject or city preferences."}</p>
           <p><strong>Requirements still to fulfil.</strong> {[...new Set(top.flatMap((row) => row.missing))].slice(0, 6).join(" · ") || "None beyond document submission."}</p>
@@ -463,7 +503,7 @@ export function EligibilityTool() {
           <ul className="el-doc-list">{documents.map((item) => <li key={item}>{item}</li>)}</ul>
           <div className="el-final-note"><TriangleAlert size={17} /> This is an evidence-based assessment against published requirements, not an admission guarantee. Final decisions rest with each institution&apos;s admissions office.</div>
         </div>
-      </section>
+      </details>
 
       <div className="el-report-foot">
         <Link className="button button-gold" href="/apply">Start an application <ArrowRight size={17} /></Link>

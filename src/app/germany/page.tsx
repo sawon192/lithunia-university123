@@ -116,6 +116,17 @@ export default function GermanyHubPage() {
           <div><strong>{sourceCount}</strong><span>Official sources recorded</span></div>
         </div></div>
 
+        <nav className="on-this-page" aria-label="On this page"><div className="container">
+          <span>On this page</span>
+          <a href="#key-facts">Six key facts</a>
+          <a href="#explore">Five ways to research</a>
+          <a href="#universities">The fourteen institutions</a>
+          <Link href="/germany/programmes">All programmes</Link>
+          <Link href="/germany/deadlines">Deadlines</Link>
+          <Link href="/germany/fees">Fees</Link>
+          <Link href="/germany/eligibility">Eligibility</Link>
+        </div></nav>
+
         <section className="welcome-section container" id="key-facts">
           <div className="welcome-left">
             <div className="section-kicker"><span>01</span> SIX KEY FACTS FOR BANGLADESHI APPLICANTS</div>
@@ -128,18 +139,16 @@ export default function GermanyHubPage() {
           <div className="welcome-note de-honesty-note">
             <span className="note-icon"><ShieldCheck size={22} strokeWidth={1.6} /></span>
             <div>
-              <strong>The four labels</strong>
+              <strong>The status labels</strong>
               <p>
-                <b>Confirmed</b> — published by the university or authority. <b>Partially Confirmed</b> — core rule confirmed,
-                details pending. <b>Needs University Confirmation</b> — ask the institution. <b>Not Published</b> — checked:
-                nothing is published. Values are never invented, and &ldquo;no regular tuition fee&rdquo; never renders as &ldquo;€0&rdquo;.
+                <b>Officially confirmed</b> — published by the university or authority. <b>Programme specific</b> — published for a particular programme. <b>Previous intake / date not fixed</b> — published for an earlier cycle. <b>Awaiting confirmation</b> — ask the institution. <b>Not published</b> — checked: nothing is published. <b>Rolling Admission</b> stays as written — it describes the deadline type, not verification. Values are never invented, and &ldquo;no regular tuition fee&rdquo; never renders as &ldquo;€0&rdquo;.
               </p>
             </div>
           </div>
         </section>
 
         <section className="container de-keyfacts">
-          <div className="de-keyfact-grid">
+          <details className="page-accordion"><summary>Show the six key facts</summary><div className="de-keyfact-grid">
             {GERMANY_KEY_FACTS.map((fact, i) => (
               <article className="de-keyfact" key={fact.title}>
                 <span className="de-keyfact-num">{String(i + 1).padStart(2, "0")}</span>
@@ -151,7 +160,7 @@ export default function GermanyHubPage() {
                 </a>
               </article>
             ))}
-          </div>
+          </div></details>
         </section>
 
         <section className="colleges-section container" id="explore">
@@ -185,7 +194,7 @@ export default function GermanyHubPage() {
               </div>
               <p>Interaction patterns borrowed from the Lithuania app — research-desk honesty standards included.</p>
             </div>
-            <div className="pathway-grid">
+            <details className="page-accordion"><summary>Show the five tools</summary><div className="pathway-grid">
               {GERMANY_FEATURES.map((f, i) => (
                 <div className="pathway-card" key={f.title}>
                   <span className="pathway-number">{String(i + 1).padStart(2, "0")} / TOOL</span>
@@ -197,7 +206,7 @@ export default function GermanyHubPage() {
                   <Link href={f.href}>Open <ArrowUpRight size={16} /></Link>
                 </div>
               ))}
-            </div>
+            </div></details>
           </div>
         </section>
 

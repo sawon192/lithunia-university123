@@ -1681,3 +1681,68 @@ h2{font-size:clamp(36px,4.1vw,55px);line-height:1.12}
   .programme-table td[data-label="Source"]::before{display:none}
 }
 
+/* === A26 Phase 4: diploma cards + shortlist compare === */
+.diploma-toolbar{margin-bottom:12px}
+.diploma-filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.diploma-filter-row button{min-height:44px;padding:9px 15px;border-radius:999px;border:1px solid #d5dde4;background:#fff;color:#1d3a56;font-size:13px;font-weight:700;cursor:pointer}
+.diploma-filter-row button.active{background:#15344f;color:#fff;border-color:#15344f}
+.diploma-filter-row button span{opacity:.75;font-weight:600}
+.diploma-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:16px}
+.diploma-card{border:1px solid #e2e7ec;border-radius:12px;background:#fff;padding:18px}
+.diploma-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.diploma-card-head h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:19px;margin:0 0 4px;color:#15344f;line-height:1.3}
+.diploma-card-head h3 a{color:inherit;text-decoration:none}
+.diploma-card-head small{color:#758695;font-size:12px}
+.diploma-card-body{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.diploma-card-body p{font-size:13.5px;line-height:1.55;color:#3d556e;margin:6px 0 0}
+.diploma-card-sources{margin-top:14px;border-top:1px solid #edf1f4;padding-top:6px}
+.diploma-card-sources summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:#8a5a12;font-size:13px}
+.compare-check{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.96);border:1px solid #d5dde4;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:800;color:#1d3a56;cursor:pointer;min-height:38px;z-index:3}
+.compare-check.is-selected{background:#15344f;color:#fff;border-color:#15344f}
+.compare-check input{width:16px;height:16px;accent-color:#c29043}
+.compare-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid #e8dfc8;background:#fdf8ec;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13.5px;color:#4d3d14}
+.compare-bar .button:disabled{opacity:.45;cursor:not-allowed}
+.compare-panel{border:1px solid #dfe6ec;border-radius:12px;background:#fff;padding:16px;margin-bottom:20px}
+.compare-panel-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+.compare-panel-head h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:20px;margin:0;color:#15344f}
+.compare-diff{display:inline-flex;gap:7px;align-items:center;font-size:13px;font-weight:700;color:#1d3a56;cursor:pointer;min-height:44px}
+.compare-diff input{width:17px;height:17px;accent-color:#c29043}
+.compare-close{margin-left:auto;min-height:44px;padding:9px 15px;border-radius:8px;border:1px solid #d5dde4;background:#fff;font-weight:700;cursor:pointer;color:#1d3a56}
+.compare-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.compare-table{border-collapse:collapse;min-width:560px;width:100%}
+.compare-table th,.compare-table td{border:1px solid #e5ebef;padding:10px 12px;font-size:13.5px;text-align:left;vertical-align:top;color:#2c465e;line-height:1.5}
+.compare-table thead th{background:#f4f6f8;color:#15344f}
+.compare-table thead th small{display:block;color:#758395;font-weight:600;margin-top:2px}
+.compare-table thead th a{color:#15344f;text-decoration:none}
+.compare-label-col{position:sticky;left:0;background:#f4f6f8;z-index:2;min-width:132px}
+.compare-table tbody th{position:sticky;left:0;background:#fbfcfd;z-index:1;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#5b7186}
+.compare-note{font-size:13px;color:#758695;margin:10px 0 0}
+@media(max-width:880px){.diploma-cards{grid-template-columns:1fr}}
+@media(max-width:650px){.diploma-card-body{grid-template-columns:1fr}}
+
+/* === A26 Phase 4: eligibility wizard === */
+.el-wizard-nav{display:flex;align-items:center;gap:16px;margin-top:22px;flex-wrap:wrap}
+.el-wizard-progress{display:flex;flex-direction:column;gap:6px;flex:1;min-width:180px}
+.el-wizard-progress>span{font-size:12px;font-weight:700;color:#5b7186;letter-spacing:.04em}
+.el-progress-bar{height:8px;border-radius:999px;background:#e6ebef;overflow:hidden}
+.el-progress-bar i{display:block;height:100%;background:#c29043;transition:width .25s ease}
+.el-review{border:1px solid #dfe6ec;border-radius:12px;background:#fbfcfd;padding:18px;margin-top:6px}
+.el-review-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin:14px 0 0}
+.el-review-grid dt{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#758695;font-weight:800;margin:0}
+.el-review-grid dd{margin:4px 0 0;font-size:14px;color:#1d3a56;line-height:1.55}
+.el-review-note{font-size:13px;color:#758695;margin:14px 0 0;line-height:1.6}
+.el-section-summary{cursor:pointer;list-style:none;display:flex;align-items:center;min-height:44px}
+.el-section-summary::-webkit-details-marker{display:none}
+@media(max-width:650px){.el-review-grid{grid-template-columns:1fr}}
+
+/* === A26 Phase 4: on-this-page + page accordions === */
+.on-this-page{border-bottom:1px solid #e7eaeb;background:#fbfcfd}
+.on-this-page .container{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px;padding-bottom:12px}
+.on-this-page .container>span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#758695;font-weight:800;margin-right:4px}
+.on-this-page a{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid #d5dde4;background:#fff;color:#1d3a56;font-size:13px;font-weight:700;text-decoration:none}
+.on-this-page a:hover{border-color:#c9a45c}
+.page-accordion{margin-top:8px}
+.page-accordion>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;min-height:48px;padding:10px 19px;border-radius:999px;border:1px solid #c9a45c;background:#fdf6e7;color:#6d4f16;font-weight:800;font-size:13.5px}
+.page-accordion>summary::-webkit-details-marker{display:none}
+.method-labels-note{font-size:13.5px;line-height:1.65;color:#5b7186;max-width:760px}
+
