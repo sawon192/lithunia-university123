@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import type { ApplicationInput } from "@/lib/validation";
 import { getServiceSupabase, isDatabaseConfigured } from "@/lib/supabase/server";
@@ -120,10 +121,15 @@ export function hashIp(ip: string) {
 
 // ---------------------------------------------------------------------------
 // Local development backend (used only when Supabase env vars are absent).
-// Data lands in .data/applications.json, which is git-ignored.
+// Data lands in .data/applications.json, which is git-ignored. On Vercel the
+// project directory is read-only at runtime, so the fallback must use the
+// OS temp directory instead — cwd/.data throws EROFS there and every /apply
+// submission crashed with an HTML 500 (seen live 2026-12-26). Temp storage is
+// only a stopgap (instances can be recycled); the durable fix is configuring
+// Supabase env vars on the project, after which this code path is unused.
 // ---------------------------------------------------------------------------
 
-const LOCAL_DIR = path.join(process.cwd(), ".data");
+const LOCAL_DIR = process.env.VERCEL ? path.join(tmpdir(), "go-abroad-bd-data") : path.join(process.cwd(), ".data");
 const LOCAL_FILE = path.join(LOCAL_DIR, "applications.json");
 
 async function readLocal(): Promise<StoredApplication[]> {

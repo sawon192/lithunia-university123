@@ -207,11 +207,19 @@ export function ApplyForm({ universities, subjects }: { universities: Option[]; 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const json = await response.json();
+      // A crashed function can return an HTML error page instead of JSON.
+      // Never let that become "could not reach the server" — show the
+      // save-failure message with the WhatsApp fallback instead.
+      const json = await response.json().catch(() => null);
 
       if (!response.ok) {
-        setError(json.error ?? "Something went wrong. Please try again.");
+        setError(json?.error ?? "We could not save your enquiry just now. Please try again in a few minutes, or message us on WhatsApp at +880 1714 640238.");
         if (json.fieldErrors) setFieldErrors(json.fieldErrors);
+        return;
+      }
+
+      if (!json?.reference || !json?.id) {
+        setError("We could not save your enquiry just now. Please try again in a few minutes, or message us on WhatsApp at +880 1714 640238.");
         return;
       }
 

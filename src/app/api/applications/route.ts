@@ -30,7 +30,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Please correct the highlighted fields.", fieldErrors: parsed.errors }, { status: 422 });
   }
 
-  const result = await createApplication(parsed.value, { ipHash: hashIp(ip) });
+  let result: Awaited<ReturnType<typeof createApplication>>;
+  try {
+    result = await createApplication(parsed.value, { ipHash: hashIp(ip) });
+  } catch (error) {
+    // Storage failures must come back as JSON the form can show — an uncaught
+    // throw becomes an HTML error page, which the client can only report as
+    // "could not reach the server" (seen live 2026-12-26).
+    console.error("createApplication failed", error);
+    return NextResponse.json(
+      { error: "We could not save your enquiry just now. Please try again in a few minutes, or message us on WhatsApp at +880 1714 640238." },
+      { status: 500 }
+    );
+  }
 
   if (!result.ok && result.reason === "duplicate") {
     return NextResponse.json(
